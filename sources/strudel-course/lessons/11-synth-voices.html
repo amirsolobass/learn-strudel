@@ -1,0 +1,337 @@
+<!--lesson
+{
+  "lede": "Strudel has built-in synth voices that need no sample files. In this lesson you choose a waveform, thicken it with unison, shape it with FM, and move its pitch with vibrato and a pitch envelope.",
+  "objectives": [
+    "Choose a waveform from its harmonics: sine, triangle, square, sawtooth.",
+    "Give an oscillator a pitch with <code>note</code>, and explain why <code>n</code> alone does not work.",
+    "Build a wide pad with <code>supersaw</code>, <code>unison</code>, <code>detune</code>, and <code>spread</code>.",
+    "Use <code>pulse</code> with <code>pw</code>, and the noise voices for hats and textures.",
+    "Make bells and basses with <code>fm</code>, <code>fmh</code>, and an FM envelope.",
+    "Bend the pitch with <code>vib</code>, <code>vibmod</code>, and <code>penv</code>."
+  ],
+  "builds_on": [9],
+  "recall": "A synth voice in s() generates sound, so it needs a pitch from note (or n with scale); without one it plays C2, and n alone does not set the pitch. Sine has no overtones, triangle few, square only odd ones, sawtooth all of them. supersaw stacks detuned saws: unison sets the voices (default 5), detune their spread in pitch (default 0.18), spread the stereo width (0–1). pulse adds pulse width with pw. white, pink, brown, and crackle are noise. FM: fm is the modulation index (brightness), fmh the frequency ratio (whole numbers sound harmonic, decimals metallic), fmdecay and fmsustain shape it over time. vib is vibrato speed in Hz, vibmod its depth in semitones. penv bends the pitch by semitones at the note start."
+}
+-->
+
+<section id="waves">
+  <span class="eyebrow">1 · Waveforms</span>
+  <h2>Four waveforms, four sets of harmonics</h2>
+  <div class="col stack">
+    <p>A waveform name in <code>s()</code> starts an oscillator. The shape of the wave sets which harmonics you hear. More harmonics give a brighter sound and give a filter more to remove (lesson 15).</p>
+  </div>
+  <figure class="stack">
+    <div class="tablebox">
+      <table>
+        <thead><tr><th>Shape</th><th><code>s(…)</code></th><th>Harmonics</th><th>Sound</th><th>Typical use</th></tr></thead>
+        <tbody>
+          <tr><td><svg width="60" height="24" viewBox="0 0 60 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M2 12 C 9 -2, 13 -2, 16 12 S 23 26, 30 12 S 37 -2, 44 12 S 51 26, 58 12"/></svg></td><td><code>sine</code></td><td>none, only the base tone</td><td>pure, round</td><td>sub bass, soft leads</td></tr>
+          <tr><td><svg width="60" height="24" viewBox="0 0 60 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M2 12 L9 2 L23 22 L37 2 L51 22 L58 12"/></svg></td><td><code>triangle</code></td><td>odd, very weak</td><td>soft, a little hollow</td><td>the default for <code>note</code>; flutes, plucks</td></tr>
+          <tr><td><svg width="60" height="24" viewBox="0 0 60 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M2 22 V2 H16 V22 H30 V2 H44 V22 H58 V2"/></svg></td><td><code>square</code></td><td>odd, strong</td><td>hollow, reedy</td><td>chiptune leads, clarinet-like tones</td></tr>
+          <tr><td><svg width="60" height="24" viewBox="0 0 60 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M2 22 L16 2 V22 L30 2 V22 L44 2 V22 L58 2"/></svg></td><td><code>sawtooth</code></td><td>all, strong</td><td>bright, buzzy</td><td>basses, pads, brass</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <figcaption>Play the next example and listen for the change each cycle. The notes stay the same. Only the waveform changes.</figcaption>
+  </figure>
+  <x-play name="waves" label="one waveform per cycle">note("c3 e3 g3 c4").s("&lt;sine triangle square sawtooth&gt;")
+  .gain(.6)</x-play>
+
+  <div class="col stack">
+    <h3>An oscillator needs a pitch</h3>
+    <p>A sample has a sound before you set anything. An oscillator does not. It reads the pitch from <code>note</code>. With no note, it plays C2. The control <code>n</code> picks a file for samples. An oscillator does not read <code>n</code> as a pitch. On <code>sawtooth</code>, <code>square</code>, and <code>triangle</code>, a non-zero <code>n</code> sets the number of partials, so only the tone color changes (<a href="strudel-07-how-strudel-reads-code.html">lesson 7</a>). <code>n</code> becomes a pitch only after <code>.scale()</code>, which turns it into <code>note</code> (lesson 12).</p>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>n alone</span>
+      <x-play name="nalone" label="every step is C2">n("0 2 4 7").s("sawtooth").gain(.5)</x-play>
+      <p class="muted" style="font-size:.9rem">Four events, one pitch (C2). Only the tone color changes, because <code>n</code> sets the partials. There is no error, so this is easy to miss.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>n with a scale</span>
+      <x-play name="nscale" label="degrees become notes" strip="1">n("0 2 4 7").scale("C3:major").s("sawtooth").gain(.5)</x-play>
+      <p class="muted" style="font-size:.9rem"><code>scale</code> turns each degree into a note name.</p>
+    </div>
+  </div>
+  <div class="col"><p class="muted">Each oscillator has a default envelope: attack 0.001 s, decay 0.05 s, sustain 0.6, release 0.01 s. Lesson 15 changes it.</p></div>
+</section>
+
+<section id="supersaw">
+  <span class="eyebrow">2 · Unison</span>
+  <h2><code>supersaw</code> stacks detuned sawtooth voices</h2>
+  <div class="col stack">
+    <p>One sawtooth is thin. <code>supersaw</code> plays several sawtooth voices at once. Each voice is a little out of tune with the others, and the voices spread across the stereo field. The small pitch differences make the sound move and grow wide.</p>
+  </div>
+  <div class="tablebox col">
+    <table>
+      <thead><tr><th>Control</th><th>Sets</th><th>Range</th><th>Default</th></tr></thead>
+      <tbody>
+        <tr><td><code>unison</code></td><td>number of voices</td><td>1 to 100</td><td>5</td></tr>
+        <tr><td><code>detune</code></td><td>how far the voices spread in pitch</td><td>0 and up; 0.1–0.5 is subtle to strong</td><td>0.18</td></tr>
+        <tr><td><code>spread</code></td><td>stereo width of the voices</td><td>0 (center) to 1 (full width)</td><td>0.6</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="ops">
+    <div class="op"><div class="sym" style="font-size:.9rem">unison</div><div class="what"><code>.unison("&lt;1 2 7&gt;")</code><span>1 voice sounds like a plain saw. 7 voices sound like a section.</span></div><div><x-play name="unison" label="1, 2, then 7 voices">note("d3 f3 a3 c4").s("supersaw").unison("&lt;1 2 7&gt;").gain(.5)</x-play></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">detune</div><div class="what"><code>.detune("&lt;.05 .2 .6&gt;")</code><span>Small values give a chorus. Large values sound out of tune.</span></div><div><x-play name="detune" label="more detune each cycle">note("d3 f3 a3 c4").s("supersaw").detune("&lt;.05 .2 .6&gt;").gain(.5)</x-play></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">spread</div><div class="what"><code>.spread("&lt;0 1&gt;")</code><span>Listen on headphones. 0 is narrow. 1 fills both sides.</span></div><div><x-play name="spread" label="narrow, then wide">note("d3 f3 a3 c4").s("supersaw").spread("&lt;0 1&gt;").gain(.5)</x-play></div></div>
+  </div>
+  <div class="warn"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg><div>On <code>supersaw</code>, a bare <code>n</code> sets the detune when you do not set <code>detune</code>. <code>note("c3").s("supersaw").n(2)</code> does not change the pitch. It makes the voices very out of tune. Use <code>note</code> or <code>n(…).scale(…)</code> for pitch.</div></div>
+  <x-play name="pad" label="a chord pad">note("&lt;[d3,f3,a3,c4] [bb2,d3,f3,a3]&gt;").s("supersaw")
+  .unison(7).detune(.25).spread(.9)
+  .attack(.3).release(.8).gain(.4)</x-play>
+</section>
+
+<section id="pulse-noise">
+  <span class="eyebrow">3 · Pulse and noise</span>
+  <h2>A variable square, and four kinds of noise</h2>
+  <div class="col stack">
+    <p><code>pulse</code> is a square wave with a width that you can change. <code>pw</code> sets the part of each period that is high. At 0.5 it is a square. Values near 0 or 1 sound thin and nasal. <code>pwrate</code> moves the width with an LFO, in Hz. <code>pwsweep</code> sets how far it moves.</p>
+  </div>
+  <figure class="stack">
+    <div class="diagram scroll">
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(150px,1fr));gap:16px;min-width:500px;font:.74rem var(--f-mono);text-align:center">
+        <div><svg width="140" height="40" viewBox="0 0 140 40" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M4 34 V6 H39 V34 H74 V6 H109 V34 H136"/></svg><div>pw(.5) · square</div></div>
+        <div><svg width="140" height="40" viewBox="0 0 140 40" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M4 34 V6 H18 V34 H74 V6 H88 V34 H136"/></svg><div>pw(.2) · thin</div></div>
+        <div><svg width="140" height="40" viewBox="0 0 140 40" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M4 34 V6 H9 V34 H74 V6 H79 V34 H136"/></svg><div>pw(.05) · very thin</div></div>
+      </div>
+    </div>
+  </figure>
+  <div class="pair">
+    <x-play name="pw" label="width per step">n("0 2 4 7").scale("D3:minor").s("pulse").pw("0.5 0.3 0.15 0.05").gain(.5)</x-play>
+    <x-play name="pwm" label="width moved by an LFO">note("&lt;d3 f3&gt;").s("pulse").pw(.5).pwrate(2).pwsweep(.4)
+  .sustain(.8).gain(.5)</x-play>
+  </div>
+  <div class="tablebox col">
+    <table>
+      <thead><tr><th><code>s(…)</code></th><th>Sound</th><th>Typical use</th></tr></thead>
+      <tbody>
+        <tr><td><code>white</code></td><td>all frequencies at equal strength: bright hiss</td><td>hi-hats, snares, risers</td></tr>
+        <tr><td><code>pink</code></td><td>less high end than white: softer hiss</td><td>snare bodies, wind</td></tr>
+        <tr><td><code>brown</code></td><td>much less high end: a rumble</td><td>ocean, low texture</td></tr>
+        <tr><td><code>crackle</code></td><td>random clicks; <code>density</code> sets how many</td><td>vinyl texture, glitches</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <x-play name="noise" label="drums from noise only">$: s("white*8").decay(.03).sustain(0).gain(.4)
+$: s("~ pink").decay(.15).sustain(0).gain(.8)
+$: s("crackle*2").density(.05).gain(.3)</x-play>
+  <div class="col"><p class="muted">Noise has no pitch, so <code>note</code> does nothing on it. Shape it with the envelope here, and with filters in lesson 15.</p></div>
+</section>
+
+<section id="sbd">
+  <span class="eyebrow">4 · Synth kick</span>
+  <h2><code>sbd</code>: a kick drum from an oscillator</h2>
+  <div class="col stack">
+    <p><code>sbd</code> is a synth bass drum. It starts high and drops to its pitch very fast. A short burst of noise gives the click. Three controls shape it. Its defaults are different from other voices.</p>
+  </div>
+  <div class="tablebox col">
+    <table>
+      <thead><tr><th>Control on <code>sbd</code></th><th>Sets</th><th>Default</th></tr></thead>
+      <tbody>
+        <tr><td><code>decay</code></td><td>length of the body, in seconds</td><td>0.5</td></tr>
+        <tr><td><code>penv</code></td><td>how far above the base pitch the drop starts, in semitones</td><td>36 (3 octaves)</td></tr>
+        <tr><td><code>pdecay</code></td><td>time of the pitch drop, in seconds</td><td>0.5</td></tr>
+        <tr><td><code>note</code></td><td>the base pitch</td><td>F1 (MIDI 29)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <x-play name="sbd" label="short, then long, then boomy">s("sbd*4").decay("&lt;.15 .4 .9&gt;")</x-play>
+  <x-play name="sbd2" label="less drop, faster drop">s("sbd*4").penv("&lt;36 12&gt;").pdecay("&lt;.5 .08&gt;")</x-play>
+</section>
+
+<section id="fm">
+  <span class="eyebrow">5 · FM synthesis</span>
+  <h2>One oscillator bends the pitch of another</h2>
+  <div class="col stack">
+    <p>In <a data-topic="fm-synthesis">FM synthesis</a>, a second oscillator, the modulator, changes the frequency of your voice very fast. You do not hear vibrato. You hear new harmonics. Two numbers control the result.</p>
+  </div>
+  <figure class="stack">
+    <div class="scroll">
+      <div class="flow" style="min-width:700px">
+        <div class="node"><h4><svg viewBox="0 0 24 24"><path d="M2 12 C5 4,8 4,10 12 S15 20,18 12 S21 6,22 8"/></svg>Modulator</h4><code>.fmh(2)</code><small>its frequency = note × fmh</small></div>
+        <div class="wire"><svg viewBox="0 0 34 14"><path d="M0 7h26" stroke-width="2"/><path d="M26 2l8 5-8 5z" stroke="none"/></svg></div>
+        <div class="node"><h4><svg viewBox="0 0 24 24"><path d="M12 3v18M5 10l7-7 7 7"/></svg>Depth</h4><code>.fm(4)</code><small>the index: 0 = off, higher = brighter</small></div>
+        <div class="wire"><svg viewBox="0 0 34 14"><path d="M0 7h26" stroke-width="2"/><path d="M26 2l8 5-8 5z" stroke="none"/></svg></div>
+        <div class="node"><h4><svg viewBox="0 0 24 24"><path d="M2 12 C4 2,6 22,8 12 S12 2,14 12 S18 22,22 12"/></svg>Carrier: your voice</h4><code>note("c3")</code><code>s("sine")</code><small>you hear this one</small></div>
+      </div>
+    </div>
+    <figcaption>FM works on the oscillator voices. A sine carrier makes the effect easy to hear, because a sine has no harmonics of its own.</figcaption>
+  </figure>
+  <div class="tablebox col">
+    <table>
+      <thead><tr><th><code>fmh</code> (ratio)</th><th>Sound</th></tr></thead>
+      <tbody>
+        <tr><td><code>1</code>, <code>2</code>, <code>3</code></td><td>whole numbers: harmonic, like an organ or an electric piano</td></tr>
+        <tr><td><code>0.5</code>, <code>1.5</code></td><td>simple ratios: still musical, with a lower or a fifth-like overtone</td></tr>
+        <tr><td><code>1.41</code>, <code>3.7</code></td><td>other decimals: metallic, bell-like, noisy</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pair">
+    <x-play name="fmi" label="index rises each cycle">note("c3 e3 g3 b3").s("sine").fm("&lt;0 1 2 8 32&gt;")</x-play>
+    <x-play name="fmh" label="ratio changes each cycle">note("c3 e3 g3 b3").s("sine").fm(4).fmh("&lt;1 2 1.5 1.41&gt;")</x-play>
+  </div>
+
+  <div class="col stack">
+    <h3>Change the brightness over time</h3>
+    <p>A fixed index sounds static. Real bells and plucks are bright at the start and get darker. The FM envelope does this. It uses the same four stages as the amplitude envelope: <code>fmattack</code>, <code>fmdecay</code>, <code>fmsustain</code>, <code>fmrelease</code>. It is active only when you set one of them. <code>fmenv</code> picks the curve: <code>"exp"</code> (the default) or <code>"lin"</code>.</p>
+  </div>
+  <x-play name="bell" label="FM bell">note("&lt;c5 g4 e5 b4&gt;*2").s("sine")
+  .fm(6).fmh(3.5)
+  .fmdecay(.4).fmsustain(0)
+  .decay(1.2).sustain(0).gain(.5)</x-play>
+  <x-play name="fmbass" label="FM bass">note("c2 [~ c2] eb2 [g1 bb1]").s("sine")
+  .fm(3).fmh(1)
+  .fmdecay(.15).fmsustain(.2)
+  .decay(.25).sustain(0)</x-play>
+</section>
+
+<section id="pitch">
+  <span class="eyebrow">6 · Moving pitch</span>
+  <h2>Vibrato and the pitch envelope</h2>
+  <div class="col stack">
+    <p>Two tools move the pitch of an oscillator during a note. Vibrato repeats. The pitch envelope happens once, at the start of the note.</p>
+  </div>
+  <div class="tablebox col">
+    <table>
+      <thead><tr><th>Control</th><th>Unit</th><th>Default</th><th>Effect</th></tr></thead>
+      <tbody>
+        <tr><td><code>vib</code></td><td>Hz</td><td>off</td><td>how fast the pitch wobbles</td></tr>
+        <tr><td><code>vibmod</code></td><td>semitones</td><td>0.5</td><td>how far the pitch wobbles; needs <code>vib</code></td></tr>
+        <tr><td><code>"5:.3"</code> in <code>vib</code></td><td>Hz : semitones</td><td></td><td>both in one string</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <x-play name="vib" label="slow and shallow, then fast and deep">note("a3 e4").s("sawtooth").lpf(1500)
+  .vib("&lt;5:.2 9:1&gt;").sustain(1)</x-play>
+
+  <figure class="stack">
+    <div class="diagram scroll">
+      <svg viewBox="0 0 640 170" width="100%" style="min-width:560px;display:block" role="img" aria-label="Pitch over time for three penv settings">
+        <line x1="40" y1="85" x2="620" y2="85" stroke="var(--line)" stroke-width="1.5"/>
+        <text x="8" y="89" font-family="var(--f-mono)" font-size="11" fill="var(--muted)">note</text>
+        <text x="8" y="29" font-family="var(--f-mono)" font-size="11" fill="var(--muted)">+12</text>
+        <text x="8" y="149" font-family="var(--f-mono)" font-size="11" fill="var(--muted)">−12</text>
+        <line x1="40" y1="25" x2="620" y2="25" stroke="var(--line)" stroke-dasharray="3 4"/>
+        <line x1="40" y1="145" x2="620" y2="145" stroke="var(--line)" stroke-dasharray="3 4"/>
+        <path d="M40 145 L170 85 L620 85" fill="none" stroke="var(--c-tone)" stroke-width="3"/>
+        <text x="180" y="120" font-family="var(--f-mono)" font-size="11" fill="var(--c-tone)">penv(12): rise from −12</text>
+        <path d="M40 25 L170 85" fill="none" stroke="var(--c-sd)" stroke-width="3"/>
+        <text x="180" y="54" font-family="var(--f-mono)" font-size="11" fill="var(--c-sd)">penv(−12): fall from +12</text>
+        <path d="M40 85 L60 25 L200 85 L620 85" fill="none" stroke="var(--c-hh)" stroke-width="3" stroke-dasharray="7 4"/>
+        <text x="300" y="74" font-family="var(--f-mono)" font-size="11" fill="var(--c-hh)">penv(12).psustain(0): jump up, fall back</text>
+        <line x1="170" y1="160" x2="170" y2="150" stroke="var(--muted)"/>
+        <text x="130" y="168" font-family="var(--f-mono)" font-size="11" fill="var(--muted)">pattack 0.2 s</text>
+      </svg>
+    </div>
+    <figcaption>By default the bend starts <code>penv</code> semitones away and reaches the written note after <code>pattack</code> (0.2 s). With <code>psustain(0)</code>, the bend starts at the note, goes up by <code>penv</code>, and falls back over <code>pdecay</code>.</figcaption>
+  </figure>
+  <div class="pair">
+    <x-play name="penv" label="rise, then fall, each cycle">note("c3*2").s("sawtooth").lpf(2000)
+  .penv("&lt;12 -12&gt;").pattack(.15)</x-play>
+    <x-play name="blip" label="a short blip up">note("c4*4").s("square").gain(.4)
+  .penv(12).psustain(0).pattack(.005).pdecay(.08)</x-play>
+  </div>
+  <x-play name="zap" label="laser zaps: fast fall, exponential curve">note("[c3 g3]*4").s("sawtooth").lpf(3000)
+  .penv(-24).pattack(.08).pcurve(1)
+  .decay(.12).sustain(0).gain(.5)</x-play>
+  <div class="col"><p class="muted"><code>pcurve(1)</code> makes the bend exponential: fast at first, then slow. <code>pcurve(0)</code>, the default, is a straight line.</p></div>
+</section>
+
+<section id="groove">
+  <span class="eyebrow">7 · Complete example</span>
+  <h2>A track from synth voices only</h2>
+  <div class="col"><p>This track uses no sample files. Every sound comes from this lesson.</p></div>
+  <x-play name="groove" label="synth-only track">setcpm(118/4)
+
+// kick and noise drums (3, 4)
+$: s("sbd*4").decay(.35).penv(30).pdecay(.06)
+$: s("[~ white]*4").decay(.04).sustain(0).gain(.35)
+$: s("~ pink ~ pink").decay(.14).sustain(0).gain(.6)
+
+// FM bass (5)
+$: note("&lt;[d2 ~ d2 d3] [bb1 ~ bb1 f2]&gt;").s("sine")
+  .fm(3).fmh(1).fmdecay(.12).fmsustain(.1)
+  .decay(.2).sustain(0)
+
+// supersaw pad (2)
+$: note("&lt;[d3,f3,a3,c4] [bb2,d3,f3,a3]&gt;").s("supersaw")
+  .unison(7).detune(.2).spread(.8)
+  .attack(.4).release(1).gain(.25)
+
+// pulse lead with vibrato and blips (3, 6)
+$: n("&lt;[7 ~ 9 7] [4 ~ ~ 2]&gt;").scale("D4:minor").s("pulse").pw(.25)
+  .vib("6:.15").penv(5).psustain(0).pattack(.005).pdecay(.05)
+  .decay(.3).sustain(.3).gain(.3)</x-play>
+</section>
+
+<section id="practice">
+  <span class="eyebrow">8 · Practice</span>
+  <h2>Check yourself</h2>
+  <x-mcq answer="2" fb="An oscillator reads note. n is only a file index until scale turns it into a note.">
+    <q>You write <code>n("0 3 5").s("square")</code>. What do you hear?</q>
+    <o why="n is not a pitch for oscillators.">Three different pitches.</o>
+    <o why="Strudel does not show an error for this.">An error message.</o>
+    <o>Three events at the same pitch, C2.</o>
+  </x-mcq>
+  <x-mcq answer="1" fb="Whole-number ratios put the new harmonics on the harmonic series. Other decimals do not.">
+    <q>Which <code>fmh</code> value gives the most metallic, bell-like FM sound?</q>
+    <o why="A whole number keeps the sound harmonic.">2</o>
+    <o>1.41</o>
+    <o why="1 is the most harmonic ratio.">1</o>
+  </x-mcq>
+  <x-mcq answer="0" fb="unison is the number of voices. detune moves their pitch. spread moves them in stereo.">
+    <q>A <code>supersaw</code> pad is wide but sounds out of tune. Which control do you lower?</q>
+    <o><code>detune</code></o>
+    <o why="spread changes the stereo width, not the tuning.">spread</o>
+    <o why="Fewer voices make the pad thinner, but each voice is still out of tune.">unison</o>
+  </x-mcq>
+
+  <div class="col stack"><h3>Write it yourself</h3><ol class="steps"><li>Play the chord C minor (c3, eb3, g3) once per cycle as a pad. Use 9 voices, a strong detune, and the full stereo width. Give it a slow attack.</li></ol></div>
+  <x-play name="t1" label="your answer">note("c3").s("supersaw") // replace this</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t1s" label="solution">note("[c3,eb3,g3]").s("supersaw")
+  .unison(9).detune(.4).spread(1)
+  .attack(.5).release(.8).gain(.4)</x-play></div></details>
+  <div class="col stack"><ol class="steps" start="2"><li>Make 16 short hi-hats from white noise. Make every fourth hat longer, like an open hat.</li></ol></div>
+  <x-play name="t2" label="your answer">s("white*16") // replace this</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t2s" label="solution">s("white*16").decay("[.02 .02 .02 .2]*4").sustain(0).gain(.35)</x-play></div></details>
+  <div class="col stack"><ol class="steps" start="3"><li>Make an FM bell on the notes g4 and d5. Use a metallic ratio. Make the brightness fade in less than half a second.</li></ol></div>
+  <x-play name="t3" label="your answer">note("g4 d5").s("sine") // replace this</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t3s" label="solution">note("g4 d5").s("sine").fm(5).fmh(2.71)
+  .fmdecay(.3).fmsustain(0)
+  .decay(1).sustain(0).gain(.5)</x-play></div></details>
+
+  <div class="recall">
+    <h3>Explain it back</h3>
+    <p>Answer in one or two sentences each. Send your answers in the chat.</p>
+    <ol class="steps">
+      <li>Why does a sawtooth give a filter more to work with than a sine?</li>
+      <li>What do <code>fm</code> and <code>fmh</code> each change?</li>
+      <li>How is <code>penv</code> different from <code>vib</code>?</li>
+    </ol>
+  </div>
+</section>
+
+<section id="cheat">
+  <span class="eyebrow">Summary</span>
+  <h2>Cheat sheet</h2>
+  <div class="tablebox">
+    <table class="cheat">
+      <thead><tr><th>Write</th><th>Effect</th></tr></thead>
+      <tbody>
+        <tr><td><code>s("sine")</code> · <code>triangle</code> · <code>square</code> · <code>sawtooth</code></td><td>oscillators, from fewest to most harmonics; pitch from <code>note</code>, default C2</td></tr>
+        <tr><td><code>n("0 2").scale("C3:major")</code></td><td>the way to use degrees on an oscillator; <code>n</code> alone does not set the pitch</td></tr>
+        <tr><td><code>s("supersaw").unison(7).detune(.2).spread(.8)</code></td><td>voices (default 5) · pitch spread (default 0.18) · stereo width 0–1 (default 0.6)</td></tr>
+        <tr><td><code>s("pulse").pw(.2)</code> · <code>.pwrate(2).pwsweep(.4)</code></td><td>pulse width 0–1 · width moved by an LFO (Hz, amount)</td></tr>
+        <tr><td><code>white</code> · <code>pink</code> · <code>brown</code> · <code>crackle</code> + <code>.density()</code></td><td>noise voices, from brightest to darkest; random clicks</td></tr>
+        <tr><td><code>s("sbd").decay(.3).penv(24).pdecay(.1)</code></td><td>synth kick: body length · drop size (semitones) · drop time</td></tr>
+        <tr><td><code>.fm(4)</code> · <code>.fmh(1.5)</code></td><td>FM index (brightness) · modulator ratio (whole = harmonic)</td></tr>
+        <tr><td><code>.fmattack .fmdecay .fmsustain .fmrelease</code> · <code>.fmenv("lin")</code></td><td>FM envelope · its curve (default exp)</td></tr>
+        <tr><td><code>.vib(5)</code> · <code>.vibmod(.3)</code> · <code>.vib("5:.3")</code></td><td>vibrato speed (Hz) · depth (semitones, default 0.5) · both</td></tr>
+        <tr><td><code>.penv(12)</code> · <code>.pattack .pdecay .psustain</code> · <code>.pcurve(1)</code></td><td>pitch bend in semitones at note start · its envelope · exponential curve</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>

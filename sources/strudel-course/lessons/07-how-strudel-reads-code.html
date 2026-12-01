@@ -1,0 +1,359 @@
+<!--lesson
+{
+  "lede": "Strudel code is JavaScript with one change: the editor rewrites your strings before the code runs. This lesson shows that rewrite, the three kinds of functions, and the errors that stay silent.",
+  "objectives": [
+    "Choose the correct quote type for a pattern, a value, and a plain string.",
+    "Store a pattern in a <code>const</code> and use it again with different chains.",
+    "Write a transformation argument in three forms: an arrow function, a curried call, and a bare name.",
+    "Tell controls, transformations, and pattern constructors apart, and predict when chain order changes the result.",
+    "Pick <code>s</code>, <code>n</code>, or <code>note</code> for samples and synths.",
+    "Read the three error types and find the two mistakes that give no error."
+  ],
+  "builds_on": [3, 4],
+  "recall": "Before your code runs, the editor turns every double-quoted or backtick string into a mini-notation pattern. A single-quoted string stays a plain JavaScript string, so a pattern method on it fails. A pattern is an immutable value: you can store it in a const and chain it differently each time. Controls set values on events, transformations change time and structure, and constructors make patterns. Control order does not matter; transformation order can. On a synth, n without scale sets partials, not pitch. Arithmetic on a control pattern fails silently: write n(\"0 2\".add(7)) or .add(n(7))."
+}
+-->
+
+<section id="transpiler">
+  <span class="eyebrow">1 · The rewrite</span>
+  <h2>The editor changes your strings before JavaScript sees them</h2>
+  <div class="col stack">
+    <p>When you press Play, the editor does not run your code directly. A <a data-topic="transpilers">transpiler</a> reads it first. The transpiler finds each double-quoted string and each backtick string. It wraps each one in a call that parses mini-notation. Then JavaScript runs the result.</p>
+  </div>
+  <figure class="stack">
+    <div class="scroll">
+      <div class="flow">
+        <div class="node"><h4><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 9h8M8 13h5"/></svg>Your code</h4><code>s("bd sd").fast(2)</code><small>what you type</small></div>
+        <div class="wire"><svg viewBox="0 0 34 14"><path d="M0 7h26" stroke-width="2"/><path d="M26 2l8 5-8 5z" stroke="none"/></svg></div>
+        <div class="node"><h4><svg viewBox="0 0 24 24"><path d="M4 12h6M14 12h6M10 7l4 5-4 5"/></svg>Transpiler</h4><code>s(mini("bd sd")).fast(2)</code><small>"…" and `…` become mini("…")</small></div>
+        <div class="wire"><svg viewBox="0 0 34 14"><path d="M0 7h26" stroke-width="2"/><path d="M26 2l8 5-8 5z" stroke="none"/></svg></div>
+        <div class="node"><h4><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="8"/></svg>JavaScript</h4><code>Pattern</code><small>the value of the last expression</small></div>
+        <div class="wire"><svg viewBox="0 0 34 14"><path d="M0 7h26" stroke-width="2"/><path d="M26 2l8 5-8 5z" stroke="none"/></svg></div>
+        <div class="node"><h4><svg viewBox="0 0 24 24"><path d="M2 16l5-9v9l5-9v9l5-9v9l5-9"/></svg>Scheduler</h4><code>events → audio</code><small>queries the pattern, cycle by cycle</small></div>
+      </div>
+    </div>
+    <figcaption>The rewrite happens once, at evaluation time. The transpiler does not look inside single quotes.</figcaption>
+  </figure>
+  <div class="tablebox col">
+    <table>
+      <thead><tr><th>You write</th><th>The transpiler makes</th><th>Use it for</th></tr></thead>
+      <tbody>
+        <tr><td><code>"bd sd"</code></td><td>a mini-notation pattern</td><td>every pattern</td></tr>
+        <tr><td><code>`bd sd</code> (newline) <code>hh cp`</code></td><td>a mini-notation pattern</td><td>a long pattern on several lines</td></tr>
+        <tr><td><code>'bd sd'</code></td><td>a plain JavaScript string</td><td>text that is not a pattern</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>Method on a plain string</span>
+      <x-play name="sq" label="single quotes">s('bd sd hh'.fast(2))</x-play>
+      <p class="muted" style="font-size:.9rem">Click Play. The error is <code>"bd sd hh".fast is not a function</code>. A plain string has no pattern methods. The transpiler did not touch it.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>Method on a pattern</span>
+      <x-play name="dq" label="double quotes" strip="1">s("bd sd hh".fast(2))</x-play>
+      <p class="muted" style="font-size:.9rem">The transpiler made a pattern from the string. A pattern has <code>.fast</code>.</p>
+    </div>
+  </div>
+  <div class="warn"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg><div>On this site, a control such as <code>s('bd sd')</code> also parses a plain string as mini-notation. The method call is the part that fails. Do not depend on this behavior. Use double quotes for every pattern.</div></div>
+  <div class="col stack">
+    <h3>Backticks for long patterns</h3>
+    <p>A double-quoted string must stay on one line. A backtick string can continue on the next line. The line break counts as a space.</p>
+  </div>
+  <x-play name="bt" label="one pattern on two lines" strip="1">s(`bd [~ bd] sd ~
+   hh*2 [hh oh] sd cp`)</x-play>
+</section>
+
+<section id="values">
+  <span class="eyebrow">2 · Values inside a string</span>
+  <h2>A colon adds a second value to a step</h2>
+  <div class="col stack">
+    <p>In <code>s("bd:3")</code>, the part after the colon goes into the control <code>n</code>. For a sample, <code>n</code> picks the file in the folder. Counting starts at 0. These two lines make the same events:</p>
+  </div>
+  <div class="pair">
+    <div class="panel"><span class="eyebrow">colon in the string</span><x-play name="c1" label="s with colon" strip="1">s("hh:0 hh:1 hh:2 hh:3")</x-play></div>
+    <div class="panel"><span class="eyebrow">separate n control</span><x-play name="c2" label="s plus n" strip="1">s("hh*4").n("0 1 2 3")</x-play></div>
+  </div>
+  <div class="col"><p class="muted">The diagram label shows <code>hh:1</code> for an event with <code>s: "hh"</code> and <code>n: 1</code>. The kit on this site has five hi-hat files: <code>hh:0</code> to <code>hh:4</code>.</p></div>
+</section>
+
+<section id="immutable">
+  <span class="eyebrow">3 · Patterns are values</span>
+  <h2>Store a pattern, then chain it in different ways</h2>
+  <div class="col stack">
+    <p>A pattern is a normal JavaScript value. You can put it in a <code>const</code>. A method never changes the pattern that you call it on. Each method returns a new pattern. The old pattern stays the same.</p>
+  </div>
+  <figure class="stack">
+    <div class="diagram scroll">
+      <div class="stack" style="gap:6px">
+        <div class="mono muted" style="font-size:.78rem">const beat = s("bd sd [~ bd] sd")</div><x-strip cycles="1">s("bd sd [~ bd] sd")</x-strip>
+        <div class="mono muted" style="font-size:.78rem">beat.rev()</div><x-strip cycles="1">s("bd sd [~ bd] sd").rev()</x-strip>
+        <div class="mono muted" style="font-size:.78rem">beat.fast(2)</div><x-strip cycles="1">s("bd sd [~ bd] sd").fast(2)</x-strip>
+      </div>
+    </div>
+    <figcaption>All three rows come from one stored pattern. <code>beat</code> is still the first row after the other two lines run.</figcaption>
+  </figure>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>Expect a method to change the const</span>
+      <x-play name="im1" label="the fast(2) result is lost">const beat = s("bd sd [~ bd] sd")
+beat.fast(2)
+beat</x-play>
+      <p class="muted" style="font-size:.9rem">The second line makes a new pattern and throws it away. The last line plays the original <code>beat</code> at normal speed.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>Use the return value</span>
+      <x-play name="im2" label="original plus a quiet fast copy">const beat = s("bd sd [~ bd] sd")
+stack(beat, beat.fast(2).gain(.3))</x-play>
+      <p class="muted" style="font-size:.9rem">Both versions play. The <code>const</code> keeps one source for two parts.</p>
+    </div>
+  </div>
+  <p class="rule col">Store a part in a <code>const</code> when two layers share it. A change to the const then changes both layers.</p>
+</section>
+
+<section id="kinds">
+  <span class="eyebrow">4 · Three kinds of functions</span>
+  <h2>Constructors, controls, and transformations</h2>
+  <div class="col"><p>Every function in a chain is one of three kinds. The kind tells you what the function changes. It also tells you if the order in the chain matters.</p></div>
+  <div class="tablebox">
+    <table>
+      <thead><tr><th>Kind</th><th>What it does</th><th>Examples</th><th>Order in the chain</th></tr></thead>
+      <tbody>
+        <tr><td>Constructor</td><td>Makes a new pattern.</td><td><code>s</code> <code>note</code> <code>n</code> <code>stack</code> <code>cat</code> <code>sine</code></td><td>Starts the chain. The first one sets the rhythm (primer, section 7).</td></tr>
+        <tr><td>Control</td><td>Sets one value on each event.</td><td><code>lpf</code> <code>gain</code> <code>pan</code> <code>room</code> <code>decay</code></td><td>Does not matter between controls.</td></tr>
+        <tr><td>Transformation</td><td>Changes time or structure.</td><td><code>fast</code> <code>rev</code> <code>ply</code> <code>lastOf</code> <code>jux</code></td><td>Can matter. Read the chain left to right.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="col stack">
+    <h3>Control order does not change the events</h3>
+    <p><code>note("c3 e3 g3").s("sawtooth").lpf(800).gain(.5)</code> and <code>note("c3 e3 g3").gain(.5).s("sawtooth").lpf(800)</code> make identical events. Each control writes one key into each event. The keys do not affect each other.</p>
+    <h3>Transformation order can change the events</h3>
+    <p>A transformation works on the pattern to its left. Then the next transformation works on that result. Compare these two chains over 2 cycles:</p>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="eyebrow">lastOf, then fast</span>
+      <div class="diagram scroll"><x-strip cycles="2">s("bd sd hh cp").lastOf(2, rev).fast(2)</x-strip></div>
+      <code class="mono" style="font-size:.84rem">.lastOf(2, rev).fast(2)</code>
+      <p class="muted" style="font-size:.9rem"><code>fast(2)</code> squeezes cycles 0 and 1 into one cycle. The reversed cycle is now the second half of every cycle.</p>
+    </div>
+    <div class="panel">
+      <span class="eyebrow">fast, then lastOf</span>
+      <div class="diagram scroll"><x-strip cycles="2">s("bd sd hh cp").fast(2).lastOf(2, rev)</x-strip></div>
+      <code class="mono" style="font-size:.84rem">.fast(2).lastOf(2, rev)</code>
+      <p class="muted" style="font-size:.9rem"><code>lastOf</code> counts the cycles of the fast pattern. All of cycle 1 is reversed.</p>
+    </div>
+  </div>
+  <p class="rule col">When a result surprises you, read the chain aloud from left to right. Each step works on the result of the step before it.</p>
+</section>
+
+<section id="arguments">
+  <span class="eyebrow">5 · Functions as arguments</span>
+  <h2>Three ways to pass a transformation</h2>
+  <div class="col"><p>Functions such as <code>lastOf</code>, <code>firstOf</code>, <code>off</code>, and <code>jux</code> take another function as an argument. Strudel gives you three forms. All three make the same pattern here.</p></div>
+  <div class="tablebox col">
+    <table>
+      <thead><tr><th>Form</th><th>Code</th><th>Use it when</th></tr></thead>
+      <tbody>
+        <tr><td><a data-topic="javascript-arrow-functions">Arrow function</a></td><td><code>.lastOf(4, x =&gt; x.fast(2))</code></td><td>You need a chain: <code>x =&gt; x.fast(2).gain(.5)</code></td></tr>
+        <tr><td>Curried call</td><td><code>.lastOf(4, fast(2))</code></td><td>One transformation with its argument.</td></tr>
+        <tr><td>Bare name</td><td><code>.lastOf(4, rev)</code></td><td>The transformation takes no argument.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <x-play name="arg" label="all three forms, one per block">$: s("bd*2 sd").lastOf(4, x => x.fast(2).gain(.6))
+$: s("hh*4").lastOf(4, fast(2))
+$: note("c4 e4 g4 b4").s("triangle").gain(.4).lastOf(2, rev)</x-play>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>Forget the parameter</span>
+      <x-play name="arg1" label="x is not defined">s("bd sd").lastOf(2, x.fast(2))</x-play>
+      <p class="muted" style="font-size:.9rem">JavaScript runs <code>x.fast(2)</code> at once. The name <code>x</code> does not exist yet. The error is <code>x is not defined</code>.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>Declare the parameter</span>
+      <x-play name="arg2" label="a function of x" strip="2">s("bd sd").lastOf(2, x => x.fast(2))</x-play>
+      <p class="muted" style="font-size:.9rem"><code>x =&gt;</code> makes a function. Strudel calls it later, with the pattern as <code>x</code>.</p>
+    </div>
+  </div>
+  <div class="col"><p class="muted">The arguments of a transformation can be patterns too. <code>.fast("&lt;1 2&gt;")</code> changes speed each cycle. <code>.fast("1 2")</code> plays the first half at speed 1 and the second half at speed 2.</p></div>
+  <div class="diagram scroll"><x-strip cycles="2">s("bd sd").fast("<1 2>")</x-strip></div>
+</section>
+
+<section id="s-n-note">
+  <span class="eyebrow">6 · s, n, and note</span>
+  <h2>The same number means different things</h2>
+  <div class="col"><p><code>s</code> names a sound. <code>note</code> sets a pitch. <code>n</code> is a plain number. Its meaning depends on the sound and on the next functions in the chain.</p></div>
+  <div class="tablebox">
+    <table>
+      <thead><tr><th>Code</th><th>Sound type</th><th>What n or note does</th></tr></thead>
+      <tbody>
+        <tr><td><code>s("hh").n(2)</code></td><td>sample</td><td><code>n</code> picks file 2 in the hh folder.</td></tr>
+        <tr><td><code>note("c3 eb3").s("sawtooth")</code></td><td>synth</td><td><code>note</code> sets the pitch. Names or MIDI numbers (60 = c4).</td></tr>
+        <tr><td><code>n("0 2").scale("C3:minor").s("sawtooth")</code></td><td>synth</td><td><code>scale</code> turns <code>n</code> into <code>note</code>. Degree 0 = C3.</td></tr>
+        <tr><td><code>n("0 2").s("sawtooth")</code></td><td>synth</td><td><b>Not a pitch.</b> On a waveform synth, <code>n</code> sets the number of partials. Every note has the default pitch.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>n on a synth, no scale</span>
+      <x-play name="n1" label="one pitch, changing tone">n("0 4 8 16").s("sawtooth")</x-play>
+      <p class="muted" style="font-size:.9rem">No error. All four notes have the same low pitch. Only the tone color changes, because <code>n</code> sets how many partials the waveform has.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>Add a scale</span>
+      <x-play name="n2" label="four pitches" strip="1">n("0 2 4 7").scale("C3:major").s("sawtooth")</x-play>
+      <p class="muted" style="font-size:.9rem"><code>scale</code> replaces <code>n</code> with a <code>note</code>. The diagram labels show the notes.</p>
+    </div>
+  </div>
+  <p class="rule col">For pitch on a synth, use <code>note</code>, or use <code>n</code> together with <code>scale</code>.</p>
+</section>
+
+<section id="arithmetic">
+  <span class="eyebrow">7 · The silent trap</span>
+  <h2>Arithmetic must use the same control</h2>
+  <div class="col stack">
+    <p>You can add to a pattern of numbers: <code>"0 2".add(7)</code>. After <code>n(…)</code>, the events are not numbers. They are objects such as <code>{ n: 0 }</code>. A plain number cannot add to an object. Strudel writes a warning to the browser console. The pattern stays unchanged. You hear no change and see no error.</p>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>Add a number to a control pattern</span>
+      <div class="diagram scroll"><x-strip cycles="2">n("0 2 4").add("<0 3>").scale("C3:minor")</x-strip></div>
+      <code class="mono" style="font-size:.84rem">n("0 2 4").add("&lt;0 3&gt;").scale("C3:minor")</code>
+      <p class="muted" style="font-size:.9rem">Cycle 1 is the same as cycle 0. The <code>add</code> did nothing.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>Add inside, or add the same control</span>
+      <div class="diagram scroll"><x-strip cycles="2">n("0 2 4".add("<0 3>")).scale("C3:minor")</x-strip></div>
+      <code class="mono" style="font-size:.84rem">n("0 2 4".add("&lt;0 3&gt;")).scale("C3:minor")</code><br>
+      <code class="mono" style="font-size:.84rem">n("0 2 4").add(n("&lt;0 3&gt;")).scale("C3:minor")</code>
+      <p class="muted" style="font-size:.9rem">Both lines move the chord up 3 degrees in cycle 1.</p>
+    </div>
+  </div>
+  <x-play name="ar" label="fixed: degrees move each cycle">n("0 2 4".add("<0 3 5 3>")).scale("C3:minor")
+  .s("triangle").decay(.2).sustain(.3)</x-play>
+  <div class="col"><p class="muted"><code>note</code> works the same way: <code>note("c3 e3").add(note(12))</code> raises both notes by one octave. The result is MIDI numbers (60 and 64), which play the same as names.</p></div>
+</section>
+
+<section id="errors">
+  <span class="eyebrow">8 · Errors</span>
+  <h2>Read the message, then find the line</h2>
+  <div class="col"><p>An error stops the new code. The old pattern keeps playing. On this site, the message appears in red under the editor. Three types cover most cases. Two mistakes give no error at all.</p></div>
+  <div class="tablebox">
+    <table>
+      <thead><tr><th>Message starts with</th><th>Cause</th><th>Example that makes it</th></tr></thead>
+      <tbody>
+        <tr><td><code>[mini] parse error</code></td><td>Bad mini-notation inside a string. The message names the character it did not expect.</td><td><code>s("bd [sd")</code></td></tr>
+        <tr><td><code>… is not a function</code></td><td>A misspelled method, or a method on a plain string.</td><td><code>s("bd").fsat(2)</code></td></tr>
+        <tr><td><code>… is not defined</code></td><td>A misspelled global name, or a missing <code>x =&gt;</code>.</td><td><code>.lpf(sinee.range(200, 2000))</code></td></tr>
+        <tr><td><i>no error</i></td><td>A sound name that does not exist. The event is silent. The message <code>sound … not found</code> goes to the browser console only.</td><td><code>s("bd sdd")</code></td></tr>
+        <tr><td><i>no error</i></td><td>Arithmetic on a control pattern (section 7). The console shows a warning.</td><td><code>n("0 2").add(7)</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="col"><p>Fix the four broken examples below. Play each one first and read the message.</p></div>
+  <div class="pair">
+    <x-play name="e1" label="fix 1: parse error">s("bd [sd hh")</x-play>
+    <x-play name="e2" label="fix 2: not a function">s("bd sd").fsat(2)</x-play>
+    <x-play name="e3" label="fix 3: not defined">note("c2*8").s("sawtooth").lpf(sinee.range(200, 2000))</x-play>
+    <x-play name="e4" label="fix 4: silent snare">s("bd sdd bd sdd")</x-play>
+  </div>
+  <details class="sol"><summary>Show the fixes</summary><div>
+    <ol class="steps">
+      <li>Close the bracket: <code>s("bd [sd hh]")</code>.</li>
+      <li>Correct the name: <code>.fast(2)</code>.</li>
+      <li>Correct the signal name: <code>sine</code>.</li>
+      <li>Correct the sound name: <code>sd</code>. No error appeared. Only your ear told you.</li>
+    </ol>
+  </div></details>
+</section>
+
+<section id="groove">
+  <span class="eyebrow">9 · Complete example</span>
+  <h2>A groove built from stored parts</h2>
+  <div class="col"><p>This example uses every idea from this lesson. The parts are consts. Arithmetic happens inside the string. The bass uses <code>n</code> with <code>scale</code>. The hi-hats use a curried transformation.</p></div>
+  <x-play name="groove" label="stored parts, one stack">const kick = s("bd*4")
+const hats = s("hh:0 hh:1 hh:2 hh:1".fast(2)).gain(.45)
+const bass = n("0 0 3 5".add("<0 0 -2 -3>")).scale("C2:minor")
+  .s("sawtooth").lpf(700).decay(.15).sustain(0)
+stack(kick, hats.lastOf(4, ply(2)), bass, bass.add(n(7)).gain(.25))</x-play>
+  <div class="col"><p class="muted">The fourth layer is the bass a fifth higher and quieter. It uses <code>bass</code> again. The stored <code>bass</code> did not change.</p></div>
+</section>
+
+<section id="practice">
+  <span class="eyebrow">10 · Practice</span>
+  <h2>Check yourself</h2>
+  <x-quiz answer="1" cycles="2" fb="The add happens on the number pattern, inside n(). Cycle 1 adds 4 to each step.">
+    <q>n("0 2".add("<0 4>"))</q>
+    <o>n("0 2").add("<0 4>")</o>
+    <o>n("0 2".add("<0 4>"))</o>
+    <o>n("0 2 4 6")</o>
+  </x-quiz>
+  <x-quiz answer="0" cycles="2" fb="fast(2) runs first. Then lastOf counts the cycles of the fast pattern and reverses all of cycle 1.">
+    <q>s("bd sd hh cp").fast(2).lastOf(2, rev)</q>
+    <o>s("bd sd hh cp").fast(2).lastOf(2, rev)</o>
+    <o>s("bd sd hh cp").lastOf(2, rev).fast(2)</o>
+    <o>s("bd sd hh cp").rev().fast(2)</o>
+  </x-quiz>
+  <x-mcq answer="2" fb="A waveform synth reads n as the number of partials. Without scale or note, the pitch stays at the default.">
+    <q>What do you hear from <code>n("0 4 8").s("square")</code>?</q>
+    <o why="That needs .scale(…) or note(…).">Three notes that go up the scale.</o>
+    <o why="The code is valid JavaScript and valid mini-notation.">An error message.</o>
+    <o>Three notes at one pitch with a changing tone color.</o>
+    <o why="n is not a sample index for a synth.">Three different sample files.</o>
+  </x-mcq>
+  <x-mcq answer="0" fb="Single quotes are not rewritten. A plain string has no fast method.">
+    <q>Which line gives the error <code>… .fast is not a function</code>?</q>
+    <o><code>s('bd sd'.fast(2))</code></o>
+    <o why="Double quotes become a pattern. A pattern has fast.">s("bd sd".fast(2))</o>
+    <o why="Backticks become a pattern too.">s(`bd sd`.fast(2))</o>
+  </x-mcq>
+
+  <div class="col stack" style="margin-top:12px"><h3>Write it yourself</h3>
+    <ol class="steps"><li>Store a hi-hat pattern in a const. Play it in a stack with a copy that is twice as fast and quieter.</li></ol></div>
+  <x-play name="t1" label="your answer">const hats = s("hh*4")
+stack(hats)</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t1s" label="solution">const hats = s("hh*4")
+stack(hats, hats.fast(2).gain(.3))</x-play></div></details>
+
+  <div class="col stack"><ol class="steps" start="2"><li>This bass must move up 3 degrees in every second cycle. It does not move. Fix it.</li></ol></div>
+  <x-play name="t2" label="your answer">n("0 2 4 2").add("<0 3>").scale("C2:minor").s("sawtooth").lpf(900)</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t2s" label="solution" strip="2">n("0 2 4 2".add("<0 3>")).scale("C2:minor").s("sawtooth").lpf(900)</x-play></div></details>
+
+  <div class="col stack"><ol class="steps" start="3"><li>This melody plays one pitch. Make it play four different notes. Keep <code>n</code>.</li></ol></div>
+  <x-play name="t3" label="your answer">n("0 2 4 7").s("square").lpf(1500).gain(.5)</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t3s" label="solution">n("0 2 4 7").scale("C4:major").s("square").lpf(1500).gain(.5)</x-play></div></details>
+
+  <div class="recall">
+    <h3>Explain it back</h3>
+    <ol class="steps">
+      <li>Why does <code>'bd sd'.fast(2)</code> fail, but <code>"bd sd".fast(2)</code> works?</li>
+      <li>You call <code>beat.fast(2)</code> on its own line. Why does <code>beat</code> still play at normal speed?</li>
+      <li>Name the two mistakes in this lesson that make no error message. How do you find each one?</li>
+    </ol>
+    <p class="muted">Send your answers in the chat.</p>
+  </div>
+</section>
+
+<section id="cheat">
+  <span class="eyebrow">Summary</span>
+  <h2>Cheat sheet</h2>
+  <div class="tablebox">
+    <table class="cheat">
+      <thead><tr><th>Write</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>"bd sd"</code> · <code>`bd sd`</code></td><td>Mini-notation pattern. Backticks can span lines.</td></tr>
+        <tr><td><code>'bd sd'</code></td><td>Plain JavaScript string. No pattern methods.</td></tr>
+        <tr><td><code>"hh:2"</code></td><td>Sound hh with <code>n = 2</code> (third file).</td></tr>
+        <tr><td><code>const p = s("…")</code></td><td>Store a pattern. Methods return new patterns; <code>p</code> stays the same.</td></tr>
+        <tr><td><code>x =&gt; x.fast(2)</code> · <code>fast(2)</code> · <code>rev</code></td><td>Three forms of a transformation argument.</td></tr>
+        <tr><td><code>s</code> · <code>note</code> · <code>n</code></td><td>Sound name · pitch · number (sample file, scale degree with <code>scale</code>, partials on a bare synth).</td></tr>
+        <tr><td><code>n("0 2".add(7))</code> · <code>.add(n(7))</code></td><td>Correct arithmetic. <code>n("0 2").add(7)</code> does nothing.</td></tr>
+        <tr><td><code>.fast(2).lastOf(2, rev)</code></td><td>Transformations apply left to right. Order can change the result.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>

@@ -1,0 +1,268 @@
+<!--lesson
+{
+  "lede": "Lessons 12 and 13 gave you pitches and chords. This lesson gives you the functions that turn a short idea into a full part: copies that answer the original, octave doubles, repeats, echoes, frozen loops, bass figures, and call and response.",
+  "objectives": [
+    "Add a delayed, transposed copy of a melody with <code>off</code>, in degrees or in semitones.",
+    "Double a line in octaves with <code>superimpose</code> and <code>layer</code>, and explain the difference.",
+    "Repeat notes with <code>ply</code>, and build echoes with <code>echo</code> and <code>echoWith</code>.",
+    "Freeze a good cycle of a random melody with <code>rib</code>.",
+    "Write bass figures with roots, fifths, octaves, and approach notes, and alternate two phrases as call and response."
+  ],
+  "builds_on": [6, 12, 13],
+  "recall": "off(time, fn) adds a copy that starts time cycles later, changed by fn: use x.add(n(2)) before .scale(), or x.scaleTranspose(2) or x.transpose(12) after it. superimpose(fn) keeps the original and adds fn's result; layer(f, g) keeps only the results. ply(n) repeats every event n times inside its own step. echo(times, time, feedback) adds quieter copies; a later .gain() overrides their gain. echoWith(times, time, (p, i) => …) applies fn to every copy, including copy 0, so use the index i. rib(offset, cycles) loops a section of a long pattern, for example one good cycle of a random melody. mask(\"<1 0>\") on one part and mask(\"<0 1>\") on another gives call and response."
+}
+-->
+<section id="off">
+  <span class="eyebrow">1 · Off</span>
+  <h2>A delayed copy that answers</h2>
+  <div class="col stack">
+    <p><code>.off(time, fn)</code> keeps the original pattern. It adds a copy that starts <code>time</code> cycles later. The function <code>fn</code> changes the copy. One line of code turns a melody into a melody with a second voice.</p>
+  </div>
+  <div class="pair">
+    <div class="panel"><span class="eyebrow">original</span><div class="diagram scroll"><x-strip cycles="1">n("0 2 4").scale("C3:minor")</x-strip></div></div>
+    <div class="panel"><span class="eyebrow">.off(1/8, x =&gt; x.transpose(12))</span><div class="diagram scroll"><x-strip cycles="1">n("0 2 4").scale("C3:minor").off(1/8, x => x.transpose(12))</x-strip></div></div>
+  </div>
+  <div class="col stack">
+    <p>The copy can move in two kinds of steps. Choose by where <code>off</code> sits in the chain (lesson 12, section 7).</p>
+  </div>
+  <div class="tablebox col">
+    <table class="cheat">
+      <thead><tr><th>Position</th><th>Write</th><th>The copy moves by</th></tr></thead>
+      <tbody>
+        <tr><td>before <code>.scale()</code></td><td><code>.off(1/4, x =&gt; x.add(n(2)))</code></td><td>2 scale degrees. Stays in the key.</td></tr>
+        <tr><td>after <code>.scale()</code></td><td><code>.off(1/4, x =&gt; x.scaleTranspose(2))</code></td><td>2 scale degrees. Stays in the key.</td></tr>
+        <tr><td>after <code>.scale()</code></td><td><code>.off(1/4, x =&gt; x.transpose(12))</code></td><td>12 semitones. Exact octave.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <x-play name="offplay" label="off in degrees, then in an octave">n("0 [2 4] <7 6> 4").off(3/16, x => x.add(n(2)))
+  .scale("C3:minor")
+  .off(1/8, x => x.transpose(12).gain(.5))
+  .s("square").lpf(1500).decay(.15).sustain(.1)</x-play>
+  <div class="col"><p class="muted">The time can be any fraction. <code>1/8</code> lands on an eighth of the cycle. <code>3/16</code> lands between the grid lines and sounds syncopated. The time argument is also a pattern: <code>.off("&lt;1/8 1/4&gt;", …)</code>.</p></div>
+</section>
+
+<section id="trap">
+  <span class="eyebrow">2 · The silent trap</span>
+  <h2><code>add(n(…))</code> after <code>.scale()</code> does nothing</h2>
+  <div class="col stack">
+    <p><a href="strudel-12-notes-and-scales.html">Lesson 12</a> showed this trap. It is easy to repeat inside <code>off</code>, because the function is far from the <code>.scale()</code> call. The copy plays at the right time with the wrong pitch. It doubles the original note.</p>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>off after scale, add(n)</span>
+      <x-play name="trapwrong" label="the copy repeats the original pitch" strip="1">n("0 2 4").scale("C3:minor")
+  .off(1/4, x => x.add(n(2))).s("triangle")</x-play>
+      <p class="muted" style="font-size:.9rem">The copies have the same notes as the originals: C3, Eb3, G3. Strudel shows no warning.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>off before scale</span>
+      <x-play name="trapright" label="the copy is a third higher" strip="1">n("0 2 4").off(1/4, x => x.add(n(2)))
+  .scale("C3:minor").s("triangle")</x-play>
+      <p class="muted" style="font-size:.9rem">The copies are Eb3, G3, Bb3: two degrees higher. Read the diagram labels. Two adjacent blocks with the same label mean that the copy did not move.</p>
+    </div>
+  </div>
+</section>
+
+<section id="doubles">
+  <span class="eyebrow">3 · Doubling</span>
+  <h2><code>superimpose</code> adds, <code>layer</code> replaces</h2>
+  <div class="col stack">
+    <p>Both functions play several versions of a pattern at once. <code>superimpose(fn)</code> keeps the original and adds the result of <code>fn</code>. <code>layer(f, g, …)</code> plays only the results of its functions. To keep the original in a layer, pass <code>x =&gt; x</code>.</p>
+  </div>
+  <div class="pair">
+    <div class="panel"><span class="eyebrow">.superimpose(x =&gt; x.transpose(12))</span><div class="diagram scroll"><x-strip cycles="1">n("0 2 4").scale("C3:minor").superimpose(x => x.transpose(12))</x-strip></div><p class="muted" style="font-size:.9rem">Original plus one octave up: 6 events.</p></div>
+    <div class="panel"><span class="eyebrow">.layer(x =&gt; x.transpose(-12), x =&gt; x.transpose(12))</span><div class="diagram scroll"><x-strip cycles="1">n("0 2 4").scale("C3:minor").layer(x => x.transpose(-12), x => x.transpose(12))</x-strip></div><p class="muted" style="font-size:.9rem">One octave down and one octave up. The original C3 line is gone.</p></div>
+  </div>
+  <x-play name="octaves" label="octave-doubled lead">n("<[0 2 4 2] [4 5 7 ~]>").scale("C4:minor")
+  .superimpose(x => x.transpose(-12).gain(.6))
+  .s("sawtooth").lpf(1800).decay(.2).sustain(.2)</x-play>
+  <p class="rule col">Use <code>superimpose</code> to add a voice. Use <code>layer</code> when every voice is a variation and the original is not needed.</p>
+</section>
+
+<section id="repeats">
+  <span class="eyebrow">4 · Repeats and echoes</span>
+  <h2><code>ply</code> repeats inside a step. <code>echo</code> repeats after it.</h2>
+  <div class="ops">
+    <div class="op"><div class="sym" style="font-size:.9rem">ply</div><div class="what"><code>.ply(2)</code><span>Each event plays twice inside its own step. The rhythm gets denser. The melody stays the same length.</span></div><div class="scroll"><x-strip cycles="1">n("0 2 4 7").scale("C3:minor").ply(2)</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">ply &lt;&gt;</div><div class="what"><code>.ply("&lt;1 2&gt;")</code><span>Patterned: single notes, then doubled notes.</span></div><div class="scroll"><x-strip cycles="2">n("0 2 4 7").scale("C3:minor").ply("<1 2>")</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">echo</div><div class="what"><code>.echo(3, 1/8, .6)</code><span>3 copies in total, 1/8 cycle apart. Each copy has 0.6 times the gain of the one before.</span></div><div class="scroll"><x-strip cycles="1">n("0 ~ 4 ~").scale("C3:minor").echo(3, 1/8, .6)</x-strip></div></div>
+  </div>
+  <div class="col stack">
+    <p>Echo copies that pass the end of the cycle continue into the next cycle. A note at the end of cycle 0 has its echo at the start of cycle 1. This keeps a loop seamless.</p>
+  </div>
+  <div class="warn"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg><div><code>echo</code> fades the copies with the <code>gain</code> control. A <code>.gain()</code> later in the chain replaces those values, and every copy gets the same loudness. Put <code>.gain()</code> before <code>.echo()</code>, or use <code>.velocity()</code> or <code>.postgain()</code> for the overall level.</div></div>
+  <div class="col stack">
+    <h3><code>echoWith</code>: a different change for each copy</h3>
+    <p><code>.echoWith(times, time, fn)</code> calls <code>fn(pattern, i)</code> for every copy. The index <code>i</code> is 0 for the first copy. The function runs for copy 0 too. A function that ignores <code>i</code> changes every copy in the same way, and the original pitch disappears.</p>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>The function ignores the index</span>
+      <x-play name="ewwrong" label="three copies of the same third" strip="1">n("0 ~ ~ ~ 4 ~ ~ ~").scale("C3:minor")
+  .echoWith(3, 1/8, x => x.scaleTranspose(2))
+  .s("triangle")</x-play>
+      <p class="muted" style="font-size:.9rem">All copies, including the first, move up 2 degrees. You expect a rising line and hear one repeated note.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>Use the index</span>
+      <x-play name="ewright" label="a rising arpeggio from one note" strip="1">n("0 ~ ~ ~ 4 ~ ~ ~").scale("C3:minor")
+  .echoWith(3, 1/8, (p, i) => p.scaleTranspose(i * 2))
+  .s("triangle")</x-play>
+      <p class="muted" style="font-size:.9rem">Copy 0 moves 0 degrees, copy 1 moves 2, copy 2 moves 4. Each note becomes a triad, played upward.</p>
+    </div>
+  </div>
+</section>
+
+<section id="rib">
+  <span class="eyebrow">5 · Freezing</span>
+  <h2><code>rib</code> loops one part of a long pattern</h2>
+  <div class="col stack">
+    <p>A random melody changes every cycle. Sometimes one cycle is good and you want to keep it. <code>.rib(offset, cycles)</code> plays <code>cycles</code> cycles, starting at cycle <code>offset</code>, and loops them. <code>ribbon</code> is the same function. Strudel randomness is fixed per cycle (lesson 6), so cycle 3 is always the same cycle 3.</p>
+  </div>
+  <div class="pair">
+    <div class="panel"><span class="eyebrow">random degrees, cycles 0–1</span><div class="diagram scroll"><x-strip cycles="2">n(irand(8).segment(8)).scale("C3:minor")</x-strip></div><p class="muted" style="font-size:.9rem">A new melody in every cycle.</p></div>
+    <div class="panel"><span class="eyebrow">.rib(3, 1)</span><div class="diagram scroll"><x-strip cycles="2">n(irand(8).segment(8)).scale("C3:minor").rib(3, 1)</x-strip></div><p class="muted" style="font-size:.9rem">Cycle 3 of the random melody, repeated forever.</p></div>
+  </div>
+  <x-play name="ribplay" label="search for a good cycle">n(irand(8).segment(8)).scale("C3:minor").rib(3, 1)
+  .s("square").lpf(1400).decay(.12).sustain(0)
+  // change 3 to another number until you like the melody
+  // rib(3, 2) loops two cycles</x-play>
+  <div class="col"><p class="muted"><code>irand(8)</code> is a signal of random integers from 0 to 7. <code>.segment(8)</code> samples it 8 times per cycle. Lesson 18 covers signals in detail.</p></div>
+</section>
+
+<section id="bass">
+  <span class="eyebrow">6 · Bass lines</span>
+  <h2>Bass figures in degrees</h2>
+  <div class="col stack">
+    <p>A <a data-topic="basslines">bass line</a> mostly uses four kinds of notes: the root, the fifth, the octave, and approach notes that lead into the next root. In a seven-note scale these are degrees 0, 4, 7, and the neighbors −1 and 1. Write the figure once in degrees. The scale sets the key.</p>
+  </div>
+  <div class="ops">
+    <div class="op"><div class="sym" style="font-size:.9rem">octave</div><div class="what"><code>n("0 [~ 0] 4 [7 0]")</code><span>Root, off-beat root, fifth, octave jump. A common house and disco figure.</span></div><div class="scroll"><x-strip cycles="1">n("0 [~ 0] 4 [7 0]").scale("C2:minor")</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">approach</div><div class="what"><code>n("0 ~ 0 [-1 -2]")</code><span>The last two notes walk down. They lead the ear to the next bar.</span></div><div class="scroll"><x-strip cycles="1">n("0 ~ 0 [-1 -2]").scale("C2:minor")</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">pulse</div><div class="what"><code>n("[0 4]*2 [3 5]*2")</code><span>Fast root–fifth alternation. Driving and simple.</span></div><div class="scroll"><x-strip cycles="1">n("[0 4]*2 [3 5]*2").scale("C2:minor")</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">changes</div><div class="what"><code>n("&lt;0 -3 -2 -1&gt;")</code><span>One root per cycle: a progression in degrees.</span></div><div class="scroll"><x-strip cycles="4">n("<0 -3 -2 -1>").scale("C2:minor")</x-strip></div></div>
+  </div>
+  <div class="col stack">
+    <p>Combine a figure and a root progression with <code>.add</code> on the plain number pattern. The figure gives the rhythm. The progression shifts the whole figure each cycle.</p>
+  </div>
+  <x-play name="bassplay" label="one figure through four roots">n("0 [~ 0] 4 [7 0]".add("<0 -3 -2 -1>")).scale("C2:minor")
+  .s("sawtooth").lpf(600).lpq(10).decay(.15).sustain(.1)</x-play>
+</section>
+
+<section id="call">
+  <span class="eyebrow">7 · Call and response</span>
+  <h2>Two phrases that take turns</h2>
+  <div class="col stack">
+    <p>A call is a phrase. A response answers it in the next bar. Strudel has two clean ways to write this. Inside one part, use <code>&lt; &gt;</code> with one phrase per item. Across two parts with different sounds, use <code>.mask()</code>. A mask pattern of <code>1</code> lets events through. A mask pattern of <code>0</code> removes them.</p>
+  </div>
+  <div class="pair">
+    <div class="panel"><span class="eyebrow">one part: &lt;call response&gt;</span><div class="diagram scroll"><x-strip cycles="2">n("<[0 2 4 ~] [~ 7 6 4]>").scale("C4:minor")</x-strip></div></div>
+    <div class="panel"><span class="eyebrow">two parts: mask("&lt;1 0&gt;") and mask("&lt;0 1&gt;")</span><div class="diagram scroll"><x-strip cycles="2">stack(n("0 2 4 2").scale("C3:minor").mask("<1 0>"), n("7 6 4 ~").scale("C4:minor").mask("<0 1>"))</x-strip></div></div>
+  </div>
+  <x-play name="callplay" label="call on square, response on saw">$: n("0 2 4 [2 0]").scale("C4:minor").mask("<1 0>")
+  .s("square").lpf(1600).decay(.15).sustain(.2)
+$: n("7 [6 4] 2 ~").scale("C4:minor").mask("<0 1>")
+  .s("sawtooth").lpf(1200).decay(.2).sustain(.2)</x-play>
+</section>
+
+<section id="groove">
+  <span class="eyebrow">8 · Complete example</span>
+  <h2>A full part from four short ideas</h2>
+  <div class="col"><p>Every melodic part below is one short pattern plus one or two devices from this lesson. Mute a block with <code>_$:</code> to hear what each device adds.</p></div>
+  <x-play name="groove" label="strudel.cc · full editor contents">setcpm(122/4)
+
+$: s("bd*4, [~ cp]*2, [~ hh]*4").gain(.8)
+
+// bass: figure + root progression, one root per 2 cycles (section 6)
+$: n("0 [~ 0] 4 [7 0]".add("<0 -3 -2 -1>/2")).scale("C2:minor")
+  .s("sawtooth").lpf(650).lpq(8).decay(.15).sustain(.1)
+
+// lead: call and response, octave double (sections 3, 7)
+$: n("<[0 2 4 ~] [~ 7 6 4]>".add("<0 -3 -2 -1>/2")).scale("C4:minor")
+  .superimpose(x => x.transpose(-12).gain(.5))
+  .s("square").lpf(1800).decay(.18).sustain(.15).gain(.45)
+
+// sparkle: one frozen random cycle with an answer (sections 1, 5)
+$: n(irand(8).segment(8)).rib(5, 1)
+  .off(3/16, x => x.add(n(2)))
+  .scale("C5:minor:pentatonic")
+  .s("triangle").decay(.08).sustain(0).delay(.3).gain(.3)</x-play>
+</section>
+
+<section id="practice">
+  <span class="eyebrow">Practice</span>
+  <h2>Check yourself</h2>
+  <x-quiz answer="1" fb="The copy starts 1/4 later and is 2 degrees higher, because off runs before .scale().">
+    <q>n("0 4").off(1/4, x => x.add(n(2))).scale("C3:major")</q>
+    <o>n("0 4").scale("C3:major").off(1/4, x => x.add(n(2)))</o>
+    <o>n("0 4").off(1/4, x => x.add(n(2))).scale("C3:major")</o>
+    <o>n("0 4").off(1/8, x => x.add(n(2))).scale("C3:major")</o>
+  </x-quiz>
+  <x-quiz answer="2" fb="ply repeats inside each step; the melody keeps its length and gets twice as many events.">
+    <q>n("0 2 4").scale("C3:minor").ply(2)</q>
+    <o>n("0 2 4").scale("C3:minor").fast(2)</o>
+    <o>n("0 2 4").scale("C3:minor").ply(3)</o>
+    <o>n("0 2 4").scale("C3:minor").ply(2)</o>
+  </x-quiz>
+  <x-mcq answer="0" fb="layer plays only the results of its functions. Add x => x to keep the original.">
+    <q><code>.layer(x =&gt; x.transpose(12))</code> plays only the high octave. You wanted the original too. What do you change?</q>
+    <o>Write <code>.layer(x =&gt; x, x =&gt; x.transpose(12))</code>, or use <code>.superimpose(x =&gt; x.transpose(12))</code>.</o>
+    <o why="Gain changes loudness. It cannot bring back a voice that layer does not play.">Add <code>.gain(2)</code>.</o>
+    <o why="Order is not the problem here. layer replaces the original wherever it is.">Move <code>.layer</code> before <code>.scale()</code>.</o>
+  </x-mcq>
+  <x-mcq answer="1" fb="The later .gain(.8) replaces the gain values that echo wrote, so every copy is equally loud.">
+    <q><code>.echo(4, 1/8, .5).gain(.8)</code>: the echoes do not fade. Why?</q>
+    <o why="Feedback .5 halves the gain of each copy. The later .gain() is the problem.">The feedback value must be above 1.</o>
+    <o>The later <code>.gain()</code> overwrites the fading gain values.</o>
+    <o why="echo works with any sound source.">echo works only with samples.</o>
+  </x-mcq>
+
+  <div class="col stack" style="margin-top:12px"><h3>Write it yourself</h3><ol class="steps"><li>Take <code>n("0 2 4 [5 4]")</code> in A3 minor. Add a copy 1/8 cycle later and 7 degrees higher, at half volume.</li></ol></div>
+  <x-play name="t1" label="your answer">n("0 2 4 [5 4]").scale("A3:minor").s("triangle")</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t1s" label="solution" strip="1">n("0 2 4 [5 4]")
+  .off(1/8, x => x.add(n(7)).gain(.5))
+  .scale("A3:minor").s("triangle")</x-play></div></details>
+  <div class="col stack"><ol class="steps" start="2"><li>Write a C2 minor bass figure with root, fifth, and octave. Move the whole figure through the roots 0, 5, 3, 4, one per cycle.</li></ol></div>
+  <x-play name="t2" label="your answer">n("0").scale("C2:minor").s("sawtooth") // replace this</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t2s" label="solution" strip="2">n("0 4 [~ 7] 4".add("<0 5 3 4>")).scale("C2:minor")
+  .s("sawtooth").lpf(600).decay(.15).sustain(.1)</x-play></div></details>
+  <div class="col stack"><ol class="steps" start="3"><li>Make every note of <code>n("0 ~ 3 ~")</code> in C3 minor rise as a fast arpeggio: the note, 2 degrees up, 4 degrees up, 1/16 cycle apart.</li></ol></div>
+  <x-play name="t3" label="your answer">n("0 ~ 3 ~").scale("C3:minor").s("triangle")</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t3s" label="solution" strip="1">n("0 ~ 3 ~").scale("C3:minor")
+  .echoWith(3, 1/16, (p, i) => p.scaleTranspose(i * 2))
+  .s("triangle")</x-play></div></details>
+
+  <div class="recall">
+    <h3>Explain it back</h3>
+    <p>Answer in one or two sentences each. Send your answers in the chat.</p>
+    <ol class="steps">
+      <li>Why does <code>.off(1/4, x =&gt; x.add(n(2)))</code> after <code>.scale()</code> sound like a plain echo?</li>
+      <li>What is the difference between <code>superimpose</code> and <code>layer</code>?</li>
+      <li>Why must an <code>echoWith</code> function use its index argument?</li>
+    </ol>
+  </div>
+</section>
+
+<section id="cheat">
+  <span class="eyebrow">Summary</span>
+  <h2>Cheat sheet</h2>
+  <div class="tablebox col">
+    <table class="cheat">
+      <thead><tr><th>Write</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>.off(1/8, fn)</code></td><td>Keep the original. Add a copy 1/8 cycle later, changed by fn.</td></tr>
+        <tr><td><code>x =&gt; x.add(n(2))</code></td><td>Move by 2 degrees. Only before <code>.scale()</code>.</td></tr>
+        <tr><td><code>x =&gt; x.scaleTranspose(2)</code> · <code>x =&gt; x.transpose(12)</code></td><td>Move by degrees or semitones after <code>.scale()</code>.</td></tr>
+        <tr><td><code>.superimpose(fn)</code></td><td>Original plus fn's result.</td></tr>
+        <tr><td><code>.layer(f, g)</code></td><td>Only the results of f and g.</td></tr>
+        <tr><td><code>.ply(2)</code></td><td>Repeat each event inside its own step.</td></tr>
+        <tr><td><code>.echo(3, 1/8, .6)</code></td><td>3 copies, 1/8 apart, gain × 0.6 each time. Put <code>.gain()</code> before it.</td></tr>
+        <tr><td><code>.echoWith(3, 1/8, (p, i) =&gt; …)</code></td><td>Change each copy by its index i. Copy 0 is changed too.</td></tr>
+        <tr><td><code>.rib(3, 1)</code> · <code>.ribbon(3, 1)</code></td><td>Loop 1 cycle, starting at cycle 3.</td></tr>
+        <tr><td><code>n("0 [~ 0] 4 [7 0]".add("&lt;0 -3&gt;"))</code></td><td>A bass figure moved through roots.</td></tr>
+        <tr><td><code>.mask("&lt;1 0&gt;")</code> · <code>.mask("&lt;0 1&gt;")</code></td><td>Call and response between two parts.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>

@@ -1,0 +1,289 @@
+<!--lesson
+{
+  "lede": "A signal is a pattern with no events. It has a value at every moment, like an LFO. This lesson shows each signal shape, how to scale it, how to turn it into events, and how to use chance without losing control.",
+  "objectives": [
+    "Choose the right signal shape: <code>sine</code>, <code>cosine</code>, <code>saw</code>, <code>isaw</code>, <code>tri</code>, <code>square</code>, <code>rand</code>, <code>irand</code>, or <code>perlin</code>.",
+    "Scale a signal with <code>range</code> and <code>rangex</code>, and set its rate with <code>slow</code> and <code>fast</code>.",
+    "Turn a signal into events with <code>segment</code>, and write melodies from it.",
+    "Pick values and whole patterns at random with <code>choose</code>, <code>wchoose</code>, <code>chooseCycles</code>, <code>randcat</code>, and <code>wchooseCycles</code>.",
+    "Apply a transformation by chance with the <code>sometimesBy</code> family and <code>someCyclesBy</code>, and explain why the result repeats."
+  ],
+  "builds_on": [6, 17],
+  "recall": "A signal (sine, cosine, saw, isaw, tri, square, rand, perlin) has a value from 0 to 1 at every moment, but no events. A control reads the signal at the start of each event. range(a, b) scales it linearly; rangex scales it exponentially, which suits frequencies. slow(n) sets the period to n cycles. segment(n) samples a signal n times per cycle and makes events, so n(sine.range(0,7).segment(8)) is a melody. choose and wchoose pick values; chooseCycles, randcat and wchooseCycles pick whole patterns per cycle. sometimesBy(p, f) applies f to each event with chance p; someCyclesBy applies it to whole cycles. All randomness depends on time only: the same cycle always gives the same result, and two rand reads at the same time are equal."
+}
+-->
+
+<section id="shapes">
+  <span class="eyebrow">1 · Shapes</span>
+  <h2>Six periodic signals</h2>
+  <div class="col stack">
+    <p>A signal has no events. It cannot play by itself. A control reads it: <code>.gain(sine)</code> asks the sine for a value at the start of each event. Every signal goes from 0 to 1. One period lasts one cycle.</p>
+    <p>Each bar below is one event of <code>note("c2*16")</code>. Its height is the value that the event read.</p>
+  </div>
+  <figure class="stack">
+    <div class="ops">
+      <div class="op"><div class="sym" style="font-size:.9rem">sine</div><div class="what"><code>sine</code><span>Starts at 0.5, peaks at a quarter cycle.</span></div><div class="scroll"><x-vlane cycles="1" key="gain" min="0" max="1">note("c2*16").gain(sine)</x-vlane></div></div>
+      <div class="op"><div class="sym" style="font-size:.9rem">cosine</div><div class="what"><code>cosine</code><span>The sine, a quarter cycle earlier. Starts at 1.</span></div><div class="scroll"><x-vlane cycles="1" key="gain" min="0" max="1">note("c2*16").gain(cosine)</x-vlane></div></div>
+      <div class="op"><div class="sym" style="font-size:.9rem">saw</div><div class="what"><code>saw</code><span>Rises from 0 to 1, then jumps back.</span></div><div class="scroll"><x-vlane cycles="1" key="gain" min="0" max="1">note("c2*16").gain(saw)</x-vlane></div></div>
+      <div class="op"><div class="sym" style="font-size:.9rem">isaw</div><div class="what"><code>isaw</code><span>Inverted saw: falls from 1 to 0.</span></div><div class="scroll"><x-vlane cycles="1" key="gain" min="0" max="1">note("c2*16").gain(isaw)</x-vlane></div></div>
+      <div class="op"><div class="sym" style="font-size:.9rem">tri</div><div class="what"><code>tri</code><span>Rises for half a cycle, falls for half.</span></div><div class="scroll"><x-vlane cycles="1" key="gain" min="0" max="1">note("c2*16").gain(tri)</x-vlane></div></div>
+      <div class="op"><div class="sym" style="font-size:.9rem">square</div><div class="what"><code>square</code><span>0 for half a cycle, 1 for half.</span></div><div class="scroll"><x-vlane cycles="1" key="gain" min="0" max="1">note("c2*16").gain(square)</x-vlane></div></div>
+    </div>
+    <figcaption>The sine does not start at 0. If you expect a filter sweep to start closed, use <code>saw</code> or <code>tri</code>.</figcaption>
+  </figure>
+  <x-play name="shapes" label="change sine to saw, tri, square">note("c2*16").s("sawtooth")
+  .lpf(sine.range(200, 3000)).lpq(8)
+  .decay(.1).sustain(0)</x-play>
+</section>
+
+<section id="range">
+  <span class="eyebrow">2 · Scale and rate</span>
+  <h2>range, rangex, slow</h2>
+  <div class="col stack">
+    <p><code>.range(min, max)</code> maps 0–1 to min–max in a straight line. <code>.rangex(min, max)</code> maps it on an exponential curve. Your ear hears pitch and filter cutoff on a log scale. With <code>range</code>, a sweep from 200 to 3000 Hz spends most of its time in the bright part. With <code>rangex</code>, the sweep sounds even.</p>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="eyebrow">range(200, 3000)</span>
+      <div class="diagram scroll"><x-vlane cycles="1" key="cutoff" min="200" max="3000" unit="Hz">note("c2*16").lpf(saw.range(200, 3000))</x-vlane></div>
+    </div>
+    <div class="panel">
+      <span class="eyebrow">rangex(200, 3000)</span>
+      <div class="diagram scroll"><x-vlane cycles="1" key="cutoff" min="200" max="3000" unit="Hz">note("c2*16").lpf(saw.rangex(200, 3000))</x-vlane></div>
+    </div>
+  </div>
+  <div class="col stack">
+    <p>A signal repeats every cycle. <code>.slow(4)</code> stretches one period over 4 cycles. <code>.fast(2)</code> gives two periods per cycle. The rate is relative to the tempo, so an LFO stays in time when you change <code>setcpm</code>.</p>
+  </div>
+  <div class="diagram scroll"><x-vlane cycles="4" key="cutoff" min="200" max="3000" unit="Hz">note("c2*8").lpf(sine.rangex(200, 3000).slow(4))</x-vlane></div>
+  <x-play name="rate" label="a 4-cycle sweep, exponential">note("c2*8").s("sawtooth")
+  .lpf(sine.rangex(200, 3000).slow(4)).lpq(10)
+  .decay(.12).sustain(0)</x-play>
+  <div class="tablebox col">
+    <table>
+      <thead><tr><th>Write</th><th>Period</th></tr></thead>
+      <tbody>
+        <tr><td><code>sine</code></td><td>1 cycle</td></tr>
+        <tr><td><code>sine.slow(4)</code></td><td>4 cycles</td></tr>
+        <tr><td><code>sine.fast(4)</code></td><td>a quarter cycle</td></tr>
+        <tr><td><code>sine.slow("&lt;2 8&gt;")</code></td><td>patterned: the rate changes each cycle</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="segment">
+  <span class="eyebrow">3 · From signal to events</span>
+  <h2>segment makes a signal playable</h2>
+  <div class="col stack">
+    <p>A control reads a signal, but the events must come from somewhere. If the signal is the leftmost pattern, nothing gives events, and you hear silence. <code>.segment(n)</code> samples the signal n times per cycle. Each sample becomes one event.</p>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>Signal on the left</span>
+      <x-play name="noseg" label="silence, no error">n(sine.range(0, 7)).scale("C3:minor").s("triangle")</x-play>
+      <p class="muted" style="font-size:.9rem">The signal has no events. There is nothing to play.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>Sampled into events</span>
+      <x-play name="seg" label="a melody from a sine" strip="1">n(sine.range(0, 7).segment(8)).scale("C3:minor").s("triangle")</x-play>
+      <p class="muted" style="font-size:.9rem">Eight samples per cycle give eight notes. The melody follows the sine shape.</p>
+    </div>
+  </div>
+  <div class="col stack">
+    <p>A signal can also become a rhythm. <code>.round()</code> turns values into 0 and 1. <code>struct</code> from lesson 17 then reads them as on and off:</p>
+  </div>
+  <div class="diagram scroll"><x-strip cycles="1">s("bd*4").struct(sine.segment(4).round())</x-strip></div>
+  <div class="col"><p class="muted">The sine is above 0.5 for the first three samples. The fourth sample is 0, so the fourth beat is silent.</p></div>
+</section>
+
+<section id="random">
+  <span class="eyebrow">4 · Random signals</span>
+  <h2>rand, irand, perlin</h2>
+  <div class="col stack">
+    <p><code>rand</code> gives a new random value from 0 to 1 at every moment. <code>irand(n)</code> gives a random integer from 0 to n−1. <code>perlin</code> gives smooth noise: random, but each value is close to the one before. Use perlin for slow drift. Use rand for variation from event to event.</p>
+  </div>
+  <div class="pair">
+    <div class="panel"><span class="eyebrow">rand · 2 cycles</span><div class="diagram scroll"><x-vlane cycles="2" key="cutoff" min="200" max="3000" unit="Hz">note("c2*8").lpf(rand.range(200, 3000))</x-vlane></div></div>
+    <div class="panel"><span class="eyebrow">perlin · 2 cycles</span><div class="diagram scroll"><x-vlane cycles="2" key="cutoff" min="200" max="3000" unit="Hz">note("c2*8").lpf(perlin.range(200, 3000))</x-vlane></div></div>
+  </div>
+  <x-play name="irand" label="random hi-hat variant on each step" strip="1">s("hh*8").n(irand(5)).gain(rand.range(.3, .8))</x-play>
+  <div class="col stack">
+    <h3>Randomness depends on time only</h3>
+    <p>Strudel computes each random value from the current time. It does not use a running random generator. This has three effects:</p>
+    <ol class="steps">
+      <li>The same cycle always sounds the same. Cycle 12 is the same every time it plays.</li>
+      <li>At cycle 0, time is 0, so <code>rand</code> is 0. The first event of a piece always gets the minimum value.</li>
+      <li>Two reads of <code>rand</code> at the same time give the same value.</li>
+    </ol>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>Two controls, one random value</span>
+      <x-play name="corr" label="quiet hats are always on the left">s("hh*8").pan(rand).gain(rand)</x-play>
+      <p class="muted" style="font-size:.9rem">Each hat reads <code>rand</code> twice at the same time. pan and gain get the same number. Quiet hats are always on the left. Loud hats are always on the right.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>Read the second value elsewhere in time</span>
+      <x-play name="decorr" label="independent pan and gain">s("hh*8").pan(rand).gain(rand.late(.5))</x-play>
+      <p class="muted" style="font-size:.9rem"><code>rand.late(.5)</code> reads the random value from half a cycle earlier. The two controls are now independent.</p>
+    </div>
+  </div>
+</section>
+
+<section id="choice">
+  <span class="eyebrow">5 · Choice</span>
+  <h2>Pick values, or pick whole patterns</h2>
+  <div class="col stack">
+    <p>Choice functions come in two kinds. The first kind picks a value. It is a signal, so it needs events from somewhere: a control on the left, or <code>segment</code>. The second kind picks a whole pattern for each cycle.</p>
+  </div>
+  <div class="ops">
+    <div class="op"><div class="sym" style="font-size:.9rem">choose</div><div class="what"><code>s(choose("bd","sd","hh").segment(4))</code><span>Equal chance for each value.</span></div><div class="scroll"><x-strip cycles="2">s(choose("bd","sd","hh").segment(4))</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">wchoose</div><div class="what"><code>wchoose(["bd",3],["sd",1])</code><span>Weighted: bd is three times as likely as sd.</span></div><div class="scroll"><x-strip cycles="2">s(wchoose(["bd",3],["sd",1]).segment(8))</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">chooseCycles</div><div class="what"><code>chooseCycles(s("bd*2"), s("hh*4"))</code><span>One whole pattern per cycle. Same as <code>|</code> in mini-notation.</span></div><div class="scroll"><x-strip cycles="3">chooseCycles(s("bd*2"), s("hh*4"))</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">randcat</div><div class="what"><code>randcat(a, b, c)</code><span>Like <code>cat</code>, in a random order.</span></div><div class="scroll"><x-strip cycles="3">randcat(s("bd*2"), s("hh*4"), s("cp"))</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">wchooseCycles</div><div class="what"><code>wchooseCycles([a,3],[b,1])</code><span>Weighted choice of whole patterns.</span></div><div class="scroll"><x-strip cycles="4">wchooseCycles([s("bd*2"),3],[s("hh*4"),1])</x-strip></div></div>
+  </div>
+  <div class="col"><p class="muted">Weights are chances, not quotas. A few cycles do not show the 3:1 ratio. In the <code>wchoose</code> row, the random values at these times are low, so every step is bd. Listen over many cycles to hear the ratio.</p></div>
+  <x-play name="choose" label="random scale tones, a new set each cycle" strip="2">n(choose(0, 2, 4, 7).segment(4)).scale("C3:minor")
+  .s("triangle").decay(.2).sustain(0)</x-play>
+</section>
+
+<section id="chance">
+  <span class="eyebrow">6 · Chance transformations</span>
+  <h2>Apply a function some of the time</h2>
+  <div class="col stack">
+    <p><code>.sometimesBy(p, f)</code> applies the transformation <code>f</code> to each event with a chance of <code>p</code>. The named versions use fixed chances. In the diagrams, the function turns the chosen hats into claps, so you can see the choice.</p>
+  </div>
+  <div class="ops">
+    <div class="op"><div class="sym" style="font-size:.9rem">.25</div><div class="what"><code>.rarely(f)</code><span><code>sometimesBy(.25, f)</code></span></div><div class="scroll"><x-strip cycles="1">s("hh*8").rarely(x=>x.s("cp"))</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">.5</div><div class="what"><code>.sometimes(f)</code><span><code>sometimesBy(.5, f)</code></span></div><div class="scroll"><x-strip cycles="1">s("hh*8").sometimes(x=>x.s("cp"))</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">.75</div><div class="what"><code>.often(f)</code><span><code>sometimesBy(.75, f)</code></span></div><div class="scroll"><x-strip cycles="1">s("hh*8").often(x=>x.s("cp"))</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">cycles</div><div class="what"><code>.someCyclesBy(.5, f)</code><span>The chance applies to whole cycles, not to single events.</span></div><div class="scroll"><x-strip cycles="4">s("hh*8").someCyclesBy(.5, x=>x.s("cp"))</x-strip></div></div>
+  </div>
+  <div class="tablebox col">
+    <table class="cheat">
+      <thead><tr><th>Name</th><th>Chance</th></tr></thead>
+      <tbody>
+        <tr><td><code>never</code></td><td>0</td></tr>
+        <tr><td><code>almostNever</code></td><td>0.1</td></tr>
+        <tr><td><code>rarely</code></td><td>0.25</td></tr>
+        <tr><td><code>sometimes</code> · <code>someCycles</code></td><td>0.5</td></tr>
+        <tr><td><code>often</code></td><td>0.75</td></tr>
+        <tr><td><code>almostAlways</code></td><td>0.9</td></tr>
+        <tr><td><code>always</code></td><td>1</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="col stack">
+    <h3>degradeBy and undegradeBy split the same events</h3>
+    <p><code>degradeBy(p)</code> removes events with chance p. The <code>?</code> in mini-notation is <code>degradeBy(.5)</code>. Both use the same random values, so they remove the same events. <code>undegradeBy(p)</code> keeps exactly the events that <code>degradeBy(p)</code> removes.</p>
+  </div>
+  <div class="pair">
+    <div class="panel"><span class="eyebrow">degradeBy(.5)</span><div class="diagram scroll"><x-strip cycles="2">s("hh*8").degradeBy(.5)</x-strip></div></div>
+    <div class="panel"><span class="eyebrow">undegradeBy(.5)</span><div class="diagram scroll"><x-strip cycles="2">s("hh*8").undegradeBy(.5)</x-strip></div></div>
+  </div>
+  <x-play name="split" label="two sounds share one grid, never at once">$: s("hh*16").degradeBy(.5)
+$: s("rim*16").undegradeBy(.5).gain(.6)</x-play>
+  <div class="col stack">
+    <p>The chance can be a pattern. <code>degradeBy("&lt;0 .5 .9&gt;")</code> thins the pattern more on each cycle:</p>
+  </div>
+  <div class="diagram scroll"><x-strip cycles="3">s("hh*8").degradeBy("<0 .5 .9>")</x-strip></div>
+</section>
+
+<section id="groove">
+  <span class="eyebrow">7 · Complete example</span>
+  <h2>A groove that changes but repeats</h2>
+  <div class="col"><p>Every random decision here repeats exactly when the cycle repeats. The track feels alive, but you can still rehearse it.</p></div>
+  <x-play name="groove" label="strudel.cc · full editor contents">setcpm(122/4)
+
+// drums: chance on events and on cycles (6)
+$: s("bd*4")
+$: s("hh*16").degradeBy(.3).n(irand(5)).gain(rand.range(.3, .7))   // (4)
+$: s("cp").struct("~ x ~ x").someCyclesBy(.25, x => x.ply(2))
+
+// bass: melody from a slow perlin, sampled into events (3, 4)
+$: n(perlin.range(0, 7).slow(2).segment(8)).scale("C2:minor")
+  .s("sawtooth").lpf(sine.rangex(300, 2000).slow(8)).lpq(6)   // (2)
+  .decay(.15).sustain(0)
+
+// sparkle: weighted choice of tones, independent pan (4, 5)
+$: n(wchoose([7, 3], [9, 1], [11, 1]).segment(8)).scale("C4:minor")
+  .s("triangle").degradeBy(.6).pan(rand.late(.5)).delay(.4).gain(.3)</x-play>
+</section>
+
+<section id="practice">
+  <span class="eyebrow">Practice</span>
+  <h2>Check yourself</h2>
+  <x-quiz answer="0" cycles="2" fb="someCyclesBy decides once per cycle. The whole cycle changes, or none of it. rarely decides for each event, so it mixes hats and claps inside one cycle.">
+    <q>s("hh*4").someCyclesBy(.5, x=>x.s("cp"))</q>
+    <o>s("hh*4").someCyclesBy(.5, x=>x.s("cp"))</o>
+    <o>s("hh*4").rarely(x=>x.s("cp"))</o>
+    <o>s("hh*4")</o>
+  </x-quiz>
+  <x-mcq answer="1" fb="The signal is the leftmost pattern, so nothing gives events. Add .segment(n) to sample it.">
+    <q>You write <code>n(saw.range(0, 7)).scale("C3:minor")</code>. What do you hear?</q>
+    <o why="A signal has no rhythm of its own.">A rising scale, one note per beat.</o>
+    <o>Silence. A signal has no events.</o>
+    <o why="It evaluates without an error.">An error message.</o>
+  </x-mcq>
+  <x-mcq answer="2" fb="Both controls read rand at the same moment, so they get the same number. Shift one read in time, for example rand.late(.5).">
+    <q>In <code>s("hh*8").pan(rand).gain(rand)</code>, why are the quiet hats always on the left?</q>
+    <o why="rand is uniform from 0 to 1.">rand prefers small values.</o>
+    <o why="Chained controls do not change each other.">gain changes the pan law.</o>
+    <o>Both controls read rand at the same time, so they get the same value.</o>
+  </x-mcq>
+  <x-mcq answer="0" fb="Filter cutoff is heard on a log scale. rangex spends equal time in each octave.">
+    <q>Why use <code>rangex</code> for a filter sweep?</q>
+    <o>The ear hears frequency on a log scale, so an exponential sweep sounds even.</o>
+    <o why="Both accept any numbers.">range cannot go above 1000.</o>
+    <o why="Both give continuous values.">rangex makes the signal smoother.</o>
+  </x-mcq>
+
+  <div class="col stack" style="margin-top:12px"><h3>Write it yourself</h3><ol class="steps"><li>Make this bass line slowly open its filter over 8 cycles, from 300 to 3000 Hz, on an exponential curve.</li></ol></div>
+  <x-play name="t1" label="your answer">note("c2 c2 eb2 g1".fast(2)).s("sawtooth").lpq(8).decay(.15).sustain(0)</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t1s" label="solution">note("c2 c2 eb2 g1".fast(2)).s("sawtooth").lpq(8).decay(.15).sustain(0)
+  .lpf(saw.rangex(300, 3000).slow(8))</x-play></div></details>
+  <div class="col stack"><ol class="steps" start="2"><li>Write an 8-note melody per cycle from <code>perlin</code>, in D dorian, from degree 0 to 9.</li></ol></div>
+  <x-play name="t2" label="your answer">n("0").scale("D3:dorian").s("triangle")</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t2s" label="solution" strip="2">n(perlin.range(0, 9).segment(8)).scale("D3:dorian").s("triangle")</x-play></div></details>
+  <div class="col stack"><ol class="steps" start="3"><li>Double the snare (ply 2) on about one event in four. Give each hi-hat a random variant from 0 to 4.</li></ol></div>
+  <x-play name="t3" label="your answer">$: s("~ sd ~ sd")
+$: s("hh*8")</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t3s" label="solution">$: s("~ sd ~ sd").rarely(x => x.ply(2))
+$: s("hh*8").n(irand(5))</x-play></div></details>
+
+  <div class="recall">
+    <h3>Explain it back</h3>
+    <p>Answer in one or two sentences each. Send your answers in the chat.</p>
+    <ol class="steps">
+      <li>Why does <code>n(sine.range(0,7))</code> play nothing, and how does <code>segment</code> fix it?</li>
+      <li>What is the difference between <code>choose</code> and <code>chooseCycles</code>?</li>
+      <li>Your random hi-hat pattern sounds the same every time cycle 3 plays. Is this a bug? Explain.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="cheat">
+  <span class="eyebrow">Summary</span>
+  <h2>Cheat sheet</h2>
+  <div class="tablebox">
+    <table class="cheat">
+      <thead><tr><th>Write</th><th>Effect</th></tr></thead>
+      <tbody>
+        <tr><td><code>sine cosine saw isaw tri square</code></td><td>periodic signals, 0–1, period 1 cycle</td></tr>
+        <tr><td><code>rand</code> · <code>irand(n)</code> · <code>perlin</code></td><td>random 0–1 · random integer 0 to n−1 · smooth noise</td></tr>
+        <tr><td><code>.range(a, b)</code> · <code>.rangex(a, b)</code></td><td>linear · exponential scaling</td></tr>
+        <tr><td><code>.slow(n)</code> · <code>.fast(n)</code></td><td>period of n cycles · n periods per cycle</td></tr>
+        <tr><td><code>.segment(n)</code></td><td>sample n times per cycle; makes events</td></tr>
+        <tr><td><code>choose(a, b, …)</code> · <code>wchoose([a, w], …)</code></td><td>random value · weighted random value</td></tr>
+        <tr><td><code>chooseCycles</code> · <code>randcat</code> · <code>wchooseCycles</code></td><td>a random whole pattern per cycle</td></tr>
+        <tr><td><code>.sometimesBy(p, f)</code></td><td>apply f to each event with chance p</td></tr>
+        <tr><td><code>rarely · sometimes · often</code></td><td>chance 0.25 · 0.5 · 0.75 (also almostNever 0.1, almostAlways 0.9)</td></tr>
+        <tr><td><code>.someCyclesBy(p, f)</code></td><td>apply f to whole cycles with chance p</td></tr>
+        <tr><td><code>.degradeBy(p)</code> · <code>.undegradeBy(p)</code></td><td>remove events · keep exactly the removed ones</td></tr>
+        <tr><td><code>rand.late(.5)</code></td><td>an independent second random value</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>

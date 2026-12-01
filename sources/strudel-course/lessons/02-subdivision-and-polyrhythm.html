@@ -1,0 +1,250 @@
+<!--lesson
+{
+  "lede": "Every step length in Strudel is a fraction of the cycle. In this lesson you calculate step lengths in nested groups, write triplets and quintuplets, and layer parts that divide the cycle in different ways.",
+  "objectives": [
+    "Calculate the length of any step, also inside nested brackets.",
+    "Write straight, triplet, shuffle, and quintuplet subdivisions.",
+    "Layer two subdivisions with a comma to make a polyrhythm.",
+    "Find where the parts of a polyrhythm meet.",
+    "Use the <code>.</code> separator in place of brackets."
+  ],
+  "builds_on": [1],
+  "recall": "A step lasts one cycle divided by the number of steps at its level. Inside brackets, multiply the fractions: one of three steps inside one of four steps lasts 1/12 of the cycle. Triplet eighths in a 4/4 cycle are 12 steps, written [hh hh hh]*4. A comma plays parts at the same time, and each part divides the cycle by itself. This makes a polyrhythm such as 3 against 4. The parts meet at the start of every cycle. A dot separates groups without brackets: \"bd sd . hh hh hh\" equals \"[bd sd] [hh hh hh]\". Polymeter, with curly braces, is different: it shares one step length."
+}
+-->
+
+<section id="step-length">
+  <span class="eyebrow">1 · Step length</span>
+  <h2>A step is one cycle divided by the step count</h2>
+  <div class="col stack">
+    <p>In lesson 1 you saw that every pattern fills one cycle. So the length of a step is not a setting. It is a result. Count the steps at one level. Divide 1 by that number.</p>
+  </div>
+  <div class="tablebox col">
+    <table>
+      <thead><tr><th>Pattern</th><th>Steps</th><th>Step length</th><th>In 4/4 at one bar per cycle</th></tr></thead>
+      <tbody>
+        <tr><td><code>s("bd sd")</code></td><td>2</td><td>1/2</td><td>half notes</td></tr>
+        <tr><td><code>s("bd sd bd sd")</code></td><td>4</td><td>1/4</td><td>quarter notes</td></tr>
+        <tr><td><code>s("hh*8")</code></td><td>8</td><td>1/8</td><td>eighth notes</td></tr>
+        <tr><td><code>s("hh*16")</code></td><td>16</td><td>1/16</td><td>sixteenth notes</td></tr>
+        <tr><td><code>s("hh*12")</code></td><td>12</td><td>1/12</td><td>eighth-note triplets</td></tr>
+        <tr><td><code>s("hh*6")</code></td><td>6</td><td>1/6</td><td>quarter-note triplets</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="col"><p>Type step counts into the scope. Watch the blocks get shorter. The cycle does not change.</p></div>
+  <x-scope fn="s" cycles="1">bd sd hh cp oh</x-scope>
+</section>
+
+<section id="nesting">
+  <span class="eyebrow">2 · Nested division</span>
+  <h2>Inside brackets, multiply the fractions</h2>
+  <div class="col stack">
+    <p>A bracket group takes one step. Its contents divide that step again. To get the length of a step inside a group, multiply the fractions of each level.</p>
+  </div>
+  <figure class="stack">
+    <div class="diagram scroll"><x-strip cycles="1">s("bd [sd sd sd] hh cp")</x-strip></div>
+    <figcaption>The group is one of 4 steps: 1/4. Each snare is one of 3 inside it: 1/4 × 1/3 = 1/12. The snares begin at 1/4, 1/3, and 5/12.</figcaption>
+  </figure>
+  <figure class="stack">
+    <div class="diagram scroll"><x-strip cycles="1">s("bd [hh [hh hh]] sd hh")</x-strip></div>
+    <figcaption>Two levels deep. The outer group is 1/4. The first hat is 1/2 of that: 1/8. The inner pair is 1/2 × 1/2 × 1/4 = 1/16 each.</figcaption>
+  </figure>
+  <div class="tablebox col">
+    <table>
+      <thead><tr><th>Level</th><th>Steps at this level</th><th>Factor</th><th>Running length</th></tr></thead>
+      <tbody>
+        <tr><td>Cycle</td><td><code>bd [hh [hh hh]] sd hh</code> → 4</td><td>× 1/4</td><td>1/4</td></tr>
+        <tr><td>Group 1</td><td><code>hh [hh hh]</code> → 2</td><td>× 1/2</td><td>1/8</td></tr>
+        <tr><td>Group 2</td><td><code>hh hh</code> → 2</td><td>× 1/2</td><td>1/16</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <x-play name="nest" label="nested fills" strip="1">s("bd [hh [hh hh]] sd [hh hh [hh hh hh]]")</x-play>
+  <div class="warn"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg><div>A step count is local to its level. Adding one sound to a group changes the length of every sound in that group. The rest of the pattern does not move. This is the opposite of a DAW, where one more note pushes the notes after it.</div></div>
+</section>
+
+<section id="feel">
+  <span class="eyebrow">3 · Feel</span>
+  <h2>Straight, triplet, and shuffle</h2>
+  <div class="col stack">
+    <p>A beat in 4/4 is a quarter of the cycle. Divide each beat by 2 for straight eighths. Divide each beat by 3 for triplet eighths. A shuffle is a triplet with the middle note missing.</p>
+  </div>
+  <div class="ops">
+    <div class="op"><div class="sym" style="font-size:.9rem">straight</div><div class="what"><code>s("[hh hh]*4")</code><span>2 per beat: 8 per cycle.</span></div><div class="scroll"><x-strip cycles="1">s("[hh hh]*4")</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">triplet</div><div class="what"><code>s("[hh hh hh]*4")</code><span>3 per beat: 12 per cycle.</span></div><div class="scroll"><x-strip cycles="1">s("[hh hh hh]*4")</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">shuffle</div><div class="what"><code>s("[hh ~ hh]*4")</code><span>Long, short: the first and third triplet.</span></div><div class="scroll"><x-strip cycles="1">s("[hh ~ hh]*4")</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">long-short</div><div class="what"><code>s("[hh@2 hh]*4")</code><span>The same timing as the shuffle. The first hat holds through the rest.</span></div><div class="scroll"><x-strip cycles="1">s("[hh@2 hh]*4")</x-strip></div></div>
+  </div>
+  <div class="pair">
+    <div class="panel"><span class="eyebrow">straight</span><x-play name="straight" label="straight eighths">s("bd ~ sd ~, [hh hh]*4")</x-play></div>
+    <div class="panel"><span class="eyebrow">shuffle</span><x-play name="shuffle" label="triplet shuffle">s("bd ~ sd ~, [hh ~ hh]*4")</x-play></div>
+  </div>
+  <p class="rule col">Write the feel at the beat level: <code>[…]*4</code>. Then the number inside the brackets is the subdivision of one beat.</p>
+</section>
+
+<section id="tuplets">
+  <span class="eyebrow">4 · Tuplets</span>
+  <h2>Any number of notes in any space</h2>
+  <div class="col stack">
+    <p>A <a data-topic="tuplets">tuplet</a> is a group that divides a space by an unusual number. In Strudel every bracket group is a tuplet. Put five notes in one beat, and you get a quintuplet. You do not need a special symbol.</p>
+  </div>
+  <figure class="stack">
+    <div class="diagram scroll"><x-strip cycles="1">s("bd [hh hh hh hh hh] sd hh")</x-strip></div>
+    <figcaption>Five hats in the second beat. Each lasts 1/4 × 1/5 = 1/20 of the cycle.</figcaption>
+  </figure>
+  <x-play name="quint" label="quintuplet fill" strip="1">s("bd hh sd [sd*5]")
+  .gain("1 .6 1 [.4 .5 .6 .7 .9]")</x-play>
+  <x-play name="seven-in-two" label="7 in the space of 2 beats" strip="1">note("[c4 d4 eb4 f4 g4 ab4 bb4] [c5 ~]").s("triangle")
+  .decay(.15).sustain(0)</x-play>
+</section>
+
+<section id="polyrhythm">
+  <span class="eyebrow">5 · Polyrhythm</span>
+  <h2>A comma layers different divisions</h2>
+  <div class="col stack">
+    <p>A comma plays parts at the same time. Each part divides the cycle by its own step count. Three steps against four steps is a 3:4 <a data-topic="polyrhythm">polyrhythm</a>. Both parts start together at the start of every cycle.</p>
+  </div>
+  <div class="ops">
+    <div class="op"><div class="sym" style="font-size:.9rem">3 : 4</div><div class="what"><code>s("bd*3, hh*4")</code><span>The parts meet only at 0.</span></div><div class="scroll"><x-strip cycles="1">s("bd*3, hh*4")</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">2 : 3</div><div class="what"><code>s("bd*2, cp*3")</code><span>The hemiola. Meets at 0 only.</span></div><div class="scroll"><x-strip cycles="1">s("bd*2, cp*3")</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">5 : 4</div><div class="what"><code>s("sd*5, hh*4")</code><span>Five feels faster but never drifts.</span></div><div class="scroll"><x-strip cycles="1">s("sd*5, hh*4")</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">4 : 6</div><div class="what"><code>s("bd*4, hh*6")</code><span>Shared factor 2: the parts also meet at 1/2.</span></div><div class="scroll"><x-strip cycles="1">s("bd*4, hh*6")</x-strip></div></div>
+  </div>
+  <div class="col stack">
+    <p>To find the meeting points, find the largest number that divides both counts. 4 and 6 share 2. So the parts meet 2 times per cycle. 3 and 4 share only 1. So they meet once, at the start.</p>
+    <p>To hear the grid that both parts fit on, use the least common multiple. 3:4 fits on a grid of 12. You can write the same polyrhythm on that grid. It is longer but it shows the alignment.</p>
+  </div>
+  <div class="pair">
+    <div class="panel"><span class="eyebrow">with a comma</span><x-play name="poly-comma" label="3:4, short form" strip="1">s("bd*3, hh*4")</x-play></div>
+    <div class="panel"><span class="eyebrow">on a 12-step grid</span><x-play name="poly-grid" label="3:4, written out" strip="1">s("[bd ~ ~ ~]*3, [hh ~ ~]*4")</x-play></div>
+  </div>
+  <x-play name="poly-melody" label="3 notes against a 4-step bass">$: note("c4 eb4 g4").s("triangle").decay(.3).sustain(0)
+$: note("c2 c2 g1 bb1").s("sawtooth").lpf(600).decay(.2).sustain(0)
+$: s("bd*4, hh*8").gain(.7)</x-play>
+</section>
+
+<section id="dot">
+  <span class="eyebrow">6 · The dot</span>
+  <h2>A dot separates groups</h2>
+  <div class="col stack">
+    <p>The <code>.</code> separator splits a sequence into groups. Each group becomes one step. This is the same as brackets around each group. It reads better when every step is a group.</p>
+  </div>
+  <div class="pair">
+    <div class="panel"><span class="eyebrow">brackets</span><div class="diagram scroll"><x-strip cycles="1">s("[bd sd] [hh hh hh]")</x-strip></div><code class="mono" style="font-size:.84rem">s("[bd sd] [hh hh hh]")</code></div>
+    <div class="panel"><span class="eyebrow">dots</span><div class="diagram scroll"><x-strip cycles="1">s("bd sd . hh hh hh")</x-strip></div><code class="mono" style="font-size:.84rem">s("bd sd . hh hh hh")</code></div>
+  </div>
+  <figure class="stack">
+    <div class="diagram scroll"><x-strip cycles="1">s("bd . hh hh . sd . hh hh hh")</x-strip></div>
+    <figcaption><code>s("bd . hh hh . sd . hh hh hh")</code>: four beats, with 1, 2, 1, and 3 hits.</figcaption>
+  </figure>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>A dot at one end only</span>
+      <x-play name="dot-wrong" label="3 + 1 groups, not 4 steps" strip="1">s("bd sd hh . cp")</x-play>
+      <p class="muted" style="font-size:.9rem">You get two groups: <code>[bd sd hh]</code> and <code>[cp]</code>. The clap takes half the cycle. If you wanted four equal steps, the dot is wrong.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>Spaces for equal steps</span>
+      <x-play name="dot-right" label="4 equal steps" strip="1">s("bd sd hh cp")</x-play>
+      <p class="muted" style="font-size:.9rem">Use dots only when every step is a group. Mixing dots and spaces creates groups that you did not plan.</p>
+    </div>
+  </div>
+  <div class="warn"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg><div>A dot sequence cannot stand next to a comma. <code>s("bd sd . hh hh hh, cp")</code> gives a parse error. Put the dot sequence in brackets: <code>s("[bd sd . hh hh hh], cp")</code>.</div></div>
+</section>
+
+<section id="preview-polymeter">
+  <span class="eyebrow">7 · Preview</span>
+  <h2>Polyrhythm is not polymeter</h2>
+  <div class="col stack">
+    <p>A comma keeps every part inside one cycle. Each part has its own step length. Curly braces do the opposite. All parts share one step length, so their lengths drift apart. This is <a data-topic="polymeter">polymeter</a>. Lesson 5 covers it in full.</p>
+  </div>
+  <div class="pair">
+    <div class="panel"><span class="eyebrow">polyrhythm: [ , ]</span><div class="diagram scroll"><x-strip cycles="2">s("[bd sd hh, cp cp]")</x-strip></div><p class="muted" style="font-size:.9rem">3 steps and 2 steps, both fill the cycle.</p></div>
+    <div class="panel"><span class="eyebrow">polymeter: { , }</span><div class="diagram scroll"><x-strip cycles="2">s("{bd sd hh, cp cp}")</x-strip></div><p class="muted" style="font-size:.9rem">One step length (from the first part). The claps repeat as a pair of 2 on a grid of 3.</p></div>
+  </div>
+</section>
+
+<section id="groove">
+  <span class="eyebrow">8 · Put it together</span>
+  <h2>A polyrhythmic groove</h2>
+  <div class="col"><p>The drums play straight. The bell plays 3 against the 4 beats. The bass uses a quintuplet pickup at the end of every second cycle.</p></div>
+  <x-play name="full" label="3:4 groove with a quintuplet pickup">setcpm(110/4)
+
+// straight drums, triplet shuffle on the hats
+$: s("bd ~ sd ~, [hh ~ hh]*4").gain(.85)
+
+// 3 against 4
+$: s("cb*3").gain(.35)
+
+// bass: last beat alternates a quintuplet run
+$: note("c2 ~ c2 <~ [c2 eb2 f2 g2 bb2]>").s("sawtooth")
+  .lpf(700).decay(.18).sustain(0)</x-play>
+</section>
+
+<section id="practice">
+  <span class="eyebrow">9 · Practice</span>
+  <h2>Check yourself</h2>
+  <x-quiz answer="1" fb="The triplet group is one beat. Its three hats each last 1/12 of the cycle.">
+    <q>s("bd [hh hh hh] sd hh")</q>
+    <o>s("bd hh hh hh sd hh")</o>
+    <o>s("bd [hh hh hh] sd hh")</o>
+    <o>s("bd [hh hh] sd hh")</o>
+  </x-quiz>
+  <x-quiz answer="0" fb="A comma keeps each part inside the cycle: 2 claps and 3 kicks.">
+    <q>s("bd*3, cp*2")</q>
+    <o>s("bd*3, cp*2")</o>
+    <o>s("{bd bd bd, cp cp}")</o>
+    <o>s("bd*3 cp*2")</o>
+  </x-quiz>
+  <x-mcq answer="2" fb="1/4 × 1/2 × 1/3 = 1/24.">
+    <q>How long is one <code>hh</code> in <code>s("bd [sd [hh hh hh]] sd sd")</code>?</q>
+    <o why="That is the length of the whole inner group.">1/8 of a cycle</o>
+    <o why="That ignores the outer group of 4.">1/6 of a cycle</o>
+    <o>1/24 of a cycle</o>
+  </x-mcq>
+  <x-mcq answer="1" fb="6 and 9 share the factor 3. So the parts meet 3 times per cycle: at 0, 1/3, and 2/3.">
+    <q>How many times per cycle do the parts of <code>s("bd*6, hh*9")</code> start together?</q>
+    <o why="That is true only when the counts share no factor.">Once</o>
+    <o>3 times</o>
+    <o why="That is the smaller count, not the shared factor.">6 times</o>
+  </x-mcq>
+
+  <div class="col stack" style="margin-top:12px"><h3>Write it yourself</h3>
+    <ol class="steps"><li>Write a 4/4 beat with a kick on 1 and 3, a snare on 2 and 4, and a shuffle hi-hat on every beat.</li></ol></div>
+  <x-play name="t1" label="your answer">s("bd") // replace this</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t1s" label="solution" strip="1">s("bd sd bd sd, [hh ~ hh]*4")</x-play></div></details>
+
+  <div class="col stack"><ol class="steps" start="2"><li>Layer a 5:4 polyrhythm: four kicks and five rimshots per cycle. Then write the same rhythm with dots, so that the four beats are visible: one kick per beat, and the rims on a separate layer.</li></ol></div>
+  <x-play name="t2" label="your answer">s("bd*4")</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t2s" label="solution" strip="1">s("[bd . bd . bd . bd], rim*5")</x-play></div></details>
+
+  <div class="recall">
+    <h3>Explain it back</h3>
+    <p>Answer in one or two sentences each. Send your answers in the chat.</p>
+    <ol class="steps">
+      <li>Why does adding one note to a bracket group not move the rest of the pattern?</li>
+      <li>How do you find where the parts of a polyrhythm meet?</li>
+      <li>What does <code>s("bd sd hh . cp")</code> play, and why is it a common mistake?</li>
+    </ol>
+  </div>
+</section>
+
+<section id="cheat">
+  <span class="eyebrow">Summary</span>
+  <h2>Cheat sheet</h2>
+  <div class="tablebox col">
+    <table class="cheat">
+      <thead><tr><th>Write</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td>1 ÷ steps</td><td>Length of one step at a level.</td></tr>
+        <tr><td><code>[a b c]</code></td><td>One step, divided by 3. Multiply the fractions for nested groups.</td></tr>
+        <tr><td><code>[hh hh]*4</code> · <code>[hh hh hh]*4</code></td><td>Straight eighths · triplet eighths in a 4-beat cycle.</td></tr>
+        <tr><td><code>[hh ~ hh]*4</code> · <code>[hh@2 hh]*4</code></td><td>Shuffle feel.</td></tr>
+        <tr><td><code>a*3, b*4</code></td><td>Polyrhythm. Each part fills the cycle. Meeting points = shared factors.</td></tr>
+        <tr><td><code>a b . c d e</code></td><td>Dot separator. Same as <code>[a b] [c d e]</code>.</td></tr>
+        <tr><td><code>{a b c, d e}</code></td><td>Polymeter (lesson 5). One shared step length.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>

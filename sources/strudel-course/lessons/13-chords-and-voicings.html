@@ -1,0 +1,277 @@
+<!--lesson
+{
+  "lede": "A chord is several notes at the same time. You can write every note yourself, or you can write a chord symbol and let Strudel choose the notes. This lesson teaches both ways, how to control the range of the chosen notes, and how to break chords into arpeggios.",
+  "objectives": [
+    "Write chords with commas, as note names and as stacked scale degrees.",
+    "Turn chord symbols into notes with <code>chord(…).voicing()</code>, and know which symbols Strudel accepts.",
+    "Control where a voicing sits with <code>anchor</code> and <code>mode</code>, and choose a dictionary with <code>dict</code>.",
+    "Play a chord as an arpeggio with <code>arp</code>, and pick single voices with <code>n</code> or <code>arpWith</code>.",
+    "Build a progression with a bass line, a comping rhythm, and an arpeggio."
+  ],
+  "builds_on": [5, 12],
+  "recall": "A comma inside brackets stacks notes: note(\"[c3,eb3,g3]\"). With degrees, \"<0 3 4>\".add(\"[0,2,4]\") inside n() builds diatonic triads. chord(\"<Cm7 F7>\").voicing() turns iReal-style symbols into notes: m or - for minor, ^7 or M7 for major seventh (Cmaj7 is unknown), o for diminished, h7 for half-diminished. The default voicing keeps the top note at or below C5. anchor(\"C4\") moves that limit; mode(\"above\") puts the voicing above the anchor. Both must come before .voicing(). dict(\"lefthand\") gives rootless voicings. .arp(\"0 1 2 3\") plays voices one at a time; n(\"0 1\").chord(...).voicing() picks voices by index."
+}
+-->
+<section id="commas">
+  <span class="eyebrow">1 · Comma chords</span>
+  <h2>Stack notes with a comma</h2>
+  <div class="col stack">
+    <p>In mini-notation, a comma plays parts at the same time (lesson 5). Inside brackets, a comma makes a chord in one step. Each note of the chord is a separate event. All events start and end together.</p>
+  </div>
+  <figure class="stack">
+    <div class="diagram scroll"><x-strip cycles="2">note("<[c3,eb3,g3] [ab2,c3,eb3]>")</x-strip></div>
+    <figcaption>Each lane is one voice. The diagram shows three events per chord because a chord is three events with the same start time.</figcaption>
+  </figure>
+  <x-play name="commas" label="two chords as note names">note("<[c3,eb3,g3] [ab2,c3,eb3]>")
+  .s("sawtooth").lpf(1200).attack(.05).release(.6)</x-play>
+  <div class="col stack">
+    <h3>Diatonic chords from degrees</h3>
+    <p>A triad in a scale is a degree plus the degrees 2 and 4 above it. Write the roots as a pattern. Add <code>"[0,2,4]"</code> to it inside <code>n()</code>. The addition takes its rhythm from the roots and its values from the stack. Each root becomes three events.</p>
+  </div>
+  <figure class="stack">
+    <div class="diagram scroll"><x-strip cycles="4">n("<0 3 4 5>".add("[0,2,4]")).scale("C3:major")</x-strip></div>
+    <figcaption>Roots 0 3 4 5 in C major give C, F, G, and A minor. You did not write "minor" anywhere. The scale decides the chord quality.</figcaption>
+  </figure>
+  <x-play name="diatonic" label="I – IV – V – vi from degrees">n("<0 3 4 5>".add("[0,2,4,6]")).scale("C3:major")
+  .s("triangle").attack(.1).release(.8)
+  // [0,2,4,6] makes seventh chords. Try "C3:minor".</x-play>
+</section>
+
+<section id="symbols">
+  <span class="eyebrow">2 · Chord symbols</span>
+  <h2><code>chord(…).voicing()</code> chooses the notes</h2>
+  <div class="col stack">
+    <p><code>chord("Cm7")</code> stores only a symbol. <code>.voicing()</code> looks the symbol up in a dictionary of <a data-topic="chord-voicings">voicings</a> and returns the notes. The default dictionary comes from iReal Pro, a jazz practice app. It uses iReal chord names.</p>
+  </div>
+  <div class="tablebox col">
+    <table class="cheat">
+      <thead><tr><th>Symbol</th><th>Chord</th><th>Default voicing (low → high)</th></tr></thead>
+      <tbody>
+        <tr><td><code>C</code> · <code>C^</code></td><td>major triad</td><td>E3 C4 E4 G4 C5</td></tr>
+        <tr><td><code>Cm</code> · <code>C-</code></td><td>minor triad</td><td>G3 C4 Eb4 G4 C5</td></tr>
+        <tr><td><code>C7</code></td><td>dominant seventh</td><td>E3 Bb3 E4 G4 C5</td></tr>
+        <tr><td><code>Cm7</code> · <code>C-7</code></td><td>minor seventh</td><td>Bb3 Eb4 G4 Bb4 C5</td></tr>
+        <tr><td><code>C^7</code> · <code>CM7</code></td><td>major seventh</td><td>C3 E4 G4 B4</td></tr>
+        <tr><td><code>Ch7</code> · <code>Cm7b5</code></td><td>half-diminished</td><td>Bb3 Eb4 Gb4 Bb4 C5</td></tr>
+        <tr><td><code>Co</code> · <code>Co7</code></td><td>diminished · diminished seventh</td><td>Eb3 C4 Eb4 Gb4 C5 · Eb3 C4 Gb4 A4 C5</td></tr>
+        <tr><td><code>Csus</code> · <code>C7sus</code></td><td>suspended</td><td>C4 F4 G4 C5 · G3 C4 F4 G4 Bb4</td></tr>
+        <tr><td><code>C6</code> · <code>Cm6</code> · <code>C69</code></td><td>sixth chords</td><td>C3 G3 C4 E4 A4 · …</td></tr>
+        <tr><td><code>C9</code> · <code>C13</code> · <code>C7b9</code> · <code>C7#9</code> · <code>C7alt</code></td><td>extended dominants</td><td>rootless jazz voicings</td></tr>
+        <tr><td><code>Caug</code></td><td>augmented</td><td>E3 C4 E4 Ab4 C5</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>Common names that fail</span>
+      <x-play name="badsym" label="silence">chord("Cmaj7").voicing().s("triangle")</x-play>
+      <p class="muted" style="font-size:.9rem"><code>Cmaj7</code> is not in the dictionary. Strudel writes <code>unknown chord "Cmaj7"</code> to the console and plays nothing. <code>C+</code> is worse: the <code>+</code> is not valid mini-notation, so the whole line fails to parse.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>iReal names</span>
+      <x-play name="goodsym" label="major seventh" strip="1">chord("C^7").voicing().s("triangle")</x-play>
+      <p class="muted" style="font-size:.9rem">Write <code>^7</code> or <code>M7</code> for a major seventh. Write <code>aug</code> for an augmented chord. When a chord is silent, check the browser console first.</p>
+    </div>
+  </div>
+  <x-play name="ii-v-i" label="ii – V – I in C" strip="4">chord("<Dm7 G7 C^7 C^7>").voicing()
+  .s("sawtooth").lpf(1500).attack(.05).release(.5)</x-play>
+</section>
+
+<section id="range">
+  <span class="eyebrow">3 · Range</span>
+  <h2><code>anchor</code> and <code>mode</code> set where the voicing sits</h2>
+  <div class="col stack">
+    <p>The voicing function has a reference note, the <b>anchor</b>. The default anchor is C5. The default <b>mode</b> is <code>"below"</code>: the top note of the voicing is the highest chord note at or below the anchor. That is why the default voicings all end on C5 or just under it.</p>
+  </div>
+  <div class="tablebox col">
+    <table class="cheat">
+      <thead><tr><th>Write (all for <code>Cm7</code>)</th><th>Notes</th><th>Rule</th></tr></thead>
+      <tbody>
+        <tr><td><code>chord("Cm7").voicing()</code></td><td>Bb3 Eb4 G4 Bb4 C5</td><td>top note ≤ C5 (default)</td></tr>
+        <tr><td><code>.anchor("C4")</code></td><td>Bb2 Eb3 G3 Bb3 C4</td><td>top note ≤ C4</td></tr>
+        <tr><td><code>.anchor("G4")</code></td><td>C3 G3 Bb3 Eb4 G4</td><td>top note ≤ G4: a different inversion</td></tr>
+        <tr><td><code>.mode("above")</code></td><td>C5 Eb5 G5 Bb5 Eb6</td><td>bottom note ≥ C5</td></tr>
+        <tr><td><code>.mode("duck")</code></td><td>Bb3 Eb4 G4 Bb4</td><td>like below, but skips the note equal to the anchor</td></tr>
+        <tr><td><code>.mode("root")</code></td><td>C5 Eb5 G5 Bb5 Eb6</td><td>the root sits on the anchor</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="col"><p class="muted">The anchor gives smooth voice leading for free. Every chord of a progression ends near the same top note. The upper voices move by small steps.</p></div>
+  <figure class="stack">
+    <div class="diagram scroll"><x-strip cycles="2">chord("Cm7").anchor("<C4 G4>").voicing()</x-strip></div>
+    <figcaption>A patterned anchor: C4 in cycle 0, G4 in cycle 1. A rising anchor lifts the top line of the chords without a change to the chord symbols.</figcaption>
+  </figure>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>anchor after voicing</span>
+      <x-play name="anchorwrong" label="the range does not change" strip="1">chord("Cm7").voicing().anchor("C4").s("triangle")</x-play>
+      <p class="muted" style="font-size:.9rem"><code>.voicing()</code> already chose the notes. A later <code>anchor</code> only adds a field that nothing reads. The top note is still C5.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>anchor before voicing</span>
+      <x-play name="anchorright" label="top note at C4" strip="1">chord("Cm7").anchor("C4").voicing().s("triangle")</x-play>
+      <p class="muted" style="font-size:.9rem">Set <code>anchor</code>, <code>mode</code>, and <code>dict</code> first. Call <code>.voicing()</code> last.</p>
+    </div>
+  </div>
+</section>
+
+<section id="dict">
+  <span class="eyebrow">4 · Dictionaries</span>
+  <h2><code>dict</code> chooses the voicing style</h2>
+  <div class="col stack">
+    <p>A dictionary maps each chord symbol to a list of possible shapes. Each dictionary knows a different set of symbols. A symbol that one dictionary knows can be unknown in another.</p>
+  </div>
+  <div class="tablebox col">
+    <table class="cheat">
+      <thead><tr><th>Dictionary</th><th><code>Cm7</code> gives</th><th>Use it for</th></tr></thead>
+      <tbody>
+        <tr><td><code>"ireal"</code> (default)</td><td>Bb3 Eb4 G4 Bb4 C5</td><td>full jazz voicings. Knows the most symbols.</td></tr>
+        <tr><td><code>"lefthand"</code></td><td>Bb3 D4 Eb4 G4</td><td>rootless 4-note voicings with the 9th. Leave the root to the bass. Uses names like <code>m7</code>, <code>7</code>, <code>^7</code>; <code>-7</code> is unknown here.</td></tr>
+        <tr><td><code>"triads"</code></td><td>(unknown)</td><td>three-note triads only: <code>C</code> gives E4 G4 C5. Seventh symbols are unknown.</td></tr>
+        <tr><td><code>"guidetones"</code></td><td>Eb4 Bb4</td><td>only the 3rd and the 7th: the two notes that define the chord.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <x-play name="dicts" label="the same progression, rootless">chord("<Cm7 Fm7 Bb7 Eb^7>").dict("lefthand").voicing()
+  .s("triangle").attack(.02).release(.4)
+  // change "lefthand" to "guidetones"</x-play>
+</section>
+
+<section id="arp">
+  <span class="eyebrow">5 · Arpeggios</span>
+  <h2>Break a chord into a line</h2>
+  <div class="col stack">
+    <p><code>.arp(pattern)</code> plays the chord one voice at a time. Index 0 is the lowest voice. The argument is mini-notation, so all rhythm tools from module 2 work here. A comma in the argument plays two voices together. An index past the top voice wraps back to the bottom.</p>
+  </div>
+  <div class="ops">
+    <div class="op"><div class="sym" style="font-size:.9rem">up</div><div class="what"><code>.arp("0 1 2 3")</code><span>Lowest to highest.</span></div><div class="scroll"><x-strip cycles="1">chord("Cm7").voicing().arp("0 1 2 3")</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">up-down</div><div class="what"><code>.arp("0 1 2 3 4 3 2 1")</code><span>Up to the top voice and back.</span></div><div class="scroll"><x-strip cycles="1">chord("Cm7").voicing().arp("0 1 2 3 4 3 2 1")</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">dyads</div><div class="what"><code>.arp("0 [1,3] 2 4")</code><span>A comma plays two voices on one step.</span></div><div class="scroll"><x-strip cycles="1">chord("Cm7").voicing().arp("0 [1,3] 2 4")</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">per chord</div><div class="what"><code>chord("&lt;Cm7 Fm7&gt;")…arp("0 1 2 3")</code><span>The arp follows the chord change.</span></div><div class="scroll"><x-strip cycles="2">chord("<Cm7 Fm7>").voicing().arp("0 1 2 3")</x-strip></div></div>
+  </div>
+  <x-play name="arpplay" label="arpeggio with delay">chord("<Cm7 Ab^7 Fm7 G7>").voicing()
+  .arp("0 1 2 3 4 3 2 1")
+  .s("square").lpf(2000).decay(.12).sustain(0)
+  .delay(.3).gain(.5)</x-play>
+  <div class="col stack">
+    <h3>Pick single voices</h3>
+    <p>Two other tools select voices. <code>n("0 1 2 3").chord("Cm7").voicing()</code> takes the structure from <code>n</code> and uses each number as a voice index. The result is MIDI numbers. <code>.arpWith(fn)</code> gives you the list of voice events at each step. Your function returns the event to keep.</p>
+  </div>
+  <div class="pair">
+    <div class="panel"><span class="eyebrow">n picks the voices</span><div class="diagram scroll"><x-strip cycles="2">n("0 1 2 3").chord("<Cm7 Fm7>").voicing()</x-strip></div></div>
+    <div class="panel"><span class="eyebrow">arpWith keeps the top voice</span><div class="diagram scroll"><x-strip cycles="2">chord("<Cm7 Fm7>").voicing().arpWith(haps => haps[haps.length - 1])</x-strip></div></div>
+  </div>
+  <div class="col"><p class="muted">The top voice of each chord is a melody. <code>arpWith(haps =&gt; haps[haps.length - 1])</code> extracts it. Use it to double the top line with a lead sound.</p></div>
+</section>
+
+<section id="comping">
+  <span class="eyebrow">6 · Rhythm</span>
+  <h2>Give the chords a rhythm</h2>
+  <div class="col stack">
+    <p>A chord symbol pattern like <code>"&lt;Cm7 Fm7&gt;"</code> has one event per cycle. To play the chord on off-beats, give it a new structure with <code>.struct()</code>. The values come from the chord pattern. The rhythm comes from the struct pattern. Lesson 17 explains <code>struct</code> in detail.</p>
+  </div>
+  <figure class="stack">
+    <div class="diagram scroll"><x-strip cycles="2">chord("<Cm7 Fm7>").voicing().struct("~ x ~ x")</x-strip></div>
+    <figcaption>Two stabs per cycle on beats 2 and 4. Every voice of the chord gets the new rhythm.</figcaption>
+  </figure>
+  <x-play name="stabs" label="off-beat stabs">chord("<Cm7 Fm7>").voicing().struct("[~ x]*4")
+  .s("sawtooth").lpf(1800).decay(.15).sustain(0).gain(.6)</x-play>
+</section>
+
+<section id="groove">
+  <span class="eyebrow">7 · Complete example</span>
+  <h2>A progression with bass, chords, and arpeggio</h2>
+  <div class="col"><p>One chord pattern drives three parts. The bass plays the roots with <code>note</code>. Change one chord symbol in the progression and in the bass, and the harmony of the whole track changes.</p></div>
+  <x-play name="groove" label="strudel.cc · full editor contents">setcpm(92/4)
+
+$: s("bd [~ bd] sd ~, hh*8").gain(.8)
+
+// bass: roots, one per cycle
+$: note("<c2 ab1 f1 g1>").struct("x ~ [~ x] ~")
+  .s("sawtooth").lpf(500).decay(.3).sustain(.2)
+
+// pad: rootless voicings, top note near A4
+$: chord("<Cm7 Ab^7 Fm7 G7>").dict("lefthand").voicing()
+  .s("triangle").attack(.3).release(1).room(.5).gain(.5)
+
+// arpeggio: same chords, above the pad
+$: chord("<Cm7 Ab^7 Fm7 G7>").anchor("C6").voicing()
+  .arp("0 1 2 3 2 1 [0 2] ~")
+  .s("square").lpf(2500).decay(.1).sustain(0)
+  .delay(.25).gain(.3)</x-play>
+</section>
+
+<section id="practice">
+  <span class="eyebrow">Practice</span>
+  <h2>Check yourself</h2>
+  <x-quiz answer="1" fb="The default mode is below with anchor C5: the top note is the highest chord tone at or below C5.">
+    <q>chord("Cm7").voicing()</q>
+    <o>chord("Cm7").mode("above").voicing()</o>
+    <o>chord("Cm7").voicing()</o>
+    <o>chord("Cm7").anchor("C4").voicing()</o>
+  </x-quiz>
+  <x-quiz answer="0" fb="Each root gets the three stacked degrees. Degree 3 in C major is F, so the second chord is F A C.">
+    <q>n("<0 3>".add("[0,2,4]")).scale("C3:major")</q>
+    <o>n("<0 3>".add("[0,2,4]")).scale("C3:major")</o>
+    <o>n("<0 3>".add("[0,4,7]")).scale("C3:major")</o>
+    <o>n("<0 4>".add("[0,2,4]")).scale("C3:major")</o>
+  </x-quiz>
+  <x-mcq answer="2" fb="Cmaj7 is not an iReal symbol. Use C^7 or CM7.">
+    <q><code>chord("&lt;Dm7 G7 Cmaj7&gt;").voicing()</code> plays two chords and then a silent cycle. Why?</q>
+    <o why="G7 is valid and plays in the second cycle.">G7 is unknown.</o>
+    <o why="Three items in angle brackets is valid mini-notation.">Angle brackets take only two items.</o>
+    <o><code>Cmaj7</code> is unknown in the iReal dictionary.</o>
+  </x-mcq>
+  <x-mcq answer="0" fb="voicing() chooses the notes at the moment it runs. Settings must exist before that.">
+    <q>Where must <code>.anchor()</code> go?</q>
+    <o>Before <code>.voicing()</code>.</o>
+    <o why="After voicing, anchor only adds a field that nothing reads.">After <code>.voicing()</code>.</o>
+    <o why="Position matters. Only before voicing works.">Anywhere in the chain.</o>
+  </x-mcq>
+
+  <div class="col stack" style="margin-top:12px"><h3>Write it yourself</h3><ol class="steps"><li>Write the progression Am7 – D7 – G^7 – C^7, one chord per cycle, with the top note at or below G4.</li></ol></div>
+  <x-play name="t1" label="your answer">chord("Am7").voicing().s("triangle") // replace this</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t1s" label="solution">chord("<Am7 D7 G^7 C^7>").anchor("G4").voicing().s("triangle")</x-play></div></details>
+  <div class="col stack"><ol class="steps" start="2"><li>Build diatonic seventh chords on degrees 0 5 3 4 in A2 minor with one <code>n</code> pattern. Play them as an arpeggio, low to high, in eighth notes. Hint: <code>arp</code> works on any stacked pattern, not only on <code>chord</code>.</li></ol></div>
+  <x-play name="t2" label="your answer">n("0").scale("A2:minor").s("triangle") // replace this</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t2s" label="solution" strip="2">n("<0 5 3 4>".add("[0,2,4,6]")).scale("A2:minor")
+  .arp("0 1 2 3 0 1 2 3")
+  .s("triangle")</x-play></div></details>
+  <div class="col stack"><ol class="steps" start="3"><li>Take <code>chord("&lt;Cm7 Fm7&gt;")</code>. Play rootless voicings as two stabs per cycle on beats 2 and 4.</li></ol></div>
+  <x-play name="t3" label="your answer">chord("<Cm7 Fm7>").voicing().s("sawtooth")</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t3s" label="solution" strip="2">chord("<Cm7 Fm7>").dict("lefthand").voicing()
+  .struct("~ x ~ x")
+  .s("sawtooth").lpf(1500).decay(.15).sustain(0)</x-play></div></details>
+
+  <div class="recall">
+    <h3>Explain it back</h3>
+    <p>Answer in one or two sentences each. Send your answers in the chat.</p>
+    <ol class="steps">
+      <li>Why does <code>n("&lt;0 3&gt;".add("[0,2,4]"))</code> make three events per cycle?</li>
+      <li>What does the anchor control, and why does a fixed anchor give smooth voice leading?</li>
+      <li>When do you use <code>.arp()</code>, and when do you use <code>n(…).chord(…).voicing()</code>?</li>
+    </ol>
+  </div>
+</section>
+
+<section id="cheat">
+  <span class="eyebrow">Summary</span>
+  <h2>Cheat sheet</h2>
+  <div class="tablebox col">
+    <table class="cheat">
+      <thead><tr><th>Write</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>note("[c3,eb3,g3]")</code></td><td>A chord as stacked notes in one step.</td></tr>
+        <tr><td><code>n("&lt;0 3&gt;".add("[0,2,4]"))</code></td><td>Diatonic triads from root degrees. Add <code>,6</code> for sevenths.</td></tr>
+        <tr><td><code>chord("Cm7").voicing()</code></td><td>Symbol to notes. iReal names: <code>m</code>/<code>-</code>, <code>7</code>, <code>^7</code>/<code>M7</code>, <code>h7</code>, <code>o7</code>, <code>sus</code>, <code>aug</code>.</td></tr>
+        <tr><td><code>.anchor("C4")</code></td><td>The reference note. Default C5. Before <code>.voicing()</code>.</td></tr>
+        <tr><td><code>.mode("below" | "above" | "duck" | "root")</code></td><td>How the voicing relates to the anchor. Before <code>.voicing()</code>.</td></tr>
+        <tr><td><code>.dict("ireal" | "lefthand" | "triads" | "guidetones")</code></td><td>The voicing style. Each knows a different set of symbols.</td></tr>
+        <tr><td><code>.arp("0 1 2 3")</code></td><td>Play voices by index, low to high. Commas play dyads.</td></tr>
+        <tr><td><code>n("0 1").chord("Cm7").voicing()</code></td><td>Pick voices by index. The rhythm comes from <code>n</code>.</td></tr>
+        <tr><td><code>.arpWith(haps =&gt; haps[haps.length - 1])</code></td><td>Keep one event per step, chosen by your function.</td></tr>
+        <tr><td><code>.struct("~ x ~ x")</code></td><td>Give the chord a new rhythm.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>

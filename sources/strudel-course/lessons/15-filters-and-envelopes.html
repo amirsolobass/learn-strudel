@@ -1,0 +1,338 @@
+<!--lesson
+{
+  "lede": "Strudel has the same filter and envelope stages as a hardware synth. This lesson shows the exact defaults, the short forms, and how the length of a step controls the shape of each note.",
+  "objectives": [
+    "Shape a sound with <code>lpf</code>, <code>hpf</code>, and <code>bpf</code> and their resonance controls.",
+    "Choose a filter slope with <code>ftype</code>.",
+    "Predict the amp envelope from the controls that you set, including the hidden sustain defaults.",
+    "Control note length with the step length, <code>clip</code>, and <code>release</code>.",
+    "Write a filter envelope with <code>lpenv</code>, <code>lpattack</code>, <code>lpdecay</code>, <code>lpsustain</code>, <code>lprelease</code>, and <code>fanchor</code>."
+  ],
+  "builds_on": [11],
+  "recall": "Strudel has three filters: lpf, hpf, and bpf. Each takes a cutoff in Hz and a q control (lpq, hpq, bpq, 0 to 50). The short form lpf(\"1000:10\") sets cutoff and q together. ftype picks 12db, ladder, or 24db. The amp envelope is attack, decay, sustain, release in seconds; sustain is a level. If you set only decay, sustain falls to 0, which gives a pluck. If you set only attack, sustain is 1. A note holds until its step ends (step length times clip), then the release starts. lpenv adds a filter envelope measured in octaves above lpf when fanchor is 0."
+}
+-->
+<section id="filters">
+  <span class="eyebrow">1 · Three filters</span>
+  <h2>Each filter is one control with a cutoff and a q</h2>
+  <div class="col"><p>You know these three shapes from your synths. In Strudel, each filter is a control. The first value is the cutoff in Hz. The second value is the resonance, called q. A filter stays off until you set its cutoff.</p></div>
+  <div class="tablebox">
+    <table class="cheat">
+      <thead><tr><th>Filter</th><th>Cutoff control</th><th>q control</th><th>Short form</th><th>Passes</th></tr></thead>
+      <tbody>
+        <tr><td>Low-pass</td><td><code>lpf</code> · <code>cutoff</code></td><td><code>lpq</code> · <code>resonance</code></td><td><code>.lpf("800:12")</code></td><td>everything below the cutoff</td></tr>
+        <tr><td>High-pass</td><td><code>hpf</code></td><td><code>hpq</code></td><td><code>.hpf("300:4")</code></td><td>everything above the cutoff</td></tr>
+        <tr><td>Band-pass</td><td><code>bpf</code></td><td><code>bpq</code></td><td><code>.bpf("1200:6")</code></td><td>a band around the cutoff</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="col"><p class="muted">Cutoff values are audible from about 20 to 20000 Hz. The q range is 0 to 50. High q values ring at the cutoff frequency. Every sound goes through the same filter stage: samples and oscillators alike.</p></div>
+  <div class="pair">
+    <div class="panel"><span class="eyebrow">Low-pass on a saw</span>
+      <x-play name="lp" label="lpf with a resonant peak">note("c2*8").s("sawtooth")
+  .lpf("<300 800 2000 6000>").lpq(12)
+  .decay(.15).sustain(0)</x-play></div>
+    <div class="panel"><span class="eyebrow">High-pass on drums</span>
+      <x-play name="hp" label="thin the kit with hpf">s("bd*2, [~ sd]*2, hh*8")
+  .hpf("<20 400 1200 3000>")</x-play></div>
+  </div>
+  <x-play name="bp" label="band-pass on noise: a shaker">s("white*16").bpf("<800 2400 6000>").bpq(8)
+  .decay(.05).sustain(0).gain(.9)</x-play>
+  <div class="col stack">
+    <h3>A patterned cutoff is a step filter</h3>
+    <p>The cutoff is a pattern like any other value. Each event reads the cutoff at its start. The chart shows the cutoff that each of the 16 events reads.</p>
+  </div>
+  <figure class="stack">
+    <div class="diagram scroll"><x-vlane cycles="2" key="cutoff" min="0" max="4000" unit="Hz">note("c2*8").s("sawtooth").lpf("<[200 400 800 1600 3200 1600 800 400] [3200 200]*4>")</x-vlane></div>
+    <figcaption>Cycle 0 climbs and falls. Cycle 1 alternates a bright and a dark step. The filter does not glide between the values. Each event has one fixed cutoff, unless you add a filter envelope (section 5).</figcaption>
+  </figure>
+  <x-play name="steps" label="the step filter from the chart">note("c2*8").s("sawtooth")
+  .lpf("<[200 400 800 1600 3200 1600 800 400] [3200 200]*4>")
+  .lpq(8).decay(.12).sustain(0)</x-play>
+</section>
+
+<section id="slope">
+  <span class="eyebrow">2 · Filter slope</span>
+  <h2><code>ftype</code> sets how steep the filter is</h2>
+  <div class="col"><p>The default filter is a 12 dB per octave biquad. <code>ftype</code> changes the model. It accepts a name or a number.</p></div>
+  <div class="tablebox col">
+    <table class="cheat">
+      <thead><tr><th>Value</th><th>Name</th><th>Sound</th></tr></thead>
+      <tbody>
+        <tr><td><code>0</code></td><td><code>"12db"</code></td><td>gentle slope; the default</td></tr>
+        <tr><td><code>1</code></td><td><code>"ladder"</code></td><td>a ladder model; more aggressive, louder resonance</td></tr>
+        <tr><td><code>2</code></td><td><code>"24db"</code></td><td>two 12 dB filters in series; steeper, darker</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <x-play name="ftype" label="same cutoff, three slopes">note("c2 c2 c3 c2").fast(2).s("sawtooth")
+  .lpf(500).lpq(6)
+  .ftype("<12db ladder 24db>")
+  .decay(.2).sustain(0)</x-play>
+  <div class="col"><p class="muted">Listen for the change each cycle. The cutoff is the same in all three. With <code>24db</code>, the same cutoff sounds darker, because the slope removes more of the harmonics above it.</p></div>
+</section>
+
+<section id="adsr">
+  <span class="eyebrow">3 · Amp envelope</span>
+  <h2>ADSR, and the sustain that you did not set</h2>
+  <div class="col"><p>The amp envelope has four controls. Attack, decay, and release are times in seconds. Sustain is a level from 0 to 1. The envelope holds the sustain level until the event ends. Then the release starts.</p></div>
+  <figure class="stack">
+    <div class="diagram scroll">
+      <svg viewBox="0 0 640 210" width="640" style="max-width:100%;display:block" role="img" aria-label="ADSR envelope over one event: attack, decay, sustain until the event ends, then release after the end">
+        <rect x="40" y="20" width="420" height="150" style="fill:var(--sunk)"/>
+        <text x="250" y="16" text-anchor="middle" style="fill:var(--muted);font:11px var(--f-mono)">the event (step length × clip)</text>
+        <line x1="40" y1="170" x2="620" y2="170" style="stroke:var(--line)" stroke-width="1.5"/>
+        <line x1="460" y1="20" x2="460" y2="185" style="stroke:var(--muted)" stroke-dasharray="4 3"/>
+        <text x="460" y="200" text-anchor="middle" style="fill:var(--muted);font:11px var(--f-mono)">event end</text>
+        <text x="40" y="200" text-anchor="middle" style="fill:var(--muted);font:11px var(--f-mono)">event start</text>
+        <polyline points="40,170 95,30 165,95 460,95 590,170" style="fill:none;stroke:var(--accent)" stroke-width="3" stroke-linejoin="round"/>
+        <text x="67" y="60" text-anchor="end" style="fill:var(--accent);font:600 12px var(--f-mono)">A</text>
+        <text x="138" y="55" style="fill:var(--accent);font:600 12px var(--f-mono)">D</text>
+        <text x="300" y="88" text-anchor="middle" style="fill:var(--accent);font:600 12px var(--f-mono)">S (a level, held)</text>
+        <text x="535" y="120" style="fill:var(--accent);font:600 12px var(--f-mono)">R</text>
+        <text x="540" y="160" style="fill:var(--muted);font:11px var(--f-mono)">after the end</text>
+      </svg>
+    </div>
+    <figcaption>The release happens after the event ends. A long release makes a note ring into the next step. The event itself does not get longer.</figcaption>
+  </figure>
+  <div class="col stack">
+    <h3>The defaults change with the controls that you set</h3>
+    <p>This is the detail that surprises most people. Strudel fills in the sustain level from the controls that you leave out:</p>
+  </div>
+  <div class="tablebox col">
+    <table class="cheat">
+      <thead><tr><th>You set</th><th>Sustain becomes</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>nothing</td><td>0.6 (with A .001, D .05, R .01)</td><td>a flat organ-like note</td></tr>
+        <tr><td><code>.decay(.2)</code> only</td><td>0</td><td>a pluck: the note dies after the decay</td></tr>
+        <tr><td><code>.attack(.3)</code> only</td><td>1</td><td>a swell that holds at full level</td></tr>
+        <tr><td><code>.attack(.3).decay(.2)</code></td><td>0</td><td>swell, then fade to silence</td></tr>
+        <tr><td><code>.sustain(.5)</code></td><td>0.5</td><td>exactly what you set</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>Decay with no sustain on a pad</span>
+      <x-play name="padbad" label="the chord dies after 0.4 s">note("<[c3,eb3,g3] [ab2,c3,eb3]>").s("sawtooth")
+  .attack(.2).decay(.4)
+  .lpf(1200)</x-play>
+      <p class="muted" style="font-size:.9rem">You added a decay to soften the start. Sustain fell to 0, so each chord fades out before the cycle ends.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>State the sustain</span>
+      <x-play name="padok" label="the chord holds">note("<[c3,eb3,g3] [ab2,c3,eb3]>").s("sawtooth")
+  .attack(.2).decay(.4).sustain(.7).release(.8)
+  .lpf(1200)</x-play>
+      <p class="muted" style="font-size:.9rem">With an explicit sustain, the chord holds for the whole cycle. The release lets it fade into the next chord.</p>
+    </div>
+  </div>
+  <p class="rule col">When you set decay, also set sustain. Then the envelope is what you wrote, not a default.</p>
+  <div class="col stack">
+    <h3>The short form: <code>adsr</code></h3>
+    <p><code>.adsr(".01:.2:.5:.3")</code> sets all four values in one control. The order is attack, decay, sustain, release, separated by colons. The string is mini-notation, so you can pattern it.</p>
+  </div>
+  <x-play name="adsr" label="adsr patterned per cycle">note("[c3 eb3 g3 bb3]*2").s("sawtooth").lpf(900)
+  .adsr("<.005:.1:0:.05 .1:.2:.6:.4 .4:.1:1:1>")</x-play>
+</section>
+
+<section id="length">
+  <span class="eyebrow">4 · Note length</span>
+  <h2>The step decides when the release starts</h2>
+  <div class="col"><p>There is no separate gate length in Strudel. A note lasts as long as its event. The event length comes from the mini-notation and the tempo. <code>clip</code> multiplies that length. Its synonym is <code>legato</code>.</p></div>
+  <div class="tablebox col">
+    <table>
+      <thead><tr><th>At <code>setcpm(120/4)</code>, one cycle is 2 s</th><th>Event length</th><th>With <code>.clip(.5)</code></th></tr></thead>
+      <tbody>
+        <tr><td><code>note("c3")</code></td><td>2 s</td><td>1 s</td></tr>
+        <tr><td><code>note("c3*4")</code></td><td>0.5 s</td><td>0.25 s</td></tr>
+        <tr><td><code>note("c3*16")</code></td><td>0.125 s</td><td>0.0625 s</td></tr>
+        <tr><td><code>note("c3@3 e3")</code></td><td>1.5 s, then 0.5 s</td><td>0.75 s, then 0.25 s</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <x-play name="clip" label="same notes, four clip values">note("c3*4").s("sawtooth").lpf(1500)
+  .sustain(.8).release(.05)
+  .clip("<.1 .5 1 2>")</x-play>
+  <div class="col stack">
+    <p>Cycle 0 is staccato. Cycle 3 makes each note twice as long as its step, so the notes overlap. The timing diagram does not change with <code>clip</code>: the events still start at the same points. Only the sound changes.</p>
+  </div>
+  <div class="warn"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg><div><code>clip</code> also cuts samples. <code>s("brk").clip(.25)</code> plays only the first quarter of the step and then stops the sample. To make a sample shorter without a hard cut, add a short <code>release</code>.</div></div>
+  <div class="col stack">
+    <h3>Release past the step</h3>
+    <p>The release time starts at the event end. A release longer than the gap to the next note makes the notes overlap. For a pad this is what you want. For a bass, it smears the rhythm.</p>
+  </div>
+  <div class="pair">
+    <div class="panel"><span class="eyebrow">Tight bass</span><x-play name="relshort" label="release .02">note("c2 [~ c2] eb2 [g1 bb1]").s("sawtooth")
+  .lpf(700).sustain(.6).release(.02)</x-play></div>
+    <div class="panel"><span class="eyebrow">Smeared bass</span><x-play name="rellong" label="release 1.5">note("c2 [~ c2] eb2 [g1 bb1]").s("sawtooth")
+  .lpf(700).sustain(.6).release(1.5)</x-play></div>
+  </div>
+</section>
+
+<section id="fenv">
+  <span class="eyebrow">5 · Filter envelope</span>
+  <h2>A second envelope that moves the cutoff</h2>
+  <div class="col"><p>The filter has its own ADSR. It moves the cutoff over the life of each note. This is the core of acid basslines and plucky leads. The depth control is <code>lpenv</code>. Its unit is octaves.</p></div>
+  <div class="tablebox col">
+    <table class="cheat">
+      <thead><tr><th>Control</th><th>Synonym</th><th>Meaning</th><th>Default when the envelope is on</th></tr></thead>
+      <tbody>
+        <tr><td><code>lpenv</code></td><td><code>lpe</code></td><td>depth in octaves; negative values sweep down</td><td>1</td></tr>
+        <tr><td><code>lpattack</code></td><td><code>lpa</code></td><td>time to reach the peak, seconds</td><td>0.005</td></tr>
+        <tr><td><code>lpdecay</code></td><td><code>lpd</code></td><td>time to fall to the sustain, seconds</td><td>0.14</td></tr>
+        <tr><td><code>lpsustain</code></td><td><code>lps</code></td><td>level held until the event end, 0 to 1</td><td>0</td></tr>
+        <tr><td><code>lprelease</code></td><td><code>lpr</code></td><td>time after the end, seconds</td><td>0.1</td></tr>
+        <tr><td><code>fanchor</code></td><td></td><td>where <code>lpf</code> sits in the sweep: 0 bottom, .5 middle, 1 top</td><td>see below</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="col"><p>The envelope turns on as soon as you set any of these controls. With <code>.fanchor(0)</code>, <code>lpf</code> is the bottom of the sweep, and the peak is <code>lpf × 2<sup>lpenv</sup></code>. Set <code>fanchor</code> explicitly. Then the range is the one that you calculated.</p></div>
+  <figure class="stack">
+    <div class="diagram scroll">
+      <svg viewBox="0 0 640 220" width="640" style="max-width:100%;display:block" role="img" aria-label="Filter envelope: cutoff jumps from 300 Hz to 4800 Hz, then decays back to 300 Hz">
+        <line x1="70" y1="190" x2="620" y2="190" style="stroke:var(--line)" stroke-width="1.5"/>
+        <line x1="70" y1="20" x2="70" y2="190" style="stroke:var(--line)" stroke-width="1.5"/>
+        <text x="62" y="44" text-anchor="end" style="fill:var(--muted);font:11px var(--f-mono)">4800 Hz</text>
+        <text x="62" y="174" text-anchor="end" style="fill:var(--muted);font:11px var(--f-mono)">300 Hz</text>
+        <line x1="70" y1="40" x2="620" y2="40" style="stroke:var(--line)" stroke-dasharray="3 4"/>
+        <line x1="70" y1="170" x2="620" y2="170" style="stroke:var(--line)" stroke-dasharray="3 4"/>
+        <path d="M70 170 L80 40 C 120 120, 160 165, 230 169 L 620 170" style="fill:none;stroke:var(--c-tone)" stroke-width="3"/>
+        <text x="86" y="34" style="fill:var(--c-tone);font:600 12px var(--f-mono)">peak = 300 × 2⁴</text>
+        <text x="150" y="110" style="fill:var(--c-tone);font:600 12px var(--f-mono)">lpdecay .15</text>
+        <text x="330" y="160" style="fill:var(--c-tone);font:600 12px var(--f-mono)">lpsustain 0: back to lpf</text>
+        <text x="345" y="210" text-anchor="middle" style="fill:var(--muted);font:11px var(--f-mono)">time in one note →</text>
+      </svg>
+    </div>
+    <figcaption><code>.lpf(300).lpenv(4).fanchor(0).lpd(.15)</code>. The cutoff opens four octaves, to 4800 Hz, in 5 ms. It then closes in 0.15 s. Four octaves is a large sweep: each octave doubles the frequency.</figcaption>
+  </figure>
+  <x-play name="acid" label="acid line: envelope depth changes per cycle">setcpm(130/4)
+note("c2 [c2 c3] eb2 [g1 c2] c2 [~ c3] bb1 c2").s("sawtooth")
+  .lpf(250).lpq(16).fanchor(0)
+  .lpenv("<2 4 6 4>").lpd(.15)
+  .decay(.2).sustain(.3)</x-play>
+  <div class="pair">
+    <div class="panel"><span class="eyebrow">Slow filter attack</span>
+      <x-play name="lpa" label="the cutoff swells open">note("<c3 ab2>").s("sawtooth")
+  .lpf(200).fanchor(0).lpenv(5)
+  .lpa(1.2).lps(.6).lpr(.5)
+  .sustain(.8).release(.5)</x-play></div>
+    <div class="panel"><span class="eyebrow">Negative depth</span>
+      <x-play name="neg" label="the cutoff starts high and drops">note("c3*4").s("square")
+  .lpf(3000).fanchor(0).lpenv(-4).lpd(.25)
+  .decay(.3).sustain(0)</x-play></div>
+  </div>
+  <div class="col"><p class="muted">High-pass and band-pass filters have the same envelope controls with an <code>hp</code> or <code>bp</code> prefix: <code>hpenv</code>, <code>hpattack</code>, <code>bpenv</code>, and so on.</p></div>
+  <div class="col stack">
+    <h3><code>fanchor</code> moves the sweep around <code>lpf</code></h3>
+  </div>
+  <div class="tablebox col">
+    <table>
+      <thead><tr><th>With <code>.lpf(1000).lpenv(2)</code></th><th>Lowest cutoff</th><th>Highest cutoff</th></tr></thead>
+      <tbody>
+        <tr><td><code>.fanchor(0)</code></td><td>1000 Hz</td><td>4000 Hz</td></tr>
+        <tr><td><code>.fanchor(.5)</code></td><td>500 Hz</td><td>2000 Hz</td></tr>
+        <tr><td><code>.fanchor(1)</code></td><td>250 Hz</td><td>1000 Hz</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="groove">
+  <span class="eyebrow">6 · Complete example</span>
+  <h2>One groove, every stage</h2>
+  <div class="col"><p>This groove uses each stage from this lesson. The bass has a filter envelope. The pad has a slow attack and a long release. The hats use a band-pass filter and short plucks.</p></div>
+  <x-play name="groove" label="filters and envelopes in context">setcpm(124/4)
+
+$: s("bd*4, [~ cp]*2").gain(.9)
+
+// hats: band-passed, short
+$: s("hh*16").bpf("<6000 8000>").bpq(3)
+  .decay(.04).sustain(0).gain(".5 .8")
+
+// bass: filter envelope, depth grows over 4 cycles
+$: note("<c2 c2 eb2 g1>*8").s("sawtooth")
+  .lpf(220).lpq(14).ftype("24db").fanchor(0)
+  .lpenv("<2 3 4 5>").lpd(.12)
+  .decay(.18).sustain(.2).release(.03)
+
+// pad: swell in, ring out
+$: note("<[c3,eb3,g3,bb3] [ab2,c3,eb3,g3]>").s("sawtooth")
+  .lpf(900).attack(.6).decay(.3).sustain(.7).release(1.2)
+  .gain(.35)</x-play>
+</section>
+
+<section id="practice">
+  <span class="eyebrow">Practice</span>
+  <h2>Check yourself</h2>
+  <x-mcq answer="2" fb="When you set decay and no sustain, sustain falls to 0. The note dies after 0.3 s.">
+    <q>You write <code>note("c3").s("sawtooth").decay(.3)</code>. The cycle is 2 s long. What do you hear?</q>
+    <o why="The default sustain of 0.6 applies only when you set no envelope control.">A note that holds at 0.6 for 2 s</o>
+    <o why="Attack is still the default, 0.001 s. Nothing swells.">A slow swell that lasts 0.3 s</o>
+    <o>A pluck that fades to silence after about 0.3 s</o>
+  </x-mcq>
+  <x-mcq answer="1" fb="With fanchor 0, the bottom is lpf. The peak is 500 × 2³ = 4000 Hz.">
+    <q>What range does <code>.lpf(500).lpenv(3).fanchor(0)</code> sweep?</q>
+    <o why="lpenv is in octaves, not a multiplier. 3 octaves is 2³ = 8 times.">500 Hz to 1500 Hz</o>
+    <o>500 Hz to 4000 Hz</o>
+    <o why="That is fanchor 1. With fanchor 0, lpf is the bottom.">62.5 Hz to 500 Hz</o>
+  </x-mcq>
+  <x-mcq answer="0" fb="clip multiplies the event length. The release then starts at the new end.">
+    <q>At <code>setcpm(120/4)</code>, <code>note("c3*4").clip(.5).release(.1)</code> plays. How long is each note before the release starts?</q>
+    <o>0.25 s</o>
+    <o why="That is the length without clip. clip(.5) halves it.">0.5 s</o>
+    <o why="clip does not add the release to the event. The release comes after.">0.35 s</o>
+  </x-mcq>
+
+  <div class="col stack" style="margin-top:12px">
+    <h3>Write it yourself</h3>
+    <ol class="steps"><li>Make a pluck: eight sawtooth notes per cycle, a low-pass at 1200 Hz with q 10, and a note that dies after 0.15 s.</li></ol>
+  </div>
+  <x-play name="t1" label="your answer">note("c3*8").s("sawtooth") // add the filter and the envelope</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t1s" label="solution">note("c3*8").s("sawtooth")
+  .lpf("1200:10")
+  .decay(.15).sustain(0)</x-play></div></details>
+  <div class="col stack"><ol class="steps" start="2"><li>Make an acid line. The cutoff starts at 200 Hz. Each note opens it three octaves and closes it in 0.1 s. Turn the resonance high.</li></ol></div>
+  <x-play name="t2" label="your answer">note("c2 c3 c2 eb2").fast(2).s("sawtooth") // add the filter envelope</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t2s" label="solution">note("c2 c3 c2 eb2").fast(2).s("sawtooth")
+  .lpf(200).lpq(18).fanchor(0)
+  .lpenv(3).lpd(.1)
+  .decay(.2).sustain(.2)</x-play></div></details>
+  <div class="col stack"><ol class="steps" start="3"><li>Make a pad with one chord per cycle. It takes 0.8 s to swell in. It holds at 0.7. It rings for 1.5 s after each chord ends.</li></ol></div>
+  <x-play name="t3" label="your answer">note("<[c3,e3,g3] [a2,c3,e3]>").s("triangle")</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t3s" label="solution">note("<[c3,e3,g3] [a2,c3,e3]>").s("triangle")
+  .adsr(".8:.2:.7:1.5")</x-play></div></details>
+
+  <div class="recall">
+    <h3>Explain it back</h3>
+    <p>Answer in one or two sentences each. Send your answers in the chat.</p>
+    <ol class="steps">
+      <li>Why does <code>.attack(.2).decay(.4)</code> without <code>sustain</code> make a pad fade out?</li>
+      <li>A bass note sounds longer than its step. Name two controls that can cause this.</li>
+      <li>What does <code>fanchor</code> change, and why do you set it explicitly?</li>
+    </ol>
+  </div>
+</section>
+
+<section id="cheat">
+  <span class="eyebrow">Summary</span>
+  <h2>Cheat sheet</h2>
+  <div class="tablebox">
+    <table class="cheat">
+      <thead><tr><th>Write</th><th>Does</th></tr></thead>
+      <tbody>
+        <tr><td><code>.lpf(800)</code> · <code>.lpf("800:12")</code></td><td>low-pass cutoff in Hz · cutoff and q</td></tr>
+        <tr><td><code>.lpq(12)</code> · <code>.hpq</code> · <code>.bpq</code></td><td>resonance, 0 to 50</td></tr>
+        <tr><td><code>.hpf(300)</code> · <code>.bpf(1200)</code></td><td>high-pass · band-pass cutoff</td></tr>
+        <tr><td><code>.ftype("12db" | "ladder" | "24db")</code></td><td>filter model and slope; also 0, 1, 2</td></tr>
+        <tr><td><code>.attack .decay .sustain .release</code></td><td>amp envelope; times in seconds, sustain is a level</td></tr>
+        <tr><td><code>.adsr("a:d:s:r")</code></td><td>all four in one patternable string</td></tr>
+        <tr><td><code>.clip(.5)</code> · <code>.legato</code></td><td>multiply the event length; also cuts samples</td></tr>
+        <tr><td><code>.lpenv(4)</code></td><td>filter envelope depth in octaves; negative sweeps down</td></tr>
+        <tr><td><code>.lpa .lpd .lps .lpr</code></td><td>filter envelope attack, decay, sustain, release</td></tr>
+        <tr><td><code>.fanchor(0)</code></td><td>lpf is the bottom of the sweep (.5 middle, 1 top)</td></tr>
+        <tr><td><code>hpenv hpa … · bpenv bpa …</code></td><td>the same envelope for the other two filters</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>

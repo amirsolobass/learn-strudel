@@ -1,0 +1,389 @@
+<!--lesson
+{
+  "lede": "Every event goes through a fixed chain of effects. The chain ends in two shared sends: one delay and one reverb per orbit. This lesson shows the chain, the three volume controls, and how to balance several blocks into one mix.",
+  "objectives": [
+    "Name the order of the effect chain, and explain why the order of your chained calls does not change it.",
+    "Choose between <code>gain</code>, <code>velocity</code>, and <code>postgain</code> for a given job.",
+    "Set a tempo-synced delay with <code>delay</code>, <code>delaytime</code>, and <code>delayfeedback</code>.",
+    "Use <code>orbit</code> to give blocks separate delays and reverbs, and use <code>duckorbit</code> for sidechain ducking.",
+    "Add color with <code>distort</code>, <code>crush</code>, <code>coarse</code>, and <code>vowel</code>, and balance a mix of several blocks."
+  ],
+  "builds_on": [15],
+  "recall": "Each event passes through a fixed chain: gain times velocity, then the filters, vowel, coarse, crush, shape, distort, tremolo, pan, and phaser, then postgain. After postgain, the event sends to the delay and the reverb of its orbit. Each orbit has one delay and one reverb, so blocks on the same orbit share them and the last settings win. Use orbit(2) to separate them. gain drives the distortion; postgain sets the level after it. delaytime is in seconds: at setcpm(120/4), one eighth of a cycle is 0.25 s. duckorbit(2) on a kick makes orbit 2 duck on every kick."
+}
+-->
+<section id="chain">
+  <span class="eyebrow">1 · The chain</span>
+  <h2>One fixed path for every event</h2>
+  <div class="col"><p>Strudel builds a small audio graph for each event. The order of the stages is fixed. You only choose which stages are on. A stage is on when you set its control.</p></div>
+  <figure class="stack">
+    <div class="scroll">
+      <div class="flow" style="min-width:980px">
+        <div class="node"><h4><svg viewBox="0 0 24 24"><path d="M2 16l5-9v9l5-9v9l5-9v9l5-9"/></svg>Source</h4><code>s</code><code>note</code><small>sample or oscillator, with its amp envelope</small></div>
+        <div class="wire"><svg viewBox="0 0 34 14"><path d="M0 7h26" stroke-width="2"/><path d="M26 2l8 5-8 5z" stroke="none"/></svg></div>
+        <div class="node"><h4><svg viewBox="0 0 24 24"><path d="M4 12h3M17 12h3M12 4v3M12 17v3"/><circle cx="12" cy="12" r="4"/></svg>Input level</h4><code>.gain</code><code>.velocity</code><small>multiplied together</small></div>
+        <div class="wire"><svg viewBox="0 0 34 14"><path d="M0 7h26" stroke-width="2"/><path d="M26 2l8 5-8 5z" stroke="none"/></svg></div>
+        <div class="node"><h4><svg viewBox="0 0 24 24"><path d="M2 8h11c3 0 3-4 5 0l4 12"/></svg>Filters</h4><code>.lpf .hpf .bpf</code><code>.vowel</code><small>lesson 15</small></div>
+        <div class="wire"><svg viewBox="0 0 34 14"><path d="M0 7h26" stroke-width="2"/><path d="M26 2l8 5-8 5z" stroke="none"/></svg></div>
+        <div class="node"><h4><svg viewBox="0 0 24 24"><path d="M2 12h4l2-6 4 12 2-6h8"/></svg>Color</h4><code>.coarse .crush</code><code>.shape .distort</code><small>in this order</small></div>
+        <div class="wire"><svg viewBox="0 0 34 14"><path d="M0 7h26" stroke-width="2"/><path d="M26 2l8 5-8 5z" stroke="none"/></svg></div>
+        <div class="node"><h4><svg viewBox="0 0 24 24"><path d="M3 12c3-6 6-6 9 0s6 6 9 0"/></svg>Motion</h4><code>.tremolo</code><code>.pan</code><code>.phaser</code><small>stereo and modulation</small></div>
+        <div class="wire"><svg viewBox="0 0 34 14"><path d="M0 7h26" stroke-width="2"/><path d="M26 2l8 5-8 5z" stroke="none"/></svg></div>
+        <div class="node"><h4><svg viewBox="0 0 24 24"><path d="M4 12h3M17 12h3M12 4v3M12 17v3"/><circle cx="12" cy="12" r="4"/></svg>Output level</h4><code>.postgain</code><small>after all color</small></div>
+        <div class="wire"><svg viewBox="0 0 34 14"><path d="M0 7h26" stroke-width="2"/><path d="M26 2l8 5-8 5z" stroke="none"/></svg></div>
+        <div class="node"><h4><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>Orbit sends</h4><code>.delay</code><code>.room</code><small>shared per <code>.orbit</code></small></div>
+      </div>
+    </div>
+    <figcaption>The sends come after <code>postgain</code>. When you turn down <code>postgain</code>, the delay and the reverb of that event also get quieter.</figcaption>
+  </figure>
+  <div class="pair">
+    <div class="panel"><span class="eyebrow">Written in one order</span><x-play name="ord1" label="distort, then lpf">note("c2*8").s("sawtooth")
+  .distort(4).lpf(400)
+  .decay(.15).sustain(0).postgain(.5)</x-play></div>
+    <div class="panel"><span class="eyebrow">Written in the other order</span><x-play name="ord2" label="lpf, then distort">note("c2*8").s("sawtooth")
+  .lpf(400).distort(4)
+  .decay(.15).sustain(0).postgain(.5)</x-play></div>
+  </div>
+  <p class="rule col">Both players sound the same. The filter always comes before the distortion. To filter after a distortion, you cannot reorder the calls.</p>
+</section>
+
+<section id="levels">
+  <span class="eyebrow">2 · Three levels</span>
+  <h2><code>gain</code>, <code>velocity</code>, and <code>postgain</code></h2>
+  <div class="col"><p>Three controls change the level. They sit at different points in the chain. Pick the one whose position does the job.</p></div>
+  <div class="tablebox">
+    <table class="cheat">
+      <thead><tr><th>Control</th><th>Default</th><th>Position</th><th>Use it to</th></tr></thead>
+      <tbody>
+        <tr><td><code>.gain(.8)</code></td><td>0.8</td><td>before the filters and the color stages</td><td>set the level of a part; drive the distortion harder</td></tr>
+        <tr><td><code>.velocity(.5)</code></td><td>1</td><td>multiplies <code>gain</code></td><td>add accents on top of a gain pattern</td></tr>
+        <tr><td><code>.postgain(.5)</code></td><td>1</td><td>after all color, before the sends</td><td>fix the loudness after a distortion</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figure class="stack">
+    <div class="diagram scroll"><x-vlane cycles="1" key="gain" min="0" max="1">s("hh*16").gain("[.3 .3 1 .3]*4")</x-vlane></div>
+    <figcaption>A gain pattern makes an accent on every third sixteenth. A second pattern in <code>velocity</code> scales the whole bar. The two multiply.</figcaption>
+  </figure>
+  <x-play name="accent" label="gain pattern plus velocity per cycle">s("hh*16").gain("[.3 .3 1 .3]*4")
+  .velocity("<1 .6 .8 .4>")
+  .decay(.05).sustain(0)</x-play>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>Tame a distortion with gain</span>
+      <x-play name="drivebad" label="quieter, but also cleaner">note("c2*8").s("sawtooth")
+  .gain(.25).distort(6)
+  .decay(.15).sustain(0)</x-play>
+      <p class="muted" style="font-size:.9rem">Less input level drives the distortion less. You lost the grit that you added the distortion for.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>Tame it with postgain</span>
+      <x-play name="driveok" label="same grit, lower level">note("c2*8").s("sawtooth")
+  .gain(.8).distort(6)
+  .decay(.15).sustain(0)
+  .postgain(.3)</x-play>
+      <p class="muted" style="font-size:.9rem">The distortion gets the full level. <code>postgain</code> brings the result down. <code>distort("6:.3")</code> does the same: the second value is the level after the distortion.</p>
+    </div>
+  </div>
+</section>
+
+<section id="pan">
+  <span class="eyebrow">3 · Stereo position</span>
+  <h2><code>pan</code> takes a pattern or a signal</h2>
+  <div class="col"><p><code>pan</code> goes from 0 (left) to 1 (right). 0.5 is the center. Like every control, it takes a fixed number, a mini-notation pattern, or a signal.</p></div>
+  <figure class="stack">
+    <div class="diagram scroll"><x-vlane cycles="2" key="pan" min="0" max="1">s("hh*8").pan(sine.slow(2))</x-vlane></div>
+    <figcaption>Bar height is the pan value. A sine that takes 2 cycles moves the hats from the center to the right, back, to the left, and back.</figcaption>
+  </figure>
+  <div class="pair">
+    <div class="panel"><x-play name="pan1" label="hats sweep with a sine">s("hh*8").pan(sine.slow(2)).gain(.7)</x-play></div>
+    <div class="panel"><x-play name="pan2" label="each clap in a random place">s("[~ cp]*2, bd*4").pan(rand)</x-play></div>
+  </div>
+  <div class="col"><p class="muted">Signals such as <code>sine</code> and <code>rand</code> come back in lesson 18. Stereo transformations such as <code>jux</code> come in lesson 20.</p></div>
+</section>
+
+<section id="delay">
+  <span class="eyebrow">4 · Delay</span>
+  <h2>A send level, a time in seconds, and a feedback</h2>
+  <div class="tablebox col">
+    <table class="cheat">
+      <thead><tr><th>Control</th><th>Range</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>.delay(.4)</code></td><td>0 to 1</td><td>how much of the event goes to the delay</td></tr>
+        <tr><td><code>.delaytime(.25)</code></td><td>seconds</td><td>time between repeats; default is 3/16 of a cycle</td></tr>
+        <tr><td><code>.delayfeedback(.6)</code></td><td>0 to 0.98</td><td>how much of each repeat feeds back; default 0.5</td></tr>
+        <tr><td><code>.delay(".4:.25:.6")</code></td><td></td><td>short form: level, time, feedback</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="col stack">
+    <h3>Convert a note value to seconds</h3>
+    <p><code>delaytime</code> is in seconds, not in cycles. A cycle lasts <code>60 / cpm</code> seconds. Multiply that by the fraction of the cycle that you want.</p>
+  </div>
+  <div class="tablebox col">
+    <table>
+      <thead><tr><th>At <code>setcpm(120/4)</code> (cycle = 2 s)</th><th>Fraction of a cycle</th><th><code>delaytime</code></th></tr></thead>
+      <tbody>
+        <tr><td>quarter note</td><td>1/4</td><td><code>.5</code></td></tr>
+        <tr><td>dotted eighth</td><td>3/16</td><td><code>.375</code> (the default)</td></tr>
+        <tr><td>eighth note</td><td>1/8</td><td><code>.25</code></td></tr>
+        <tr><td>eighth-note triplet</td><td>1/12</td><td><code>.1667</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <x-play name="delay" label="dotted-eighth echo on a sparse lead">setcpm(120/4)
+note("<[g4 ~ ~ ~ bb4 ~ ~ ~] [c5 ~ ~ ~ ~ ~ ~ ~]>").s("square")
+  .lpf(2000).decay(.12).sustain(0)
+  .delay(.5).delaytime(.375).delayfeedback(.55)</x-play>
+  <div class="warn"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg><div>When you change the tempo, a fixed <code>delaytime</code> stops matching the beat. Write the time as a calculation, for example <code>.delaytime(60 / (124/4) * 3/16)</code>. Then one change of the tempo number updates both.</div></div>
+</section>
+
+<section id="room">
+  <span class="eyebrow">5 · Reverb</span>
+  <h2><code>room</code> is a send. <code>roomsize</code> is the space.</h2>
+  <div class="tablebox col">
+    <table class="cheat">
+      <thead><tr><th>Control</th><th>Range</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>.room(.4)</code></td><td>0 to 1</td><td>how much of the event goes to the reverb</td></tr>
+        <tr><td><code>.roomsize(4)</code></td><td>0 to 10</td><td>the size of the space; synonyms <code>size</code>, <code>sz</code>, <code>rsize</code></td></tr>
+        <tr><td><code>.roomlp(5000)</code> · <code>.roomdim(400)</code> · <code>.roomfade(.5)</code></td><td></td><td>shape the tail: its low-pass, its darkening, its fade</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <x-play name="room" label="send level steps up each cycle">s("bd [~ sd] [~ bd] sd, hh*8")
+  .room("<0 .2 .5 .9>").roomsize(4)</x-play>
+  <div class="warn"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg><div>Strudel recalculates the reverb each time <code>roomsize</code> changes. Pattern <code>room</code> as much as you like. Change <code>roomsize</code> rarely, or keep it fixed.</div></div>
+</section>
+
+<section id="orbits">
+  <span class="eyebrow">6 · Orbits</span>
+  <h2>One delay and one reverb per orbit</h2>
+  <div class="col"><p>An orbit is a shared effect bus. Each orbit has exactly one delay and one reverb. Every event on that orbit sends into them. The default orbit is 1. So, by default, all your blocks share one delay and one reverb.</p></div>
+  <figure class="stack">
+    <div class="diagram scroll">
+      <svg viewBox="0 0 640 200" width="640" style="max-width:100%;display:block" role="img" aria-label="Two blocks on orbit 1 share one delay. A block on orbit 2 has its own delay.">
+        <rect x="20" y="20" width="150" height="40" rx="8" style="fill:var(--surface);stroke:var(--line)"/>
+        <text x="95" y="45" text-anchor="middle" style="fill:var(--ink);font:600 12px var(--f-mono)">$: hats .delaytime(.25)</text>
+        <rect x="20" y="80" width="150" height="40" rx="8" style="fill:var(--surface);stroke:var(--line)"/>
+        <text x="95" y="105" text-anchor="middle" style="fill:var(--ink);font:600 12px var(--f-mono)">$: lead .delaytime(.375)</text>
+        <rect x="20" y="140" width="150" height="40" rx="8" style="fill:var(--surface);stroke:var(--line)"/>
+        <text x="95" y="165" text-anchor="middle" style="fill:var(--ink);font:600 12px var(--f-mono)">$: lead … .orbit(2)</text>
+        <rect x="300" y="45" width="170" height="50" rx="10" style="fill:var(--sunk);stroke:var(--c-sd)" stroke-width="2"/>
+        <text x="385" y="68" text-anchor="middle" style="fill:var(--ink);font:600 12px var(--f-mono)">orbit 1: one delay</text>
+        <text x="385" y="85" text-anchor="middle" style="fill:var(--c-sd);font:11px var(--f-mono)">time = last value set</text>
+        <rect x="300" y="135" width="170" height="50" rx="10" style="fill:var(--sunk);stroke:var(--accent)" stroke-width="2"/>
+        <text x="385" y="165" text-anchor="middle" style="fill:var(--ink);font:600 12px var(--f-mono)">orbit 2: its own delay</text>
+        <path d="M170 40 C 230 40, 240 60, 300 65" style="fill:none;stroke:var(--c-sd)" stroke-width="2"/>
+        <path d="M170 100 C 230 100, 240 80, 300 78" style="fill:none;stroke:var(--c-sd)" stroke-width="2"/>
+        <path d="M170 160 L300 160" style="fill:none;stroke:var(--accent)" stroke-width="2"/>
+        <path d="M470 70 L600 100 M470 160 L600 110" style="fill:none;stroke:var(--muted)" stroke-width="2"/>
+        <text x="610" y="108" style="fill:var(--muted);font:11px var(--f-mono)">out</text>
+      </svg>
+    </div>
+    <figcaption>On a shared orbit, each new event resets the delay time and feedback. Two blocks with different times make the echo jump between them.</figcaption>
+  </figure>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>Two delay times, one orbit</span>
+      <x-play name="orbbad" label="the echo time jumps">$: s("hh*8").delay(.4).delaytime(.25).gain(.6)
+$: note("<c4 eb4>").s("square").lpf(1500)
+  .decay(.1).sustain(0)
+  .delay(.6).delaytime(.375).delayfeedback(.7)</x-play>
+      <p class="muted" style="font-size:.9rem">The hats set 0.25 s eight times per cycle. The lead sets 0.375 s once. Most of the time the lead echoes at the wrong time.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>One orbit per delay setting</span>
+      <x-play name="orbok" label="each block keeps its time">$: s("hh*8").delay(.4).delaytime(.25).gain(.6)
+$: note("<c4 eb4>").s("square").lpf(1500)
+  .decay(.1).sustain(0)
+  .delay(.6).delaytime(.375).delayfeedback(.7)
+  .orbit(2)</x-play>
+      <p class="muted" style="font-size:.9rem">The lead has its own delay on orbit 2. Each echo keeps its own time.</p>
+    </div>
+  </div>
+  <div class="col stack">
+    <h3>Sidechain ducking between orbits</h3>
+    <p><code>duckorbit</code> lowers the level of another orbit on each event. Put it on the kick. Put the part that must duck on its own orbit. <code>duckattack</code> is the time in seconds that the ducked orbit takes to come back. <code>duckdepth</code> sets how far it drops, from 0 to 1.</p>
+  </div>
+  <x-play name="duck" label="the pad pumps with the kick">$: s("bd*4").duckorbit(2).duckattack(.3).duckdepth("<1 .5>")
+$: note("[c3,eb3,g3,bb3]").s("sawtooth")
+  .lpf(1400).attack(.05).sustain(1).release(.3)
+  .gain(.5).orbit(2)</x-play>
+  <div class="col"><p class="muted">Cycle 0 ducks fully. Cycle 1 ducks half as deep. The kick itself stays on orbit 1, so it does not duck.</p></div>
+</section>
+
+<section id="color">
+  <span class="eyebrow">7 · Color</span>
+  <h2>Distortion, bit reduction, and formants</h2>
+  <div class="tablebox">
+    <table class="cheat">
+      <thead><tr><th>Control</th><th>Range</th><th>Sound</th></tr></thead>
+      <tbody>
+        <tr><td><code>.distort(3)</code> · <code>.distort("3:.5")</code></td><td>0 to about 10</td><td>wave-shaping distortion · with a level after it</td></tr>
+        <tr><td><code>.shape(.5)</code></td><td>0 to 1</td><td>older wave shaper; can jump in level; use <code>distort</code> instead</td></tr>
+        <tr><td><code>.crush(4)</code></td><td>16 (clean) to 1 (harsh)</td><td>bit-depth reduction</td></tr>
+        <tr><td><code>.coarse(8)</code></td><td>1 (clean) and up</td><td>sample-rate reduction; Chromium browsers only</td></tr>
+        <tr><td><code>.vowel("a")</code></td><td>a e i o u, and ae aa oe ue y uh un en an on</td><td>a formant filter that sounds like a vowel</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <x-play name="color" label="four color stages, one per cycle">note("c2 [~ c3] eb2 g1").fast(2).s("sawtooth").lpf(1800)
+  .decay(.2).sustain(.2)
+  .distort("<0 4 0 4>")
+  .crush("<16 16 4 4>")
+  .postgain(.6)</x-play>
+  <div class="col"><p class="muted">Cycle 0 is clean: <code>distort(0)</code> and <code>crush(16)</code> are the neutral values. Cycle 1 adds distortion. Cycle 2 reduces the bit depth. Cycle 3 uses both.</p></div>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>A rest to switch an effect off</span>
+      <x-play name="restbad" label="silent for three cycles">note("c2 [~ c3] eb2 g1").fast(2).s("sawtooth")
+  .lpf(1800).decay(.2).sustain(.2)
+  .vowel("<~ ~ ~ o>")</x-play>
+      <p class="muted" style="font-size:.9rem">The notes take their vowel from the control pattern. Where that pattern has a rest, there is no value, so Strudel drops the note. Cycles 0 to 2 are silent.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>A neutral value instead</span>
+      <x-play name="restok" label="the effect fades in, nothing drops">note("c2 [~ c3] eb2 g1").fast(2).s("sawtooth")
+  .lpf(1800).decay(.2).sustain(.2)
+  .crush("<16 16 8 3>")</x-play>
+      <p class="muted" style="font-size:.9rem">Use the value that sounds clean: <code>crush(16)</code>, <code>distort(0)</code>, <code>room(0)</code>, <code>delay(0)</code>. A control with no neutral value, such as <code>vowel</code>, belongs in its own block that you mute.</p>
+    </div>
+  </div>
+  <div class="pair">
+    <div class="panel"><span class="eyebrow">Vowels on drums</span><x-play name="vowdrum" label="a random vowel per hit">s("bd sd [~ bd] sd, hh*8").vowel("[a|e|i|o|u]*8")</x-play></div>
+    <div class="panel"><span class="eyebrow">Lo-fi kit</span><x-play name="lofi" label="crush and coarse together">s("bd [~ bd] sd [~ sd], hh*8")
+  .crush(5).coarse("<1 6>").postgain(.7)</x-play></div>
+  </div>
+  <div class="col stack">
+    <h3>Modulation effects</h3>
+    <p><code>.tremolo(4)</code> moves the level of each event up and down 4 times per second. <code>.phaser(2)</code> adds a phaser that sweeps 2 times per second.</p>
+  </div>
+  <div class="pair">
+    <div class="panel"><x-play name="trem" label="tremolo on a held chord">note("[c3,e3,g3]").s("sawtooth").lpf(1500)
+  .sustain(1).tremolo("<2 8>").gain(.5)</x-play></div>
+    <div class="panel"><x-play name="phase" label="phaser speed per cycle">n("0 2 4 6 7 6 4 2").scale("D3:minor").s("sawtooth")
+  .release(.3).phaser("<1 4>").gain(.6)</x-play></div>
+  </div>
+</section>
+
+<section id="mix">
+  <span class="eyebrow">8 · Mixing</span>
+  <h2>Balance several blocks into one mix</h2>
+  <div class="col"><p>A mix is a set of levels and spaces that work together. Strudel has no mixer window. Your <code>gain</code> values and orbits are the mixer. Use this order of steps:</p></div>
+  <ol class="steps col">
+    <li>Mute every block except the kick (put <code>_</code> before <code>$:</code>). Set the kick level with <code>gain</code>.</li>
+    <li>Unmute one block at a time. Set its <code>gain</code> against the kick.</li>
+    <li>Give each part a filter range, so the parts do not fight: <code>hpf</code> on the hats and pads, <code>lpf</code> on the bass.</li>
+    <li>Put each part that needs its own delay or reverb settings on its own orbit.</li>
+    <li>Use <code>postgain</code> only to correct a part after its distortion.</li>
+  </ol>
+  <x-play name="mix" label="a balanced four-block mix">setcpm(122/4)
+
+// orbit 1: drums, dry
+$: s("bd*4").gain(.95).duckorbit(3).duckattack(.25).duckdepth(.7)
+$: s("[~ cp]*2, hh*8").gain("[.5 .7]*4").hpf(300)
+
+// orbit 2: bass, a little grit, no reverb
+$: n("<0 0 3 5>*8").scale("C2:minor").s("sawtooth")
+  .lpf(500).lpq(8).decay(.15).sustain(.2)
+  .distort("2:.6").gain(.7).orbit(2)
+
+// orbit 3: pad and lead share one long reverb and one delay; ducked by the kick
+$: n("<[0,2,4] [-2,0,3]>").scale("C4:minor").s("triangle")
+  .hpf(250).attack(.3).sustain(.7).release(1)
+  .room(.6).roomsize(6).gain(.35).orbit(3)
+$: n("<[4 ~ 2 ~] [~ 7 ~ 4]>*2").scale("C5:minor").s("square")
+  .lpf(2500).decay(.1).sustain(0)
+  .delay(.45).delaytime(60 / (122/4) * 3/16).delayfeedback(.5)
+  .room(.4).gain(.25).orbit(3)</x-play>
+  <div class="col"><p class="muted">The pad and the lead share orbit 3 on purpose. They sit in the same reverb space, and both duck with the kick. The pad sets no delay values, so it does not change the delay time of the lead. The bass stays dry on its own orbit.</p></div>
+</section>
+
+<section id="practice">
+  <span class="eyebrow">Practice</span>
+  <h2>Check yourself</h2>
+  <x-mcq answer="1" fb="The sends come after postgain. Lower postgain sends less to the delay and the reverb.">
+    <q>You lower <code>.postgain</code> on a part that has <code>.room(.5)</code>. What happens to its reverb?</q>
+    <o why="postgain is before the sends, so it changes the send level.">Nothing. The reverb stays as loud as before.</o>
+    <o>The reverb of that part also gets quieter.</o>
+    <o why="postgain does not change the reverb settings of the orbit.">The reverb gets longer.</o>
+  </x-mcq>
+  <x-mcq answer="2" fb="Each orbit has one delay. The last event to set its time wins. Separate the blocks with orbit.">
+    <q>Two blocks use <code>.delaytime(.25)</code> and <code>.delaytime(.5)</code>. Both are on the default orbit. What happens?</q>
+    <o why="An orbit has one delay, not one per block.">Each block keeps its own echo time.</o>
+    <o why="No error appears. The blocks share one delay.">Strudel shows an error.</o>
+    <o>Both share one delay, and its time changes to whichever block played last.</o>
+  </x-mcq>
+  <x-mcq answer="0" fb="60 / 30 = 2 s per cycle. 1/8 of that is 0.25 s.">
+    <q>At <code>setcpm(120/4)</code>, which <code>delaytime</code> gives an eighth-note echo?</q>
+    <o><code>.25</code></o>
+    <o why="delaytime is in seconds, not in cycles. 1/8 cycle is 0.25 s here.">.125</o>
+    <o why="That is a quarter note at this tempo.">.5</o>
+  </x-mcq>
+  <x-mcq answer="1" fb="gain is before the distortion. Less gain means less drive. postgain changes only the result.">
+    <q>A distorted bass is too loud. Which change keeps the same distortion character?</q>
+    <o why="This lowers the drive into the distortion, so it sounds cleaner.">Lower <code>.gain</code></o>
+    <o>Lower <code>.postgain</code>, or the second value of <code>distort</code></o>
+    <o why="velocity multiplies gain, so it also lowers the drive.">Lower <code>.velocity</code></o>
+  </x-mcq>
+
+  <div class="col stack" style="margin-top:12px">
+    <h3>Write it yourself</h3>
+    <ol class="steps"><li>Add a quarter-note echo to this lead at <code>setcpm(100/4)</code>. Write the delay time as a calculation. Use a feedback of 0.6.</li></ol>
+  </div>
+  <x-play name="t1" label="your answer">setcpm(100/4)
+note("<e4 [g4 a4]>").s("square").lpf(1800).decay(.12).sustain(0)</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t1s" label="solution">setcpm(100/4)
+note("<e4 [g4 a4]>").s("square").lpf(1800).decay(.12).sustain(0)
+  .delay(.5).delaytime(60 / (100/4) * 1/4).delayfeedback(.6)</x-play></div></details>
+  <div class="col stack"><ol class="steps" start="2"><li>The snare needs a big reverb. The hats must stay dry. Put the snare on its own orbit with <code>room(.7)</code> and <code>roomsize(8)</code>.</li></ol></div>
+  <x-play name="t2" label="your answer">$: s("bd*4")
+$: s("[~ sd]*2")
+$: s("hh*8").gain(.6)</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t2s" label="solution">$: s("bd*4")
+$: s("[~ sd]*2").room(.7).roomsize(8).orbit(2)
+$: s("hh*8").gain(.6)</x-play></div></details>
+  <div class="col stack"><ol class="steps" start="3"><li>Make the chord pump with the kick: duck orbit 2 fully, and let it recover in 0.2 s.</li></ol></div>
+  <x-play name="t3" label="your answer">$: s("bd*4")
+$: note("[a2,c3,e3]").s("sawtooth").lpf(1200).sustain(1).gain(.5)</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t3s" label="solution">$: s("bd*4").duckorbit(2).duckattack(.2).duckdepth(1)
+$: note("[a2,c3,e3]").s("sawtooth").lpf(1200).sustain(1).gain(.5)
+  .orbit(2)</x-play></div></details>
+
+  <div class="recall">
+    <h3>Explain it back</h3>
+    <p>Answer in one or two sentences each. Send your answers in the chat.</p>
+    <ol class="steps">
+      <li>Why does the order of your chained effect calls not change the sound?</li>
+      <li>What is an orbit, and when do you give a block its own orbit?</li>
+      <li>When do you use <code>postgain</code> instead of <code>gain</code>?</li>
+    </ol>
+  </div>
+</section>
+
+<section id="cheat">
+  <span class="eyebrow">Summary</span>
+  <h2>Cheat sheet</h2>
+  <div class="tablebox">
+    <table class="cheat">
+      <thead><tr><th>Write</th><th>Does</th></tr></thead>
+      <tbody>
+        <tr><td><code>.gain(.8)</code></td><td>input level, default 0.8; drives the color stages</td></tr>
+        <tr><td><code>.velocity(.5)</code></td><td>multiplies gain; for accents</td></tr>
+        <tr><td><code>.postgain(.5)</code></td><td>level after all color; also scales the sends</td></tr>
+        <tr><td><code>.pan(.25)</code> · <code>.pan(sine)</code></td><td>0 left, .5 center, 1 right</td></tr>
+        <tr><td><code>.delay(.4)</code> · <code>.delay(".4:.25:.6")</code></td><td>delay send · level:time:feedback</td></tr>
+        <tr><td><code>.delaytime(.25)</code> · <code>.delayfeedback(.6)</code></td><td>seconds · 0 to 0.98</td></tr>
+        <tr><td><code>.room(.5)</code> · <code>.roomsize(4)</code></td><td>reverb send · size 0 to 10 (change rarely)</td></tr>
+        <tr><td><code>.orbit(2)</code></td><td>use the delay and reverb of orbit 2; default orbit 1</td></tr>
+        <tr><td><code>.duckorbit(2).duckattack(.2).duckdepth(1)</code></td><td>duck orbit 2 on each event; recovery time; depth</td></tr>
+        <tr><td><code>.distort("3:.5")</code> · <code>.shape(.5)</code></td><td>distortion with output level · older shaper</td></tr>
+        <tr><td><code>.crush(4)</code> · <code>.coarse(8)</code></td><td>bit depth 16 to 1 · sample-rate reduction (Chromium)</td></tr>
+        <tr><td><code>.vowel("a")</code></td><td>formant filter</td></tr>
+        <tr><td><code>.crush("&lt;16 4&gt;")</code></td><td>pattern an effect with neutral values; a <code>~</code> in a control pattern drops the events</td></tr>
+        <tr><td><code>.tremolo(4)</code> · <code>.phaser(2)</code></td><td>level modulation in Hz · phaser rate</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>

@@ -1,0 +1,299 @@
+<!--lesson
+{
+  "lede": "Strudel has two ways to write pitch. <code>note</code> takes absolute pitches: names or MIDI numbers. <code>n</code> with <code>.scale()</code> takes positions in a scale. This lesson teaches both, and the functions that move pitch up and down.",
+  "objectives": [
+    "Write any pitch as a note name or a MIDI number, and convert between the two.",
+    "Move a melody by semitones with <code>transpose</code>, and by scale steps with <code>scaleTranspose</code>.",
+    "Write melodies as scale degrees with <code>n</code> and <code>.scale()</code>, including negative degrees and octave jumps.",
+    "Choose a scale by name, including multi-word names, and change the scale per cycle.",
+    "Avoid the two silent pitch traps: arithmetic on a control pattern, and arithmetic after <code>.scale()</code>."
+  ],
+  "builds_on": [4, 7],
+  "recall": "note takes absolute pitch: a name such as eb3 (letter, optional # or b, octave; no octave means octave 3) or a MIDI number (c3 = 48, c4 = 60, a4 = 69; decimals give microtones). n plus .scale(\"C3:minor\") takes scale degrees from 0; the scale length (7, or 5 for a pentatonic) is one octave up, and negative degrees go below the root. Multi-word scale names use colons: C3:minor:pentatonic. transpose moves by semitones or intervals (\"3M\"). scaleTranspose moves by scale steps. Arithmetic on a control pattern does nothing: write n(\"0 2\".add(7)) or .add(n(7)), and always before .scale()."
+}
+-->
+<section id="names">
+  <span class="eyebrow">1 · Note names</span>
+  <h2>A note name has three parts</h2>
+  <div class="col stack">
+    <p>A note name is a letter, an optional accidental, and an optional octave number. Strudel does not care about upper or lower case. <code>Eb3</code> and <code>eb3</code> are the same pitch.</p>
+  </div>
+  <figure class="stack">
+    <div class="anat scroll" role="img" aria-label="eb3: letter e, accidental b, octave 3">
+      <div class="anat-code" style="min-width:420px"><span class="k-fn lo" style="font-size:2.2rem">e<b>letter: a–g</b></span><span class="k-str hi" style="font-size:2.2rem">b<b>accidental: # sharp · b flat · ## or bb double</b></span><span class="k-ctl lo" style="font-size:2.2rem">3<b>octave number (default 3)</b></span></div>
+    </div>
+    <figcaption>The octave number changes at C, not at A. <code>b3</code> is directly below <code>c4</code>. A name without an octave is in octave 3, so <code>note("c")</code> plays <code>c3</code>.</figcaption>
+  </figure>
+  <div class="tablebox col">
+    <table>
+      <thead><tr><th>Name</th><th>MIDI number</th><th>Comment</th></tr></thead>
+      <tbody>
+        <tr><td><code>c</code> · <code>c3</code></td><td>48</td><td>The default octave is 3.</td></tr>
+        <tr><td><code>c4</code></td><td>60</td><td>Middle C.</td></tr>
+        <tr><td><code>a4</code></td><td>69</td><td>Concert A, 440 Hz.</td></tr>
+        <tr><td><code>cb3</code></td><td>47</td><td>Same pitch as <code>b2</code>.</td></tr>
+        <tr><td><code>b#3</code></td><td>60</td><td>Same pitch as <code>c4</code>.</td></tr>
+        <tr><td><code>c##3</code></td><td>50</td><td>Same pitch as <code>d3</code>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <x-play name="names" label="names with accidentals and octaves" strip="1">note("c3 eb3 g3 [bb3 c4]").s("sawtooth").lpf(1400)
+  .decay(.2).sustain(.3)</x-play>
+</section>
+
+<section id="midi">
+  <span class="eyebrow">2 · MIDI numbers</span>
+  <h2>Numbers are semitones</h2>
+  <div class="col stack">
+    <p><code>note</code> also takes <a data-topic="midi">MIDI</a> numbers. One step is one semitone. Twelve steps are one octave. Numbers are easy to calculate with. Names are easy to read.</p>
+    <p>A number can have decimals. <code>60.5</code> is a quarter tone above middle C. This gives you microtones without a special tuning system.</p>
+  </div>
+  <div class="pair">
+    <div class="panel"><span class="eyebrow">names</span><div class="diagram scroll"><x-strip cycles="1">note("c3 eb3 g3 c4")</x-strip></div></div>
+    <div class="panel"><span class="eyebrow">the same pitches as numbers</span><div class="diagram scroll"><x-strip cycles="1">note("48 51 55 60")</x-strip></div></div>
+  </div>
+  <x-play name="micro" label="a quarter-tone bend">note("60 60.5 61 60.5").s("sine").decay(.3).sustain(.4)
+  // 60.5 sits between C4 and C#4</x-play>
+</section>
+
+<section id="transpose">
+  <span class="eyebrow">3 · Transpose</span>
+  <h2>Move every note by semitones</h2>
+  <div class="col stack">
+    <p><code>.transpose(n)</code> adds <code>n</code> semitones to every note. The argument can be a number, an interval name, or a pattern. A pattern argument changes the shift per cycle. This is the fastest way to move a riff through a chord progression.</p>
+  </div>
+  <div class="tablebox col">
+    <table class="cheat">
+      <thead><tr><th>Write</th><th>Result for <code>c3</code></th></tr></thead>
+      <tbody>
+        <tr><td><code>.transpose(12)</code></td><td>C4: one octave up</td></tr>
+        <tr><td><code>.transpose(-5)</code></td><td>G2: a fourth down</td></tr>
+        <tr><td><code>.transpose("3M")</code></td><td>E3: a major third up (interval names: 2m 2M 3m 3M 4P 5P 6m 6M 7m 7M 8P)</td></tr>
+        <tr><td><code>.transpose("&lt;0 5 7 0&gt;")</code></td><td>C3, then F3, then G3, then C3: one shift per cycle</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figure class="stack">
+    <div class="diagram scroll"><x-strip cycles="4">note("c3 eb3 g3 eb3").transpose("<0 5 7 0>")</x-strip></div>
+    <figcaption>One riff, four cycles, a I–IV–V–I movement. The riff keeps its shape because every note moves by the same number of semitones.</figcaption>
+  </figure>
+  <x-play name="riff" label="riff through a progression">note("c2 c3 eb2 [g2 c3]").transpose("<0 5 7 0>")
+  .s("sawtooth").lpf(900).lpq(6).decay(.15).sustain(.2)</x-play>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>Plain number added to a control</span>
+      <x-play name="addwrong" label="nothing changes">note("c3 e3 g3").add(12).s("sawtooth")</x-play>
+      <p class="muted" style="font-size:.9rem"><code>note(…)</code> is a control pattern. Its values are objects like <code>{note: "c3"}</code>. Strudel cannot add 12 to an object. It writes a warning to the browser console and plays the notes unchanged. You hear no error.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>Add a control, or transpose</span>
+      <x-play name="addright" label="one octave up" strip="1">note("c3 e3 g3").add(note(12)).s("sawtooth")</x-play>
+      <p class="muted" style="font-size:.9rem"><code>.add(note(12))</code> adds to the <code>note</code> field. The names become MIDI numbers (c3 becomes 60). <code>.transpose(12)</code> gives the same pitches and keeps the names.</p>
+    </div>
+  </div>
+</section>
+
+<section id="degrees">
+  <span class="eyebrow">4 · Scale degrees</span>
+  <h2>Write positions, not pitches</h2>
+  <div class="col stack">
+    <p><code>n</code> gives each event a number. <code>.scale("C3:minor")</code> turns each number into a note of that scale. Degree 0 is the root. You write the melody once. The scale decides the pitches.</p>
+  </div>
+  <figure class="stack">
+    <div class="scroll"><x-scale>n("-2 -1 0 1 2 3 4 5 6 7 8 9").scale("C3:minor")</x-scale></div>
+    <figcaption>The degrees continue past both ends of the scale. Degree 7 is the root one octave up. Degree −1 is the note below the root. Nothing wraps around inside one octave.</figcaption>
+  </figure>
+  <div class="col stack">
+    <p>The octave step depends on the scale length. A seven-note scale repeats every 7 degrees. A pentatonic scale repeats every 5 degrees. To jump one octave, add the scale length.</p>
+  </div>
+  <figure class="stack">
+    <div class="scroll"><x-scale>n("0 1 2 3 4 5 6 7").scale("C3:minor:pentatonic")</x-scale></div>
+    <figcaption>In <code>C3:minor:pentatonic</code>, degree 5 is already C4. A melody that you wrote for a seven-note scale goes higher when you switch it to a pentatonic scale.</figcaption>
+  </figure>
+  <x-scope fn="n" scale="C3:minor" cycles="2">0 2 4 &lt;7 [6 5]&gt; -1 -3</x-scope>
+  <div class="col"><p class="muted">Edit the degrees in the scope above. The diagram shows the note names that the scale produces.</p></div>
+</section>
+
+<section id="scales">
+  <span class="eyebrow">5 · Scale names</span>
+  <h2>Root, octave, and scale type</h2>
+  <div class="col stack">
+    <p>The scale string is <code>root octave : type</code>. The root can have an accidental: <code>Bb2:dorian</code>, <code>C#3:minor</code>. Without an octave, the root is in octave 3.</p>
+  </div>
+  <div class="tablebox col">
+    <table class="cheat">
+      <thead><tr><th>Scale string</th><th>Notes from C3</th><th>Character</th></tr></thead>
+      <tbody>
+        <tr><td><code>C3:major</code></td><td>C D E F G A B</td><td>bright, resolved</td></tr>
+        <tr><td><code>C3:minor</code></td><td>C D Eb F G Ab Bb</td><td>natural minor</td></tr>
+        <tr><td><code>C3:dorian</code></td><td>C D Eb F G A Bb</td><td>minor with a raised 6th</td></tr>
+        <tr><td><code>C3:phrygian</code></td><td>C Db Eb F G Ab Bb</td><td>dark, flat 2nd</td></tr>
+        <tr><td><code>C3:lydian</code></td><td>C D E F# G A B</td><td>major with a raised 4th</td></tr>
+        <tr><td><code>C3:mixolydian</code></td><td>C D E F G A Bb</td><td>major with a flat 7th</td></tr>
+        <tr><td><code>C3:locrian</code></td><td>C Db Eb F Gb Ab Bb</td><td>unstable, flat 5th</td></tr>
+        <tr><td><code>C3:harmonic:minor</code></td><td>C D Eb F G Ab B</td><td>minor with a leading tone</td></tr>
+        <tr><td><code>C3:melodic:minor</code></td><td>C D Eb F G A B</td><td>jazz minor</td></tr>
+        <tr><td><code>C3:major:pentatonic</code></td><td>C D E G A</td><td>5 notes, no half steps</td></tr>
+        <tr><td><code>C3:minor:pentatonic</code></td><td>C Eb F G Bb</td><td>5 notes, blues and rock</td></tr>
+        <tr><td><code>C3:blues</code></td><td>C Eb F Gb G Bb</td><td>minor pentatonic plus the flat 5th</td></tr>
+        <tr><td><code>C3:whole:tone</code></td><td>C D E F# G# A#</td><td>6 notes, all whole steps</td></tr>
+        <tr><td><code>C3:chromatic</code></td><td>all 12 semitones</td><td>degree = semitone</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>A space in the scale name</span>
+      <div class="diagram scroll"><x-strip cycles="1">n("0 1 2 3 4").scale("C3:minor pentatonic")</x-strip></div>
+      <code class="mono" style="font-size:.84rem">.scale("C3:minor pentatonic")</code>
+      <p class="muted" style="font-size:.9rem">The scale string is mini-notation. A space splits it into two steps: <code>C3:minor</code> and <code>pentatonic</code>. The first half of the cycle uses C minor. The second half has no valid scale. You get wrong notes and no clear error.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>Colons between words</span>
+      <div class="diagram scroll"><x-strip cycles="1">n("0 1 2 3 4").scale("C3:minor:pentatonic")</x-strip></div>
+      <code class="mono" style="font-size:.84rem">.scale("C3:minor:pentatonic")</code>
+      <p class="muted" style="font-size:.9rem">Replace every space in a scale name with a colon: <code>harmonic:minor</code>, <code>whole:tone</code>, <code>major:pentatonic</code>.</p>
+    </div>
+  </div>
+  <x-play name="modes" label="one melody, change the mode">n("0 2 4 [6 5] 4 2 [1 2] ~").scale("D3:dorian")
+  .s("square").lpf(1600).decay(.15).sustain(.3)
+  // try C3:phrygian, C3:lydian, C3:blues</x-play>
+</section>
+
+<section id="patterned">
+  <span class="eyebrow">6 · Changing scales</span>
+  <h2>The scale is a pattern too</h2>
+  <div class="col stack">
+    <p>The argument of <code>.scale()</code> is mini-notation. Use <code>&lt; &gt;</code> to change the key or the mode per cycle. The degrees stay the same. The notes follow the new scale.</p>
+  </div>
+  <figure class="stack">
+    <div class="diagram scroll"><x-strip cycles="2">n("0 1 2").scale("<C3:minor F3:dorian>")</x-strip></div>
+    <figcaption>Cycle 0 reads the degrees in C minor. Cycle 1 reads the same degrees in F dorian. The melody shape is the same. The intervals change because the two scales differ.</figcaption>
+  </figure>
+  <x-play name="keychange" label="a key change every two cycles">n("0 2 4 7 4 2").scale("<C3:minor Ab2:major>/2")
+  .s("sawtooth").lpf(1200).decay(.2).sustain(.2)</x-play>
+  <div class="col stack">
+    <h3>Two ways to shift a melody inside a scale</h3>
+    <p><code>.transpose</code> moves by semitones. The result can leave the scale. <code>.scaleTranspose</code> moves by scale degrees. The result stays inside the scale. Use <code>.scaleTranspose</code> for parallel thirds and sixths that sound correct in the key.</p>
+  </div>
+  <div class="pair">
+    <div class="panel"><span class="eyebrow">transpose(3): 3 semitones</span><div class="diagram scroll"><x-strip cycles="1">n("0 2 4").scale("C3:major").transpose(3)</x-strip></div><p class="muted" style="font-size:.9rem">Eb, G, Bb. Two of the three notes are not in C major.</p></div>
+    <div class="panel"><span class="eyebrow">scaleTranspose(2): 2 degrees</span><div class="diagram scroll"><x-strip cycles="1">n("0 2 4").scale("C3:major").scaleTranspose(2)</x-strip></div><p class="muted" style="font-size:.9rem">E, G, B. Every note stays in C major.</p></div>
+  </div>
+</section>
+
+<section id="order">
+  <span class="eyebrow">7 · Order</span>
+  <h2>Do the arithmetic before <code>.scale()</code></h2>
+  <div class="col stack">
+    <p><code>.scale()</code> reads the <code>n</code> value and writes a <code>note</code> value. After that point, a change to <code>n</code> has no effect on the pitch. Strudel shows no warning for this mistake.</p>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>add(n(…)) after scale</span>
+      <x-play name="orderwrong" label="the melody does not move" strip="1">n("0 2 4").scale("C3:minor").add(n(7)).s("triangle")</x-play>
+      <p class="muted" style="font-size:.9rem">The events get <code>n: 7</code>, but the <code>note</code> field is still C3, Eb3, G3. You hear the original melody.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>add(n(…)) before scale</span>
+      <x-play name="orderright" label="one octave up" strip="1">n("0 2 4").add(n(7)).scale("C3:minor").s("triangle")</x-play>
+      <p class="muted" style="font-size:.9rem">The degrees become 7, 9, 11 first. Then the scale turns them into C4, Eb4, G4. After <code>.scale()</code>, use <code>.scaleTranspose(7)</code> or <code>.transpose(12)</code> instead.</p>
+    </div>
+  </div>
+  <p class="rule col">Change degrees before <code>.scale()</code>. Change pitches after <code>.scale()</code>.</p>
+  <div class="col"><p class="muted">You can also add inside the string: <code>n("0 2 4".add("&lt;0 3&gt;"))</code>. The string is a plain pattern of numbers, so arithmetic works on it directly.</p></div>
+</section>
+
+<section id="groove">
+  <span class="eyebrow">8 · Complete example</span>
+  <h2>Bass and lead from one scale</h2>
+  <div class="col"><p>Both parts use degrees in one scale string. Change <code>C2:minor</code> to <code>D2:dorian</code> in the bass, and <code>C4:minor</code> to <code>D4:dorian</code> in the lead. Both parts then move from C minor to D dorian together. The Ab major cycles stay the same.</p></div>
+  <x-play name="groove" label="strudel.cc · full editor contents">setcpm(118/4)
+
+// lead line, stored once (a const, lesson 7); one octave above the bass
+const lead = n("<[4 ~ 2 ~] [~ 4 6 4]>").scale("<C4:minor Ab3:major>/2")
+
+$: s("bd*4, [~ cp]*2, hh*8").gain(.8)
+
+// bass: degrees, a key change every 2 cycles
+$: n("0 0 [~ 0] 7 0 [~ 4] 3 2").scale("<C2:minor Ab1:major>/2")
+  .s("sawtooth").lpf(700).lpq(8).decay(.12).sustain(0)
+
+// lead: the stored line plus parallel 3rds
+$: stack(lead, lead.scaleTranspose(2))
+  .s("square").lpf(1800).decay(.2).sustain(.1).gain(.4)</x-play>
+  <div class="col"><p class="muted"><code>stack(lead, lead.scaleTranspose(2))</code> plays the line and a copy two degrees higher. <a href="strudel-14-melodic-devices.html">Lesson 14</a> shows a shorter form with <code>superimpose</code>.</p></div>
+</section>
+
+<section id="practice">
+  <span class="eyebrow">Practice</span>
+  <h2>Check yourself</h2>
+  <x-quiz answer="2" fb="Degree 7 in a seven-note scale is the root one octave up: C4.">
+    <q>n("0 4 7").scale("C3:major")</q>
+    <o>note("c3 g3 b3")</o>
+    <o>note("c3 e3 g3")</o>
+    <o>note("c3 g3 c4")</o>
+  </x-quiz>
+  <x-mcq answer="1" fb="The space splits the string into two mini-notation steps. Write the name with colons.">
+    <q>You write <code>.scale("C3:harmonic minor")</code> and hear wrong notes in the second half of each cycle. Why?</q>
+    <o why="Strudel knows harmonic minor. The problem is the space.">Strudel has no harmonic minor scale.</o>
+    <o><code>.scale()</code> takes mini-notation, so the space makes two steps.</o>
+    <o why="The octave number is optional, and C3 is valid.">The octave number must come after the scale type.</o>
+  </x-mcq>
+  <x-mcq answer="0" fb="add after .scale() changes only the n field. Move the add before .scale(), or use scaleTranspose(2).">
+    <q>What do you hear from <code>n("0 1 2").scale("C3:major").add(n(2))</code>?</q>
+    <o>C3 D3 E3, unchanged.</o>
+    <o why="That is the result of add(n(2)) before .scale().">E3 F3 G3.</o>
+    <o why="No error is thrown for this mistake.">An error message.</o>
+  </x-mcq>
+  <x-mcq answer="2" fb="A pentatonic scale has 5 notes, so degree 5 is the root one octave up.">
+    <q>Which degree is one octave above the root in <code>"C3:minor:pentatonic"</code>?</q>
+    <o why="7 is the octave in a seven-note scale.">7</o>
+    <o why="12 is the octave in semitones, not in degrees.">12</o>
+    <o>5</o>
+  </x-mcq>
+
+  <div class="col stack" style="margin-top:12px"><h3>Write it yourself</h3><ol class="steps"><li>Write the melody C3 Eb3 G3 Bb3 as MIDI numbers. Then move it up a fourth with one function.</li></ol></div>
+  <x-play name="t1" label="your answer">note("48").s("triangle") // replace this</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t1s" label="solution" strip="1">note("48 51 55 58").transpose(5).s("triangle")</x-play></div></details>
+  <div class="col stack"><ol class="steps" start="2"><li>Write degrees 0 2 4 2 in D3 dorian. Play the scale in D3 dorian for one cycle and in G3 mixolydian for the next cycle.</li></ol></div>
+  <x-play name="t2" label="your answer">n("0").scale("D3:dorian").s("triangle") // replace this</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t2s" label="solution" strip="2">n("0 2 4 2").scale("<D3:dorian G3:mixolydian>").s("triangle")</x-play></div></details>
+  <div class="col stack"><ol class="steps" start="3"><li>Take <code>n("0 1 2 3")</code> in C3 minor. Add a second voice that is always two scale degrees higher. Both voices must play together.</li></ol></div>
+  <x-play name="t3" label="your answer">n("0 1 2 3").scale("C3:minor").s("triangle")</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t3s" label="solution" strip="1">stack(
+  n("0 1 2 3").scale("C3:minor"),
+  n("0 1 2 3").scale("C3:minor").scaleTranspose(2)
+).s("triangle")</x-play></div></details>
+
+  <div class="recall">
+    <h3>Explain it back</h3>
+    <p>Answer in one or two sentences each. Send your answers in the chat.</p>
+    <ol class="steps">
+      <li>Why does <code>note("c3").add(12)</code> not change the pitch, and what are two fixes?</li>
+      <li>What is the difference between <code>.transpose(2)</code> and <code>.scaleTranspose(2)</code> in C major?</li>
+      <li>Why must <code>.add(n(…))</code> come before <code>.scale()</code>?</li>
+    </ol>
+  </div>
+</section>
+
+<section id="cheat">
+  <span class="eyebrow">Summary</span>
+  <h2>Cheat sheet</h2>
+  <div class="tablebox col">
+    <table class="cheat">
+      <thead><tr><th>Write</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>note("eb3")</code></td><td>Absolute pitch by name. No octave means octave 3.</td></tr>
+        <tr><td><code>note("51")</code> · <code>note("60.5")</code></td><td>Absolute pitch as a MIDI number. Decimals give microtones.</td></tr>
+        <tr><td><code>.transpose(n)</code></td><td>Move by n semitones. Also takes intervals ("3M") and patterns.</td></tr>
+        <tr><td><code>.add(note(12))</code></td><td>Add to the note field. Names become numbers.</td></tr>
+        <tr><td><code>n("0 2 4").scale("C3:minor")</code></td><td>Degrees from 0 in a scale. Negative degrees go below the root.</td></tr>
+        <tr><td><code>"C3:minor:pentatonic"</code></td><td>Multi-word scale names use colons, never spaces.</td></tr>
+        <tr><td><code>.scale("&lt;C3:minor F3:dorian&gt;")</code></td><td>Change the scale per cycle.</td></tr>
+        <tr><td><code>.scaleTranspose(n)</code></td><td>Move by n scale degrees. Stays in the scale.</td></tr>
+        <tr><td><code>n("0 2".add(7))</code></td><td>Arithmetic on the plain number pattern, before the control.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>

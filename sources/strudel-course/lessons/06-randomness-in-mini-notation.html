@@ -1,0 +1,239 @@
+<!--lesson
+{
+  "lede": "Two symbols add chance to a string: <code>?</code> removes events, and <code>|</code> chooses between options. Strudel randomness is repeatable, so you can design it like any other part.",
+  "objectives": [
+    "Remove events at random with <code>?</code> and set the probability with <code>?p</code>.",
+    "Choose between options each cycle with <code>|</code>, at any level of a string.",
+    "Explain why Strudel randomness gives the same result every time you evaluate the code.",
+    "Translate <code>?</code> to <code>degradeBy</code>, and split a part into two halves with <code>undegradeBy</code>.",
+    "Keep the backbone of a groove fixed and put randomness only on ornaments."
+  ],
+  "builds_on": [4, 5],
+  "recall": "A question mark removes each event with a probability of one half. A number after it sets the removal probability, so hh*8?0.2 keeps about 80 percent. On a group, the decision is made for each event inside. The vertical bar chooses one option per cycle of its own level, so [a|b]*4 chooses four times per cycle. Strudel randomness is a function of time: the same cycle always gives the same result, and each question mark has its own random stream. The question mark is the same as degradeBy; undegradeBy with the same amount keeps exactly the other events."
+}
+-->
+<section id="question">
+  <span class="eyebrow">1 · Remove at random</span>
+  <h2><code>?</code> removes each event with a chance of one half</h2>
+  <div class="col stack">
+    <p>Put <code>?</code> after a step. For each event of that step, Strudel decides at random whether the event plays. The default probability of removal is 0.5. Put a number after the question mark to set it: <code>?0.2</code> removes about 20% of the events, and <code>?0.8</code> removes about 80%.</p>
+    <p>The number is the chance to <b>remove</b>, not the chance to play. A high number gives a sparse part.</p>
+  </div>
+  <div class="ops">
+    <div class="op"><div class="sym">?</div><div class="what"><code>s("hh*8?")</code><span>About 4 of 8 hats per cycle. The count changes from cycle to cycle.</span></div><div class="scroll"><x-strip cycles="2">s("hh*8?")</x-strip></div></div>
+    <div class="op"><div class="sym">?0.2</div><div class="what"><code>s("hh*8?0.2")</code><span>About 80% of hats remain.</span></div><div class="scroll"><x-strip cycles="2">s("hh*8?0.2")</x-strip></div></div>
+    <div class="op"><div class="sym">?0.8</div><div class="what"><code>s("hh*8?0.8")</code><span>About 20% remain. Some cycles can be empty.</span></div><div class="scroll"><x-strip cycles="2">s("hh*8?0.8")</x-strip></div></div>
+    <div class="op"><div class="sym">[ ]?</div><div class="what"><code>s("[bd sd cp hh]?")</code><span>On a group, each event inside gets its own decision.</span></div><div class="scroll"><x-strip cycles="2">s("[bd sd cp hh]?")</x-strip></div></div>
+  </div>
+  <figure class="stack">
+    <div class="tablebox col">
+      <table>
+        <thead><tr><th>Write</th><th>Removal chance</th><th>Measured: hats kept of 800 (100 cycles)</th></tr></thead>
+        <tbody>
+          <tr><td><code>hh*8?0.2</code></td><td>0.2</td><td>646 (81%)</td></tr>
+          <tr><td><code>hh*8?</code></td><td>0.5</td><td>396 (50%)</td></tr>
+          <tr><td><code>hh*8?0.8</code></td><td>0.8</td><td>152 (19%)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <figcaption>These counts come from Strudel's parser for cycles 0 to 99. Over many cycles, the kept share is close to 1 minus the number.</figcaption>
+  </figure>
+  <x-play name="q" label="change the probability" strip="2">s("bd*4, hh*16?0.3").gain(.8)
+  // try ?0.1 and ?0.7</x-play>
+</section>
+
+<section id="choice">
+  <span class="eyebrow">2 · Choose at random</span>
+  <h2><code>|</code> picks one option per cycle</h2>
+  <div class="col stack">
+    <p>A vertical bar separates options. In each cycle, Strudel picks one option at random and plays it. All options have the same chance. An option can be a word, a group, a rest, or an alternation.</p>
+    <p>A space binds more strongly than a bar. In <code>bd sd|hh cp</code> the options are the whole sequences <code>bd sd</code> and <code>hh cp</code>. Use brackets to limit a choice to one step: <code>bd [sd|hh] cp</code>.</p>
+    <p>The choice happens once per cycle <b>of its own level</b>. If the choice sits in a group with <code>*4</code>, the group runs four of its own cycles in one real cycle. So Strudel chooses four times.</p>
+  </div>
+  <div class="ops">
+    <div class="op"><div class="sym">|</div><div class="what"><code>s("bd|sd|hh")</code><span>One sound per cycle, chosen at random.</span></div><div class="scroll"><x-strip cycles="4">s("bd|sd|hh")</x-strip></div></div>
+    <div class="op"><div class="sym">a b|c d</div><div class="what"><code>s("bd sd|hh cp")</code><span>The bar splits whole sequences: bd sd, or hh cp.</span></div><div class="scroll"><x-strip cycles="4">s("bd sd|hh cp")</x-strip></div></div>
+    <div class="op"><div class="sym">[ | ]</div><div class="what"><code>s("bd [sd|~]")</code><span>A rest as an option: the snare plays in some bars only.</span></div><div class="scroll"><x-strip cycles="4">s("bd [sd|~]")</x-strip></div></div>
+    <div class="op"><div class="sym">|[ ]</div><div class="what"><code>s("[bd sd cp]|hh*4")</code><span>Options can be whole groups.</span></div><div class="scroll"><x-strip cycles="4">s("[bd sd cp]|hh*4")</x-strip></div></div>
+    <div class="op"><div class="sym">[|]*4</div><div class="what"><code>note("[c3|e3|g3]*4")</code><span>The group repeats 4 times, so it chooses 4 times per cycle.</span></div><div class="scroll"><x-strip cycles="2">note("[c3|e3|g3]*4")</x-strip></div></div>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>One choice for the whole bar</span>
+      <x-play name="c1" label="the same note 8 times" strip="2">note("c3|e3|g3").ply(8).s("triangle")</x-play>
+      <p class="muted" style="font-size:.9rem">You wanted a random note on each eighth. The top-level choice picks once per cycle. <code>ply(8)</code> then copies that one note 8 times.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>Choice inside the repeated group</span>
+      <x-play name="c2" label="a new note on each eighth" strip="2">note("[c3|e3|g3]*8").s("triangle")</x-play>
+      <p class="muted" style="font-size:.9rem">Put the choice inside brackets and repeat the group. Each repeat is a new cycle of the group, so each eighth chooses again.</p>
+    </div>
+  </div>
+  <x-scope fn="s" cycles="4">bd [sd|cp|~] [hh*2|hh*4] &lt;~ [oh|~]&gt;</x-scope>
+</section>
+
+<section id="determinism">
+  <span class="eyebrow">3 · Repeatable chance</span>
+  <h2>The same cycle always gives the same result</h2>
+  <div class="col stack">
+    <p>Strudel does not roll dice when the sound plays. It calculates each random value from the time of the event. Cycle 3 of <code>hh*8?</code> always drops the same hats. This is true after you stop and play again, after you reload the page, and on another computer.</p>
+    <p>This has three practical results:</p>
+    <ol class="steps">
+      <li>You can audition a random part, find a cycle you like, and trust that it stays.</li>
+      <li>The diagrams on this page show what you hear. They are not one example of many.</li>
+      <li>Each <code>?</code> and <code>|</code> in a string has its own random stream. Two identical layers do not drop the same events.</li>
+    </ol>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="eyebrow">one layer</span>
+      <div class="diagram scroll"><x-strip cycles="2">s("hh*4?")</x-strip></div>
+      <code class="mono" style="font-size:.84rem">s("hh*4?")</code>
+    </div>
+    <div class="panel">
+      <span class="eyebrow">two identical layers</span>
+      <div class="diagram scroll"><x-strip cycles="2">s("hh*4?, hh*4?")</x-strip></div>
+      <code class="mono" style="font-size:.84rem">s("hh*4?, hh*4?")</code>
+    </div>
+  </div>
+  <div class="col"><p class="muted">The first lane on the right is identical to the left side. The second lane uses a different stream, so its hats differ.</p></div>
+  <div class="warn"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg><div>Repeatable does not mean that the pattern loops soon. The random values change in every cycle. If you want a random fill that repeats every 4 bars, randomness alone does not do it. Put the random part in a fixed place with <code>&lt; &gt;</code> (section 5), or use a slower pattern.</div></div>
+</section>
+
+<section id="functions">
+  <span class="eyebrow">4 · The function form</span>
+  <h2><code>?</code> is <code>degradeBy</code></h2>
+  <div class="col stack">
+    <p>The question mark is mini-notation for the transformation <code>degradeBy</code>. <code>s("hh*8?0.3")</code> and <code>s("hh*8").degradeBy(0.3)</code> give identical events. Use the function when the amount must change over time, or when the pattern does not come from a string. The amount can be a pattern: <code>.degradeBy("&lt;0.2 0.6&gt;")</code>.</p>
+    <p><code>undegradeBy</code> is the mirror. With the same amount, it keeps exactly the events that <code>degradeBy</code> removes. Together they split one part into two parts that never overlap and never leave a gap.</p>
+  </div>
+  <div class="ops">
+    <div class="op"><div class="sym" style="font-size:.8rem">degrade</div><div class="what"><code>s("hh*8").degradeBy(.5)</code><span>The same events as <code>hh*8?</code>.</span></div><div class="scroll"><x-strip cycles="2">s("hh*8").degradeBy(.5)</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.8rem">undegrade</div><div class="what"><code>s("hh*8").undegradeBy(.5)</code><span>Exactly the other hats.</span></div><div class="scroll"><x-strip cycles="2">s("hh*8").undegradeBy(.5)</x-strip></div></div>
+  </div>
+  <x-play name="split" label="call and response: one grid, two sounds">$: s("hh*16").degradeBy(.5).gain(.5)
+$: s("rim*16").undegradeBy(.5).gain(.4)
+$: s("bd*4")</x-play>
+  <div class="col"><p class="muted">Every 16th step plays exactly one of the two sounds. Lesson 18 adds the other chance functions: <code>sometimes</code>, <code>often</code>, <code>rarely</code>, and <code>someCyclesBy</code>. Those change events instead of removing them.</p></div>
+</section>
+
+<section id="control">
+  <span class="eyebrow">5 · Variation, not chaos</span>
+  <h2>Keep the backbone fixed. Randomize the ornaments.</h2>
+  <div class="col stack">
+    <p>A groove needs a stable reference: usually the kick and the backbeat. If those are random, the listener loses the pulse. Put randomness on parts that decorate the pulse: ghost notes, hat density, fills, and percussion.</p>
+    <p>Combine randomness with <code>&lt; &gt;</code> to decide <b>when</b> chance is allowed. <code>&lt;~ ~ ~ [cp*4?]&gt;</code> makes a random fill that only happens in the 4th bar.</p>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>Random backbone</span>
+      <x-play name="v1" label="no stable pulse" strip="2">s("bd*4?, [~ sd]*2?, hh*8?")</x-play>
+      <p class="muted" style="font-size:.9rem">The kick and the snare drop out at random. There is no bar that a listener can hold on to.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>Fixed backbone, random ornaments</span>
+      <x-play name="v2" label="stable and alive" strip="2">s("bd*4, [~ sd]*2, [~ sd:2?0.6]*4, hh*16?0.4")</x-play>
+      <p class="muted" style="font-size:.9rem">Kick and snare are fixed. Ghost snares and hats vary. Every bar sounds related but not identical.</p>
+    </div>
+  </div>
+  <div class="ops">
+    <div class="op"><div class="sym">&lt;?&gt;</div><div class="what"><code>s("bd*4, &lt;~ ~ ~ [cp*8?]&gt;")</code><span>Chance only in bar 4: a random fill.</span></div><div class="scroll"><x-strip cycles="4">s("bd*4, <~ ~ ~ [cp*8?]>")</x-strip></div></div>
+    <div class="op"><div class="sym">|&lt;&gt;</div><div class="what"><code>s("bd*4, ~ &lt;sd [sd|cp]&gt;")</code><span>The backbeat is fixed in even bars and chosen in odd bars.</span></div><div class="scroll"><x-strip cycles="4">s("bd*4, ~ <sd [sd|cp]>")</x-strip></div></div>
+  </div>
+  <p class="rule col">Fix what defines the groove. Randomize what decorates it. Use <code>&lt; &gt;</code> to schedule where chance is allowed.</p>
+</section>
+
+<section id="groove">
+  <span class="eyebrow">6 · All together</span>
+  <h2>A groove that never repeats exactly</h2>
+  <div class="col"><p>The kick, the backbeat, and the bass root are fixed. Everything else uses chance in a controlled place.</p></div>
+  <x-play name="groove" label="groove: lesson 6 tools">setcpm(124/4)
+
+// backbone: fixed
+$: s("bd*4, [~ sd]*2")
+
+// ghost notes and a random fill in bar 4 only
+$: s("[~ sd:2?0.7]*4, <~ ~ ~ [sd*8?0.3]>").gain(.55)
+
+// hats: 16ths with 30% removed; an offbeat open hat in some half bars
+$: s("hh*16?0.3, [~ oh|~]*2").gain(.45)
+
+// bass: fixed root, random choice of passing note on the last eighth
+$: note("c2!7 [eb2|g2|bb1]").s("sawtooth")
+  .lpf(800).decay(.12).sustain(0)</x-play>
+</section>
+
+<section id="practice">
+  <span class="eyebrow">7 · Practice</span>
+  <h2>Check yourself</h2>
+  <x-quiz answer="2" cycles="2" fb="hh*8? keeps about half of the 8 hats in each cycle. The exact hats are always the same for the same cycle.">
+    <q>s("hh*8?")</q>
+    <o>s("hh*8")</o>
+    <o>s("hh*4")</o>
+    <o>s("hh*8?")</o>
+  </x-quiz>
+  <x-quiz answer="0" cycles="4" fb="The choice is inside brackets, but not repeated, so it chooses once per cycle for the second half.">
+    <q>s("bd [sd|cp]")</q>
+    <o>s("bd [sd|cp]")</o>
+    <o>s("bd sd")</o>
+    <o>s("bd <sd cp>")</o>
+  </x-quiz>
+  <x-mcq answer="1" fb="The number after ? is the probability of removal. 0.9 removes about 90%.">
+    <q>About how many of the 10 events per cycle does <code>s("rim*10?0.9")</code> keep?</q>
+    <o why="That reads the number as the chance to play. It is the chance to remove.">9</o>
+    <o>1</o>
+    <o why="5 is the result of a bare ? with the default 0.5.">5</o>
+  </x-mcq>
+  <x-mcq answer="2" fb="Strudel calculates random values from time. The same cycle always gives the same result.">
+    <q>You stop and restart <code>s("hh*16?")</code>. What happens in cycle 0?</q>
+    <o why="Strudel randomness does not depend on when you press play.">New random hats, different from the last time.</o>
+    <o why="? removes about half. It does not keep all events.">All 16 hats play, because the pattern restarted.</o>
+    <o>Exactly the same hats as last time.</o>
+  </x-mcq>
+
+  <div class="col stack" style="margin-top:12px">
+    <h3>Write it yourself</h3>
+    <ol class="steps"><li>Write a melody of 8 eighth notes per cycle. Each note is chosen at random from <code>c4</code>, <code>eb4</code>, <code>g4</code>, and <code>bb4</code>.</li></ol>
+  </div>
+  <x-play name="t1" label="your answer" strip="2">note("c4*8").s("square").lpf(1600).decay(.1).sustain(0)</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t1s" label="solution" strip="2">note("[c4|eb4|g4|bb4]*8").s("square").lpf(1600).decay(.1).sustain(0)</x-play></div></details>
+  <div class="col stack"><ol class="steps" start="2"><li>Add a random clap fill to this beat. The fill must only happen in the last of every 4 bars, and about 40% of its 8 claps must be removed.</li></ol></div>
+  <x-play name="t2" label="your answer" strip="4">s("bd*4, [~ sd]*2")</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t2s" label="solution" strip="4">s("bd*4, [~ sd]*2, <~ ~ ~ [cp*8?0.4]>")</x-play></div></details>
+  <div class="col stack"><ol class="steps" start="3"><li>Split one 16-step grid between <code>hh</code> and <code>rim</code> so that each step plays exactly one of them, chosen at random. Use functions, not <code>?</code>.</li></ol></div>
+  <x-play name="t3" label="your answer">$: s("hh*16")
+$: s("rim*16")</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t3s" label="solution">$: s("hh*16").degradeBy(.5)
+$: s("rim*16").undegradeBy(.5)</x-play><p class="muted">Any amount works, as long as both functions use the same amount. <code>.degradeBy(.3)</code> and <code>.undegradeBy(.3)</code> give 70% hats and 30% rims.</p></div></details>
+
+  <div class="recall">
+    <h3>Explain it back</h3>
+    <p>Answer in one or two sentences each. Send your answers in the chat.</p>
+    <ol class="steps">
+      <li>Why does <code>note("[c3|e3|g3]*8")</code> give a new note on each eighth, while a choice at the top level does not?</li>
+      <li>What makes Strudel randomness repeatable, and why is that useful in a performance?</li>
+      <li>Which parts of a groove do you randomize, and which parts do you keep fixed?</li>
+    </ol>
+  </div>
+</section>
+
+<section id="cheat">
+  <span class="eyebrow">Summary</span>
+  <h2>Cheat sheet</h2>
+  <div class="tablebox col">
+    <table class="cheat">
+      <thead><tr><th>Write</th><th>Meaning</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td><code>a?</code></td><td>Remove each event with chance 0.5.</td><td><code>s("hh*8?")</code></td></tr>
+        <tr><td><code>a?p</code></td><td>Remove each event with chance p.</td><td><code>s("hh*16?0.3")</code></td></tr>
+        <tr><td><code>[a b]?</code></td><td>Decide for each event in the group.</td><td><code>s("[bd sd cp]?")</code></td></tr>
+        <tr><td><code>a|b|c</code></td><td>Choose one option per cycle of this level.</td><td><code>s("bd [sd|cp]")</code></td></tr>
+        <tr><td><code>[a|b]*n</code></td><td>Choose n times per cycle.</td><td><code>note("[c3|e3]*8")</code></td></tr>
+        <tr><td><code>[a|~]</code></td><td>Play or rest, at random.</td><td><code>s("bd [sd|~]")</code></td></tr>
+        <tr><td><code>&lt;~ ~ ~ [x?]&gt;</code></td><td>Chance only in a chosen bar.</td><td><code>s("&lt;~ ~ ~ [cp*8?]&gt;")</code></td></tr>
+        <tr><td><code>.degradeBy(p)</code></td><td>Function form of <code>?p</code>; p can be a pattern.</td><td><code>s("hh*8").degradeBy(.3)</code></td></tr>
+        <tr><td><code>.undegradeBy(p)</code></td><td>Keep exactly the events that degradeBy(p) removes.</td><td><code>s("rim*16").undegradeBy(.5)</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>

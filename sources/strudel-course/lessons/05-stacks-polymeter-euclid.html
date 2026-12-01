@@ -1,0 +1,255 @@
+<!--lesson
+{
+  "lede": "One string can hold several rhythms at once. This lesson shows the three ways to layer them: comma stacks, polymeter, and Euclidean rhythms.",
+  "objectives": [
+    "Layer parts inside one string with commas, at the top level and inside groups.",
+    "Explain the difference between polyrhythm and polymeter, and write both.",
+    "Set the steps per cycle of a polymeter with <code>%</code>.",
+    "Write Euclidean rhythms with <code>(k,n)</code> and <code>(k,n,r)</code>, and pattern their arguments.",
+    "Apply Euclidean structure with the functions <code>euclid</code>, <code>euclidRot</code>, <code>euclidLegato</code>, and <code>beat</code>."
+  ],
+  "builds_on": [2, 4],
+  "recall": "A comma plays parts at the same time. In a normal stack, each part divides the cycle by itself, so 3 steps against 2 steps is a polyrhythm: the bar lines align and the step lengths differ. Curly braces make a polymeter: all parts use the step length of the first part, so parts of different lengths drift and realign later. A percent sign sets the steps per cycle of a polymeter. The form (k,n) spreads k hits as evenly as possible over n steps; a third number rotates the hits later. A negative k plays the other steps. The functions euclid, euclidRot, euclidLegato, and beat do the same on a whole pattern."
+}
+-->
+<style>
+.l05-grid { display: grid; grid-template-columns: 120px repeat(var(--n), minmax(26px, 1fr)); gap: 3px; min-width: 560px; font: 600 0.72rem var(--f-mono); align-items: center; }
+.l05-grid .lab { color: var(--ink); }
+.l05-grid .x, .l05-grid .o { height: 26px; border-radius: 5px; display: flex; align-items: center; justify-content: center; }
+.l05-grid .x { background: var(--c-bd); color: var(--ev-ink); }
+.l05-grid .o { background: var(--sunk); color: var(--muted); }
+</style>
+
+<section id="comma">
+  <span class="eyebrow">1 · Comma stacks</span>
+  <h2>A comma plays parts at the same time</h2>
+  <div class="col stack">
+    <p>A comma splits a string into parts that play together. Each part is a full mini-notation sequence. Each part divides its space on its own, as Lesson 2 showed. The result is a <a data-topic="polyrhythm">polyrhythm</a> when the step counts differ.</p>
+    <p>A comma works at every level. At the top level, it layers whole bars. Inside brackets, it layers inside one step. Inside angle brackets, it makes the items into chords.</p>
+  </div>
+  <div class="ops">
+    <div class="op"><div class="sym">,</div><div class="what"><code>s("bd*2, hh*3")</code><span>Top level: 2 against 3 for the whole cycle.</span></div><div class="scroll"><x-strip cycles="1">s("bd*2, hh*3")</x-strip></div></div>
+    <div class="op"><div class="sym">[ , ]</div><div class="what"><code>s("[bd, hh*3] sd")</code><span>Inside a group: the layer lasts only for that step.</span></div><div class="scroll"><x-strip cycles="1">s("[bd, hh*3] sd")</x-strip></div></div>
+    <div class="op"><div class="sym">&lt; , &gt;</div><div class="what"><code>note("&lt;[c3,e3,g3] [d3,f3,a3]&gt;")</code><span>Inside alternation: one chord per cycle.</span></div><div class="scroll"><x-strip cycles="2">note("<[c3,e3,g3] [d3,f3,a3]>")</x-strip></div></div>
+  </div>
+  <div class="warn"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg><div>A part that uses the <code>.</code> separator cannot sit directly beside a top-level comma. <code>"bd . sd sd, hh*8"</code> is a parse error. Put brackets around the part: <code>"[bd . sd sd], hh*8"</code>.</div></div>
+  <x-play name="comma" label="three layers, one string" strip="1">s("bd ~ bd ~, ~ sd, hh*8").gain(.8)</x-play>
+</section>
+
+<section id="poly">
+  <span class="eyebrow">2 · Polyrhythm vs polymeter</span>
+  <h2>Same bar line, or same step length?</h2>
+  <div class="col stack">
+    <p>Two parts with different step counts can combine in two ways. A comma stack keeps the bar line: each part fills the cycle, so the step lengths differ. That is polyrhythm. Curly braces keep the step length: every part uses the step length of the first part, so the parts drift apart and meet again later. That is <a data-topic="polymeter">polymeter</a>.</p>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="eyebrow">polyrhythm · comma stack</span>
+      <div class="diagram scroll"><x-strip cycles="2">s("bd sd hh, cp cp")</x-strip></div>
+      <code class="mono" style="font-size:.84rem">s("bd sd hh, cp cp")</code>
+      <p class="muted" style="font-size:.9rem">3 steps against 2 steps. Both parts restart on every cycle. The claps are longer than the drums.</p>
+    </div>
+    <div class="panel">
+      <span class="eyebrow">polymeter · curly braces</span>
+      <div class="diagram scroll"><x-strip cycles="2">s("{bd sd hh, cp oh}")</x-strip></div>
+      <code class="mono" style="font-size:.84rem">s("{bd sd hh, cp oh}")</code>
+      <p class="muted" style="font-size:.9rem">3 steps per cycle for both parts. The 2-step part continues across the bar line: cycle 1 starts on <code>oh</code>.</p>
+    </div>
+  </div>
+  <figure class="stack">
+    <div class="diagram scroll">
+      <div class="l05-grid" style="--n:6" role="img" aria-label="Polymeter alignment: a 3-step part and a 2-step part realign after 6 steps">
+        <span class="lab">step →</span><span class="mono muted">1</span><span class="mono muted">2</span><span class="mono muted">3</span><span class="mono muted">4</span><span class="mono muted">5</span><span class="mono muted">6</span>
+        <span class="lab">bd sd hh</span><span class="x">bd</span><span class="o">sd</span><span class="o">hh</span><span class="x">bd</span><span class="o">sd</span><span class="o">hh</span>
+        <span class="lab">cp oh</span><span class="x">cp</span><span class="o">oh</span><span class="x">cp</span><span class="o">oh</span><span class="x">cp</span><span class="o">oh</span>
+      </div>
+    </div>
+    <figcaption>In a polymeter, the first items of both parts meet again after the least common multiple of their lengths: 6 steps, which is 2 cycles here.</figcaption>
+  </figure>
+  <div class="col stack">
+    <p>The first part decides the step length. If you swap the parts, the tempo of the steps changes.</p>
+  </div>
+  <div class="ops">
+    <div class="op"><div class="sym">{ }</div><div class="what"><code>s("{bd sd hh, cp oh}")</code><span>First part has 3 steps: 3 steps per cycle.</span></div><div class="scroll"><x-strip cycles="2">s("{bd sd hh, cp oh}")</x-strip></div></div>
+    <div class="op"><div class="sym">{ }</div><div class="what"><code>s("{cp oh, bd sd hh}")</code><span>First part has 2 steps: 2 steps per cycle.</span></div><div class="scroll"><x-strip cycles="2">s("{cp oh, bd sd hh}")</x-strip></div></div>
+  </div>
+  <p class="rule col">Use a comma stack when both parts must start every bar. Use curly braces when the parts must keep a shared pulse and drift.</p>
+</section>
+
+<section id="percent">
+  <span class="eyebrow">3 · Steps per cycle</span>
+  <h2><code>%</code> sets the pulse of a polymeter</h2>
+  <div class="col stack">
+    <p>With <code>%n</code> after the braces, the polymeter plays n steps per cycle, no matter how long the parts are. One part alone is valid. <code>{bd sd hh}%4</code> plays a 3-step loop on a 4-step pulse. The loop starts on a different step in each cycle.</p>
+    <p>This is the usual way to write a melody of odd length over a steady grid. A 5-note bass line in 8 slots repeats after 5 cycles. The number after <code>%</code> can be a pattern.</p>
+  </div>
+  <div class="ops">
+    <div class="op"><div class="sym">%4</div><div class="what"><code>s("{bd sd hh}%4")</code><span>3-step loop, 4 steps per cycle.</span></div><div class="scroll"><x-strip cycles="2">s("{bd sd hh}%4")</x-strip></div></div>
+    <div class="op"><div class="sym">%3</div><div class="what"><code>s("{bd sd hh cp}%3")</code><span>4-step loop on a 3-step pulse.</span></div><div class="scroll"><x-strip cycles="2">s("{bd sd hh cp}%3")</x-strip></div></div>
+    <div class="op"><div class="sym">%8</div><div class="what"><code>note("{c2 eb2 g2 bb2 c3}%8")</code><span>5 notes in 8 slots: the line shifts every cycle.</span></div><div class="scroll"><x-strip cycles="2">note("{c2 eb2 g2 bb2 c3}%8")</x-strip></div></div>
+    <div class="op"><div class="sym">%&lt;&gt;</div><div class="what"><code>s("{bd sd hh}%&lt;4 8&gt;")</code><span>A patterned pulse: 4 steps, then 8 steps.</span></div><div class="scroll"><x-strip cycles="2">s("{bd sd hh}%<4 8>")</x-strip></div></div>
+  </div>
+  <x-play name="pct" label="5 against 8" strip="2">note("{c2 eb2 g2 bb2 c3}%8").s("sawtooth")
+  .lpf(900).decay(.15).sustain(0)</x-play>
+</section>
+
+<section id="euclid">
+  <span class="eyebrow">4 · Euclidean rhythms</span>
+  <h2><code>(k,n)</code> spreads k hits over n steps</h2>
+  <div class="col stack">
+    <p>A step followed by <code>(k,n)</code> plays k hits spread as evenly as possible over n steps. The n steps fill the slot of the step. The algorithm comes from Euclid's method for the greatest common divisor. Godfried Toussaint showed in 2005 that many traditional rhythms have this form. These are <a data-topic="euclidean-rhythm">Euclidean rhythms</a>.</p>
+  </div>
+  <figure class="stack">
+    <div class="diagram scroll">
+      <div class="l05-grid" style="--n:8" role="img" aria-label="Euclidean rhythms on 8 steps">
+        <span class="lab">step →</span><span class="mono muted">1</span><span class="mono muted">2</span><span class="mono muted">3</span><span class="mono muted">4</span><span class="mono muted">5</span><span class="mono muted">6</span><span class="mono muted">7</span><span class="mono muted">8</span>
+        <span class="lab">(3,8) tresillo</span><span class="x">x</span><span class="o">·</span><span class="o">·</span><span class="x">x</span><span class="o">·</span><span class="o">·</span><span class="x">x</span><span class="o">·</span>
+        <span class="lab">(5,8) cinquillo</span><span class="x">x</span><span class="o">·</span><span class="x">x</span><span class="x">x</span><span class="o">·</span><span class="x">x</span><span class="x">x</span><span class="o">·</span>
+        <span class="lab">(3,8,2)</span><span class="x">x</span><span class="o">·</span><span class="x">x</span><span class="o">·</span><span class="o">·</span><span class="x">x</span><span class="o">·</span><span class="o">·</span>
+        <span class="lab">(-3,8)</span><span class="o">·</span><span class="x">x</span><span class="x">x</span><span class="o">·</span><span class="x">x</span><span class="x">x</span><span class="o">·</span><span class="x">x</span>
+      </div>
+    </div>
+    <figcaption>Row 3 is row 1 rotated: every hit moved 2 steps later, and the last hit wrapped to step 1. Row 4 is row 1 inverted: a negative k plays the steps that (3,8) leaves empty.</figcaption>
+  </figure>
+  <div class="ops">
+    <div class="op"><div class="sym">(3,8)</div><div class="what"><code>s("bd(3,8)")</code><span>Tresillo: the 3-3-2 pulse of Cuban and pop music.</span></div><div class="scroll"><x-strip cycles="1">s("bd(3,8)")</x-strip></div></div>
+    <div class="op"><div class="sym">(5,8)</div><div class="what"><code>s("bd(5,8)")</code><span>Cinquillo.</span></div><div class="scroll"><x-strip cycles="1">s("bd(5,8)")</x-strip></div></div>
+    <div class="op"><div class="sym">(7,16)</div><div class="what"><code>s("hh(7,16)")</code><span>A dense, syncopated hat line.</span></div><div class="scroll"><x-strip cycles="1">s("hh(7,16)")</x-strip></div></div>
+    <div class="op"><div class="sym">(5,12)</div><div class="what"><code>s("rim(5,12)")</code><span>Twelve steps give a triplet feel.</span></div><div class="scroll"><x-strip cycles="1">s("rim(5,12)")</x-strip></div></div>
+    <div class="op"><div class="sym">(3,8,r)</div><div class="what"><code>s("bd(3,8,2)")</code><span>Rotation: each hit moves r steps later.</span></div><div class="scroll"><x-strip cycles="1">s("bd(3,8,2)")</x-strip></div></div>
+    <div class="op"><div class="sym">(−k,n)</div><div class="what"><code>s("hh(-3,8)")</code><span>Inverted: the complement of (3,8).</span></div><div class="scroll"><x-strip cycles="1">s("hh(-3,8)")</x-strip></div></div>
+  </div>
+
+  <div class="col stack">
+    <h3>Pattern the arguments</h3>
+    <p>Each of the three numbers can be mini-notation. <code>bd(&lt;3 5&gt;,8)</code> changes the hit count every cycle. <code>bd(5,8,&lt;0 1 2&gt;)</code> rotates the same rhythm a little more each cycle. A Euclidean step can also take a group. Then each hit takes the value of the group at the time of the hit.</p>
+  </div>
+  <div class="ops">
+    <div class="op"><div class="sym">k</div><div class="what"><code>s("bd(&lt;3 5&gt;,8)")</code><span>3 hits, then 5 hits.</span></div><div class="scroll"><x-strip cycles="2">s("bd(<3 5>,8)")</x-strip></div></div>
+    <div class="op"><div class="sym">r</div><div class="what"><code>s("bd(5,8,&lt;0 1 2&gt;)")</code><span>The rhythm walks later by one step per cycle.</span></div><div class="scroll"><x-strip cycles="3">s("bd(5,8,<0 1 2>)")</x-strip></div></div>
+    <div class="op"><div class="sym">[ ](k,n)</div><div class="what"><code>s("[bd sd](3,8)")</code><span>Hits in the first half play bd; the hit in the second half plays sd.</span></div><div class="scroll"><x-strip cycles="1">s("[bd sd](3,8)")</x-strip></div></div>
+  </div>
+  <div class="col"><p>Try your own Euclidean layers. Each part of the stack gets its own (k,n).</p></div>
+  <x-scope fn="s" cycles="2">bd(3,8), sd(2,8,2), hh(&lt;5 7&gt;,16)</x-scope>
+</section>
+
+<section id="functions">
+  <span class="eyebrow">5 · Euclid as functions</span>
+  <h2>Apply Euclidean structure to a whole pattern</h2>
+  <div class="col stack">
+    <p>The mini-notation form works on one step. The functions work on a whole pattern. They keep the values of the pattern and replace its rhythm. Use them when the values come from a long chain, or when you want legato hits.</p>
+  </div>
+  <div class="ops">
+    <div class="op"><div class="sym" style="font-size:.85rem">euclid</div><div class="what"><code>s("bd").euclid(3,8)</code><span>Same as <code>s("bd(3,8)")</code>.</span></div><div class="scroll"><x-strip cycles="1">s("bd").euclid(3,8)</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.85rem">euclid</div><div class="what"><code>s("bd sd").euclid(3,8)</code><span>Hits take the value of the source at their time.</span></div><div class="scroll"><x-strip cycles="1">s("bd sd").euclid(3,8)</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.85rem">euclidRot</div><div class="what"><code>s("bd").euclidRot(3,8,1)</code><span>With rotation. Same as <code>bd(3,8,1)</code>.</span></div><div class="scroll"><x-strip cycles="1">s("bd").euclidRot(3,8,1)</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.85rem">legato</div><div class="what"><code>note("c2").euclidLegato(3,8)</code><span>Each hit lasts until the next hit.</span></div><div class="scroll"><x-strip cycles="1">note("c2").euclidLegato(3,8)</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.85rem">beat</div><div class="what"><code>s("bd").beat("0,3,6", 8)</code><span>Hits on the step numbers you list (from 0).</span></div><div class="scroll"><x-strip cycles="1">s("bd").beat("0,3,6", 8)</x-strip></div></div>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="eyebrow">short hits</span>
+      <x-play name="el1" label="euclid: plucked">note("c2").euclid(3,8).s("sawtooth").lpf(700)</x-play>
+    </div>
+    <div class="panel">
+      <span class="eyebrow">legato hits</span>
+      <x-play name="el2" label="euclidLegato: held">note("c2").euclidLegato(3,8).s("sawtooth").lpf(700)</x-play>
+    </div>
+  </div>
+  <div class="col"><p class="muted">With a synth, event length is audible. <code>euclidLegato</code> turns the tresillo into a held bass line. With a drum sample, both versions sound almost the same.</p></div>
+  <p class="rule col">Use <code>(k,n)</code> inside a string for drums. Use <code>.beat</code> when you know the exact step numbers. Use <code>.euclidLegato</code> for synth lines.</p>
+</section>
+
+<section id="groove">
+  <span class="eyebrow">6 · All together</span>
+  <h2>A Euclidean groove with a drifting bass</h2>
+  <div class="col"><p>Every drum part is a Euclidean rhythm. The bass is a 5-note polymeter on an 8-step pulse. The bass realigns with the drums only every 5 cycles.</p></div>
+  <x-play name="groove" label="groove: lesson 5 tools">setcpm(118/4)
+
+// drums: Euclid on every part, comma stacks inside one string
+$: s("bd(3,8), [~ sd]*2, hh(<7 5>,16), rim(3,8,<2 3>)").gain(.8)
+
+// bass: 5 notes on 8 slots (polymeter with %)
+$: note("{c2 eb2 g2 bb2 c3}%8").s("sawtooth")
+  .lpf(900).decay(.12).sustain(0)
+
+// pad: chords through comma groups in alternation
+$: note("<[c4,eb4,g4] [bb3,d4,f4]>").s("triangle")
+  .attack(.3).release(1).gain(.35)</x-play>
+</section>
+
+<section id="practice">
+  <span class="eyebrow">7 · Practice</span>
+  <h2>Check yourself</h2>
+  <x-quiz answer="1" cycles="2" fb="Curly braces keep the step length of the first part, so the 2-step part crosses the bar line.">
+    <q>s("{bd sd hh, cp oh}")</q>
+    <o>s("bd sd hh, cp oh")</o>
+    <o>s("{bd sd hh, cp oh}")</o>
+    <o>s("{cp oh, bd sd hh}")</o>
+  </x-quiz>
+  <x-quiz answer="2" fb="(3,8,2) moves the three tresillo hits 2 steps later. The last one wraps to the start.">
+    <q>s("bd(3,8,2)")</q>
+    <o>s("bd(3,8)")</o>
+    <o>s("bd(5,8)")</o>
+    <o>s("bd(3,8,2)")</o>
+  </x-quiz>
+  <x-mcq answer="0" fb="{c d e}%4 plays 4 steps per cycle from a 3-step loop. Cycle 1 starts on the 5th step of the loop, which is d.">
+    <q>Which note starts cycle 1 of <code>note("{c3 d3 e3}%4")</code>?</q>
+    <o>d3</o>
+    <o why="c3 starts cycle 0. Cycle 1 starts 4 steps later.">c3</o>
+    <o why="e3 is the 3rd and 6th step, not the 5th.">e3</o>
+  </x-mcq>
+  <x-mcq answer="1" fb="(-3,8) plays the complement of (3,8): 8 − 3 = 5 hits.">
+    <q>How many hits does <code>hh(-3,8)</code> play per cycle?</q>
+    <o why="A negative k does not mean zero hits.">0</o>
+    <o>5</o>
+    <o why="3 is the hit count of (3,8). The minus sign inverts it.">3</o>
+    <o why="8 would be every step.">8</o>
+  </x-mcq>
+
+  <div class="col stack" style="margin-top:12px">
+    <h3>Write it yourself</h3>
+    <ol class="steps"><li>Write one drum pattern in one string. Use a tresillo kick. Put a snare on beats 2 and 4. Add 16th hats, and remove 5 of the 16 hats in a Euclidean way. Use a negative k for the hats.</li></ol>
+  </div>
+  <x-play name="t1" label="your answer" strip="1">s("bd*4")</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t1s" label="solution" strip="1">s("bd(3,8), [~ sd]*2, hh(-5,16)")</x-play></div></details>
+  <div class="col stack"><ol class="steps" start="2"><li>Write a 7-note melody that runs on a 4-step pulse, so that it starts on a different note each cycle. Use <code>note</code> and curly braces.</li></ol></div>
+  <x-play name="t2" label="your answer" strip="2">note("c4 d4 eb4 f4").s("square").lpf(1500).decay(.1).sustain(0)</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t2s" label="solution" strip="2">note("{c4 d4 eb4 f4 g4 ab4 bb4}%4").s("square").lpf(1500).decay(.1).sustain(0)</x-play></div></details>
+  <div class="col stack"><ol class="steps" start="3"><li>Make a tresillo bass that holds each note until the next hit. Use a function, not mini-notation.</li></ol></div>
+  <x-play name="t3" label="your answer" strip="1">note("c2").s("sawtooth").lpf(600)</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t3s" label="solution" strip="1">note("c2").euclidLegato(3,8).s("sawtooth").lpf(600)</x-play></div></details>
+
+  <div class="recall">
+    <h3>Explain it back</h3>
+    <p>Answer in one or two sentences each. Send your answers in the chat.</p>
+    <ol class="steps">
+      <li>What is the difference between <code>"a b c, d e"</code> and <code>"{a b c, d e}"</code>?</li>
+      <li>What does the third number in <code>bd(3,8,2)</code> do?</li>
+      <li>When do you use <code>euclidLegato</code> instead of <code>euclid</code>?</li>
+    </ol>
+  </div>
+</section>
+
+<section id="cheat">
+  <span class="eyebrow">Summary</span>
+  <h2>Cheat sheet</h2>
+  <div class="tablebox col">
+    <table class="cheat">
+      <thead><tr><th>Write</th><th>Meaning</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td><code>a, b</code></td><td>Play parts together; each part fills its space (polyrhythm).</td><td><code>s("bd*2, hh*3")</code></td></tr>
+        <tr><td><code>[a, b]</code></td><td>Layer inside one step.</td><td><code>s("[bd, hh*3] sd")</code></td></tr>
+        <tr><td><code>{a b c, d e}</code></td><td>Polymeter: all parts use the first part's step length.</td><td><code>s("{bd sd hh, cp oh}")</code></td></tr>
+        <tr><td><code>{…}%n</code></td><td>Polymeter with n steps per cycle.</td><td><code>note("{c2 eb2 g2}%4")</code></td></tr>
+        <tr><td><code>a(k,n)</code></td><td>k hits spread over n steps.</td><td><code>s("bd(3,8)")</code></td></tr>
+        <tr><td><code>a(k,n,r)</code></td><td>Rotate: each hit r steps later.</td><td><code>s("bd(3,8,2)")</code></td></tr>
+        <tr><td><code>a(-k,n)</code></td><td>Inverted Euclid: the other steps.</td><td><code>s("hh(-3,8)")</code></td></tr>
+        <tr><td><code>.euclid(k,n)</code></td><td>Euclidean structure on a whole pattern.</td><td><code>s("bd").euclid(3,8)</code></td></tr>
+        <tr><td><code>.euclidRot(k,n,r)</code></td><td>The same, with rotation.</td><td><code>s("bd").euclidRot(3,8,1)</code></td></tr>
+        <tr><td><code>.euclidLegato(k,n)</code></td><td>Each hit lasts until the next.</td><td><code>note("c2").euclidLegato(3,8)</code></td></tr>
+        <tr><td><code>.beat("i,j", n)</code></td><td>Hits on listed steps of an n-step grid.</td><td><code>s("bd").beat("0,3,6", 8)</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>

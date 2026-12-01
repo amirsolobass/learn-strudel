@@ -1,0 +1,319 @@
+<!--lesson
+{
+  "lede": "A sample is an audio file that Strudel plays back. In this lesson you select files by name and number, change their speed and length, and control how loud they play.",
+  "objectives": [
+    "Select a sample file with <code>s(\"name:n\")</code>, with <code>.n()</code>, and with <code>n().s()</code>.",
+    "Predict which file plays when the index is larger than the folder.",
+    "Change pitch and direction with <code>speed</code>.",
+    "Cut a sample short with <code>begin</code>, <code>end</code>, <code>clip</code>, and <code>cut</code>.",
+    "Write accents with <code>gain</code> and <code>velocity</code>.",
+    "Load your own samples from a GitHub repository on strudel.cc."
+  ],
+  "builds_on": [4, 7],
+  "recall": "A sample name in s() is a folder of audio files. The number after a colon, or the n control, picks a file, counted from 0. The index wraps around: hh:7 in a folder of 5 files plays hh:2. speed changes pitch and length together; a negative speed plays the file backwards. A sample plays to its end unless you stop it: begin and end trim it, clip(1) cuts it at the end of its event, and cut(1) puts sounds in a group where a new sound stops the old one. gain sets the level of a part, 1 is the default; velocity, from 0 to 1, multiplies it for accents. On strudel.cc, samples('github:user/repo') loads a strudel.json from a repository."
+}
+-->
+
+<section id="folders">
+  <span class="eyebrow">1 · Names and numbers</span>
+  <h2>A sound name is a folder of files</h2>
+  <div class="col stack">
+    <p>When you write <code>s("hh")</code>, Strudel looks up a folder named <code>hh</code>. The folder can hold more than one file. The number after the colon picks a file. The count starts at 0.</p>
+  </div>
+  <figure class="stack">
+    <div class="scroll">
+      <div class="flow" style="min-width:680px">
+        <div class="node"><h4><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h6"/></svg>You write</h4><code>s("hh:3")</code><small>name : index</small></div>
+        <div class="wire"><svg viewBox="0 0 34 14"><path d="M0 7h26" stroke-width="2"/><path d="M26 2l8 5-8 5z" stroke="none"/></svg></div>
+        <div class="node"><h4><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg>Folder <code style="display:inline;padding:0 4px">hh</code></h4><code>0 · 10_hh_switchangel</code><code>1 · 11_hh_mot4i</code><code>2 · 12_hh_switchangel</code><code style="outline:2px solid var(--accent)">3 · 13_hh_switchangel</code><code>4 · 14_hh_mot4i</code></div>
+        <div class="wire"><svg viewBox="0 0 34 14"><path d="M0 7h26" stroke-width="2"/><path d="M26 2l8 5-8 5z" stroke="none"/></svg></div>
+        <div class="node"><h4><svg viewBox="0 0 24 24"><path d="M2 12h3l2-6 3 12 3-9 2 5 2-2h5"/></svg>You hear</h4><code>file 3</code><small>one event plays one file</small></div>
+      </div>
+    </div>
+    <figcaption>The diagram labels show the index as <code>hh:3</code>. A name without an index plays file 0.</figcaption>
+  </figure>
+  <x-play name="variants" label="five hi-hat files in turn" strip="1">s("hh:0 hh:1 hh:2 hh:3 hh:4")</x-play>
+
+  <div class="col stack">
+    <h3>The index wraps around</h3>
+    <p>An index larger than the folder does not cause an error. Strudel divides the index by the number of files and uses the remainder. The <code>hh</code> folder has 5 files, so <code>hh:5</code> is <code>hh:0</code>, and <code>hh:7</code> is <code>hh:2</code>. Negative numbers wrap the same way: <code>hh:-1</code> is <code>hh:4</code>.</p>
+  </div>
+  <div class="tablebox col">
+    <table>
+      <thead><tr><th>You write</th><th>Folder size</th><th>File that plays</th></tr></thead>
+      <tbody>
+        <tr><td><code>hh:3</code></td><td>5</td><td>3</td></tr>
+        <tr><td><code>hh:7</code></td><td>5</td><td>7 mod 5 = 2</td></tr>
+        <tr><td><code>bd:9</code></td><td>8</td><td>9 mod 8 = 1</td></tr>
+        <tr><td><code>sd:2.6</code></td><td>5</td><td>rounded to 3</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="warn"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg><div>Wrapping hides typos in the index. If you write <code>cp:4</code> and expect a new clap, you hear <code>cp:0</code> again, because the <code>cp</code> folder has 2 files. Check the folder size in the table in section 2.</div></div>
+
+  <div class="col stack">
+    <h3>Three ways to pick the file</h3>
+    <p>The index is the control <code>n</code>. You can write it in the string, as a chained control, or as the first pattern. The choice changes which pattern sets the rhythm.</p>
+  </div>
+  <div class="ops">
+    <div class="op"><div class="sym">:n</div><div class="what"><code>s("hh:0 hh:2 hh:4 hh:2")</code><span>Name and index in one string. Easy to read for short patterns.</span></div><div class="scroll"><x-strip cycles="1">s("hh:0 hh:2 hh:4 hh:2")</x-strip></div></div>
+    <div class="op"><div class="sym">.n</div><div class="what"><code>s("hh*4").n("&lt;0 2&gt;")</code><span>The sound sets the rhythm. The index changes once per cycle.</span></div><div class="scroll"><x-strip cycles="2">s("hh*4").n("<0 2>")</x-strip></div></div>
+    <div class="op"><div class="sym">n()</div><div class="what"><code>n("0 1 2 3").s("hh")</code><span>The index pattern sets the rhythm. Good for a run through the folder.</span></div><div class="scroll"><x-strip cycles="1">n("0 1 2 3").s("hh")</x-strip></div></div>
+  </div>
+  <x-scope fn="s" cycles="1">bd:0 [hh:1 hh:4] sd:2 hh:3</x-scope>
+</section>
+
+<section id="kit">
+  <span class="eyebrow">2 · The kit and banks</span>
+  <h2>The sounds on this site, and drum-machine banks</h2>
+  <div class="col stack">
+    <p>This site bundles the <b>uzu-drumkit</b>. It is a small, public-domain kit. strudel.cc loads the same kit by default, so every example here sounds the same there.</p>
+  </div>
+  <div class="tablebox">
+    <table class="cheat">
+      <thead><tr><th>Name</th><th>Files</th><th>Sound</th><th>Name</th><th>Files</th><th>Sound</th></tr></thead>
+      <tbody>
+        <tr><td><code>bd</code></td><td>8</td><td>bass drum (kick)</td><td><code>lt mt ht</code></td><td>1 each</td><td>low, mid, high tom</td></tr>
+        <tr><td><code>sd</code></td><td>5</td><td>snare drum</td><td><code>cr</code></td><td>2</td><td>crash cymbal</td></tr>
+        <tr><td><code>hh</code></td><td>5</td><td>closed hi-hat</td><td><code>rd</code></td><td>1</td><td>ride cymbal</td></tr>
+        <tr><td><code>oh</code></td><td>4</td><td>open hi-hat</td><td><code>cb</code></td><td>1</td><td>cowbell</td></tr>
+        <tr><td><code>cp</code></td><td>2</td><td>clap</td><td><code>sh</code> · <code>tb</code></td><td>1 each</td><td>shaker · tambourine</td></tr>
+        <tr><td><code>rim</code></td><td>2</td><td>rim shot</td><td><code>misc</code></td><td>5</td><td>short noises and blips</td></tr>
+        <tr><td><code>brk</code></td><td>1</td><td>a drum break, 2.9 s long (lesson 10)</td><td></td><td></td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <x-play name="kit" label="the whole kit">s("bd [~ bd] sd:2 [~ bd], hh*8, [~ oh:1]*2, ~ ~ ~ cb, [~ rim]*4?")
+  .gain(.9)</x-play>
+
+  <div class="col stack">
+    <h3>Banks rename the same drum names</h3>
+    <p>strudel.cc has a large library of drum-machine samples. The control <code>bank</code> puts a prefix in front of the sound name. <code>s("bd").bank("RolandTR909")</code> asks for the folder <code>RolandTR909_bd</code>. Your rhythm stays the same. Only the kit changes.</p>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="eyebrow">bank as a control</span>
+      <x-play name="bank1" label="909 kit" banks="1">s("bd*4, [~ sd]*2, hh*8").bank("RolandTR909")</x-play>
+    </div>
+    <div class="panel">
+      <span class="eyebrow">bank as a pattern</span>
+      <x-play name="bank2" label="kit changes per cycle" banks="1">s("bd*4, [~ sd]*2, hh*8")
+  .bank("&lt;RolandTR909 RolandTR808&gt;")</x-play>
+    </div>
+  </div>
+  <div class="col"><p class="muted">The banks load from the internet. If the status bar says that banks are not available, press <b>Open in Strudel</b>. Other bank names include <code>RolandTR707</code>, <code>LinnDrum</code>, and <code>AkaiMPC60</code>. The strudel.cc sound browser lists all of them.</p></div>
+</section>
+
+<section id="speed">
+  <span class="eyebrow">3 · Speed</span>
+  <h2>Speed changes pitch and length together</h2>
+  <div class="col stack">
+    <p>The control <code>speed</code> is the playback rate. It works like a tape machine. Double speed plays one octave higher and takes half the time. A negative speed plays the file backwards.</p>
+  </div>
+  <div class="tablebox col">
+    <table>
+      <thead><tr><th><code>speed</code></th><th>Pitch</th><th>Length</th><th>Direction</th></tr></thead>
+      <tbody>
+        <tr><td><code>1</code></td><td>original</td><td>original</td><td>forward</td></tr>
+        <tr><td><code>2</code></td><td>+1 octave</td><td>half</td><td>forward</td></tr>
+        <tr><td><code>0.5</code></td><td>−1 octave</td><td>double</td><td>forward</td></tr>
+        <tr><td><code>1.5</code></td><td>+7 semitones (a fifth)</td><td>two thirds</td><td>forward</td></tr>
+        <tr><td><code>-1</code></td><td>original</td><td>original</td><td>backward</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figure class="stack">
+    <div class="diagram scroll"><x-vlane cycles="1" key="speed" min="-4" max="4" unit="">s("bd*6").speed("1 2 4 1 -2 -4")</x-vlane></div>
+    <figcaption>The axis runs from −4 to 4, so the middle line is speed 0. The two short bars on the right are the negative speeds. They play the kick backwards.</figcaption>
+  </figure>
+  <x-play name="speed" label="speed per event">s("bd*6").speed("1 2 4 1 -2 -4")</x-play>
+  <x-play name="speed2" label="a melody from one sample">s("misc:2*8").speed("1 1.5 2 1.5 1 0.75 1 1.25")
+  .gain(.8)</x-play>
+  <div class="warn"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg><div>A reversed sample starts with its tail. A kick with <code>speed(-1)</code> has its attack at the end of the file. It sounds late. Put reversed sounds one step before the beat that you want them to lead into.</div></div>
+</section>
+
+<section id="length">
+  <span class="eyebrow">4 · Length</span>
+  <h2>A sample plays to its end unless you stop it</h2>
+  <div class="col stack">
+    <p>An event has a start and an end in the cycle. A sample does not care about the end. It plays the whole file. The file <code>oh:0</code> is 1.5 seconds long. At the default tempo, 4 open hats per cycle start every 0.5 seconds. So up to 4 copies ring at the same time.</p>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>Tails overlap</span>
+      <x-play name="tail" label="open hats ring on">s("oh:0*4, hh*8")</x-play>
+      <p class="muted" style="font-size:.9rem">The open hats smear into a wash. The closed hats disappear under them.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>Cut at the event end</span>
+      <x-play name="clip" label="clip(1)">s("oh:0*4, hh*8").clip(1)</x-play>
+      <p class="muted" style="font-size:.9rem">Each sample stops when its event ends. Every hit is clear.</p>
+    </div>
+  </div>
+  <div class="ops">
+    <div class="op"><div class="sym" style="font-size:.9rem">clip</div><div class="what"><code>.clip(.5)</code><span>Multiply the event length by the number, then stop the sample there. <code>legato</code> is the same control.</span></div><div class="scroll"><x-strip cycles="1">s("oh*4").clip(.5)</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">begin</div><div class="what"><code>.begin(.25)</code><span>Skip the first part of the file. 0 is the start of the file. 1 is the end.</span></div><div class="scroll"><x-vlane cycles="1" key="begin" min="0" max="1">s("oh*4").begin("0 .25 .5 .75")</x-vlane></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">end</div><div class="what"><code>.end(.2)</code><span>Stop the file at this fraction. <code>.end(.2)</code> keeps the first fifth.</span></div><div class="scroll"><x-vlane cycles="1" key="end" min="0" max="1">s("oh*4").end("1 .5 .2 .05")</x-vlane></div></div>
+  </div>
+  <div class="col"><p class="muted">The diagram rows for <code>begin</code> and <code>end</code> show the value per event. The event rhythm does not change. Only the part of the file that plays changes.</p></div>
+  <x-play name="beginend" label="trim the open hat">s("oh:0*8").end("&lt;1 .5 .2 .05&gt;")</x-play>
+
+  <div class="col stack">
+    <h3>Cut groups: one sound stops another</h3>
+    <p>A real hi-hat cannot be open and closed at the same time. Closing the hat stops the open sound. The control <code>cut</code> copies this. Sounds with the same cut number are in one group. A new sound in the group stops the sound that plays.</p>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="eyebrow">no group</span>
+      <x-play name="nocut" label="open and closed overlap">s("[oh:0 hh]*4")</x-play>
+    </div>
+    <div class="panel">
+      <span class="eyebrow">group 1</span>
+      <x-play name="cut" label="hh chokes oh">s("[oh:0 hh]*4").cut(1)</x-play>
+    </div>
+  </div>
+  <p class="rule col">Use <code>clip</code> to stop a sound at the end of its own event. Use <code>cut</code> to stop a sound when the next sound in its group starts.</p>
+</section>
+
+<section id="level">
+  <span class="eyebrow">5 · Level</span>
+  <h2>Accents with gain and velocity</h2>
+  <div class="col stack">
+    <p><code>gain</code> sets the level. The default is 1. Values above 1 make the sound louder and can distort it. <code>velocity</code> is a number from 0 to 1. Strudel multiplies it with the gain. Use <code>gain</code> for the level of a part. Use <code>velocity</code> for accents inside the part.</p>
+  </div>
+  <figure class="stack">
+    <div class="diagram scroll"><x-vlane cycles="1" key="gain" min="0" max="1">s("hh*8").gain(".4!2 1 .4!2 1 .4 1")</x-vlane></div>
+    <figcaption>A 3+3+2 accent pattern on eight hi-hats. The tall bars are the accents.</figcaption>
+  </figure>
+  <x-play name="accent" label="accents with gain" strip="1">s("hh*8").gain(".4!2 1 .4!2 1 .4 1")</x-play>
+  <x-play name="velocity" label="part level and accents separate">s("hh*16").gain(.7).velocity("[1 .5 .7 .5]*4")</x-play>
+</section>
+
+<section id="own">
+  <span class="eyebrow">6 · Your own samples</span>
+  <h2>Load a folder of samples from GitHub</h2>
+  <div class="col stack">
+    <p>On strudel.cc, the function <code>samples</code> registers new sound names. It needs the network, so it does not run on this page. Put it at the top of your code on strudel.cc.</p>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="eyebrow">repository layout</span>
+<pre class="diagram mono" style="margin:0;font-size:.82rem;line-height:1.6;overflow-x:auto">my-samples/            (GitHub repo, branch main)
+├── strudel.json
+├── kick/
+│   ├── kick1.wav
+│   └── kick2.wav
+└── vox/
+    └── hey.wav</pre>
+    </div>
+    <div class="panel">
+      <span class="eyebrow">strudel.json</span>
+<pre class="diagram mono" style="margin:0;font-size:.82rem;line-height:1.6;overflow-x:auto">{
+  "_base": "https://raw.githubusercontent.com/you/my-samples/main/",
+  "kick": ["kick/kick1.wav", "kick/kick2.wav"],
+  "vox": ["vox/hey.wav"]
+}</pre>
+    </div>
+  </div>
+<pre class="diagram mono" style="margin:0;font-size:.86rem;line-height:1.6;overflow-x:auto"><span class="muted">// strudel.cc — top of the editor</span>
+samples('github:you/my-samples')   <span class="muted">// loads strudel.json from the repo root, branch main</span>
+
+s("kick:1 ~ vox ~")</pre>
+  <div class="tablebox col">
+    <table>
+      <thead><tr><th>You write</th><th>Strudel loads</th></tr></thead>
+      <tbody>
+        <tr><td><code>samples('github:you')</code></td><td>repo <code>you/samples</code>, branch <code>main</code></td></tr>
+        <tr><td><code>samples('github:you/my-samples')</code></td><td>repo <code>you/my-samples</code>, branch <code>main</code></td></tr>
+        <tr><td><code>samples('github:you/my-samples/dev')</code></td><td>the same repo, branch <code>dev</code></td></tr>
+        <tr><td><code>samples({ hey: 'vox/hey.wav' }, 'https://…/')</code></td><td>a map written in the code, with a base URL</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="col"><p class="muted">Each key in strudel.json becomes a sound name. The order of the files in the list is the order of the index. The key <code>_base</code> is the address that Strudel puts in front of each file path.</p></div>
+</section>
+
+<section id="groove">
+  <span class="eyebrow">7 · Complete example</span>
+  <h2>A groove from the kit</h2>
+  <div class="col"><p>This groove uses every idea from the lesson. The comments name the section.</p></div>
+  <x-play name="groove" label="kit groove">setcpm(96/4)
+
+// kick and snare: pick the files (1)
+$: s("bd:3 [~ bd:3] sd:1 [~ bd:6]")
+
+// hats: closed chokes open, accents with velocity (4, 5)
+$: s("[hh:2 hh:2 oh:1 hh:2]*2").cut(1)
+  .velocity("[1 .5 .8 .5]*2").gain(.8)
+
+// a reversed crash leads into the next cycle (3)
+$: s("~ ~ ~ cr:1").speed(-1).gain(.6)
+
+// pitched blips from one file (3, 4)
+$: s("misc:2*8?").speed("&lt;1 1.5&gt; 2").clip(.5).gain(.5)</x-play>
+</section>
+
+<section id="practice">
+  <span class="eyebrow">8 · Practice</span>
+  <h2>Check yourself</h2>
+  <x-quiz answer="2" cycles="2" fb="The sound pattern has 4 events per cycle. The index pattern only supplies one value per cycle.">
+    <q>s("hh*4").n("&lt;0 3&gt;")</q>
+    <o>n("0 3").s("hh")</o>
+    <o>s("hh:0 hh:3 hh:0 hh:3")</o>
+    <o>s("hh*4").n("<0 3>")</o>
+  </x-quiz>
+  <x-mcq answer="1" fb="The cp folder has 2 files. 5 mod 2 is 1.">
+    <q>The <code>cp</code> folder has 2 files. Which file does <code>s("cp:5")</code> play?</q>
+    <o why="Strudel does not stop at the last file. It wraps around.">The last file, <code>cp:1</code>, because 5 is too large.</o>
+    <o><code>cp:1</code>, because 5 mod 2 is 1.</o>
+    <o why="An index outside the folder does not cause an error.">None. Strudel shows an error.</o>
+  </x-mcq>
+  <x-mcq answer="0" fb="Speed changes the playback rate. The pitch and the length change together.">
+    <q>You set <code>.speed(2)</code> on a sample. What happens?</q>
+    <o>It plays one octave higher and takes half the time.</o>
+    <o why="Speed is not a tempo control. The rhythm of the events does not change.">The pattern plays twice as fast.</o>
+    <o why="That is speed(-2) or speed(-1).">It plays backwards.</o>
+  </x-mcq>
+
+  <div class="col stack"><h3>Write it yourself</h3><ol class="steps"><li>Write eight closed hi-hats per cycle. Play the five hi-hat files in turn with one <code>n</code> pattern. Accent every second hat with <code>velocity</code>.</li></ol></div>
+  <x-play name="t1" label="your answer">s("hh*8") // replace this</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t1s" label="solution" strip="1">s("hh*8").n("0 1 2 3 4 0 1 2").velocity("[.6 1]*4")</x-play><p class="muted">The index pattern has 8 steps, the same as the hats. You can also write <code>n("0 .. 4")</code>, but that pattern has 5 steps, so the rhythm changes if it comes first.</p></div></details>
+  <div class="col stack"><ol class="steps" start="2"><li>Make an open hat on every off-beat and a closed hat on every beat. The closed hat must stop the open hat. Trim the open hat to half its length.</li></ol></div>
+  <x-play name="t2" label="your answer">s("hh oh") // replace this</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t2s" label="solution">s("[hh oh:0]*4").cut(1).end("[1 .5]*4")</x-play></div></details>
+  <div class="col stack"><ol class="steps" start="3"><li>Play the snare <code>sd:0</code> four times per cycle. Play the last one backwards and one octave lower.</li></ol></div>
+  <x-play name="t3" label="your answer">s("sd*4") // replace this</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t3s" label="solution">s("sd:0*4").speed("1 1 1 -0.5")</x-play></div></details>
+
+  <div class="recall">
+    <h3>Explain it back</h3>
+    <p>Answer in one or two sentences each. Send your answers in the chat.</p>
+    <ol class="steps">
+      <li>Why does <code>s("cp:4")</code> not give you a new clap?</li>
+      <li>What is the difference between <code>.clip(1)</code> and <code>.cut(1)</code>?</li>
+      <li>Why does <code>.speed(0.5)</code> make a sample both lower and longer?</li>
+    </ol>
+  </div>
+</section>
+
+<section id="cheat">
+  <span class="eyebrow">Summary</span>
+  <h2>Cheat sheet</h2>
+  <div class="tablebox">
+    <table class="cheat">
+      <thead><tr><th>Write</th><th>Effect</th></tr></thead>
+      <tbody>
+        <tr><td><code>s("hh:3")</code></td><td>file 3 of the folder <code>hh</code>, counted from 0</td></tr>
+        <tr><td><code>.n("0 2")</code> · <code>n("0 2").s("hh")</code></td><td>the file index as a control; the first pattern sets the rhythm</td></tr>
+        <tr><td><code>hh:7</code> with 5 files</td><td>wraps: plays file 2</td></tr>
+        <tr><td><code>.bank("RolandTR909")</code></td><td>plays <code>RolandTR909_bd</code> for <code>bd</code>; online only</td></tr>
+        <tr><td><code>.speed(2)</code> · <code>.speed(-1)</code></td><td>octave up and half length · backwards</td></tr>
+        <tr><td><code>.begin(.25)</code> · <code>.end(.5)</code></td><td>start or stop at a fraction of the file</td></tr>
+        <tr><td><code>.clip(1)</code> (= <code>legato</code>)</td><td>stop the sample at the end of its event (× the number)</td></tr>
+        <tr><td><code>.cut(1)</code></td><td>cut group: a new sound stops the old one</td></tr>
+        <tr><td><code>.gain(.8)</code> · <code>.velocity(.5)</code></td><td>level of the part (default 1) · a 0–1 multiplier for accents</td></tr>
+        <tr><td><code>samples('github:you/repo')</code></td><td>strudel.cc only: load sounds from <code>strudel.json</code> in a repo</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>

@@ -1,0 +1,302 @@
+<!--lesson
+{
+  "lede": "A time transformation takes a whole pattern and moves its events in time. You change speed, position, order, repetition, and the part of the cycle that you hear. You do not edit one event.",
+  "objectives": [
+    "Change speed with <code>fast</code>, <code>slow</code>, and <code>hurry</code>, and tell the difference between <code>fast</code> and <code>hurry</code>.",
+    "Shift a pattern with <code>early</code> and <code>late</code>, and explain why <code>nudge</code> does not change the diagram.",
+    "Reorder events with <code>rev</code>, <code>palindrome</code>, <code>iter</code>, and <code>iterBack</code>.",
+    "Repeat material with <code>ply</code> and <code>linger</code>, and select a window with <code>zoom</code>, <code>compress</code>, and <code>ribbon</code>.",
+    "Add swing with <code>swingBy</code> and <code>swing</code>, and apply a transformation at a different scale with <code>inside</code> and <code>outside</code>.",
+    "Predict how the order of two chained transformations changes the result."
+  ],
+  "builds_on": [4, 7, 18],
+  "recall": "A time transformation changes when events happen. fast and slow change speed; hurry is fast plus a matching speed control, so samples also go up in pitch. early and late rotate the cycle by a fraction of a cycle; nudge only sets a delay in seconds. rev reverses each cycle; palindrome reverses every second cycle; iter starts one step later each cycle. ply repeats each event inside its step; linger loops the start of the cycle. zoom stretches a window to fill the cycle; compress squeezes the cycle into a window; ribbon loops a group of cycles. swingBy delays the second half of each slice. inside and outside apply a function at another time scale. The order of chained transformations changes the result."
+}
+-->
+<section id="speed">
+  <span class="eyebrow">1 · Speed</span>
+  <h2>fast, slow, and hurry change how much fits into one cycle</h2>
+  <div class="col stack">
+    <p>Lesson 4 changed speed inside the mini-notation with <code>*</code> and <code>/</code>. The functions <code>fast</code> and <code>slow</code> do the same to a whole pattern. <code>fast(2)</code> plays two cycles of the pattern in the time of one. <code>slow(2)</code> stretches one cycle over two.</p>
+  </div>
+  <div class="ops">
+    <div class="op"><div class="sym" style="font-size:.9rem">before</div><div class="what"><code>s("bd sd hh cp")</code><span>The source pattern for every row in this lesson.</span></div><div class="scroll"><x-strip cycles="2">s("bd sd hh cp")</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">fast</div><div class="what"><code>.fast(2)</code><span>Two copies of the cycle in one cycle.</span></div><div class="scroll"><x-strip cycles="2">s("bd sd hh cp").fast(2)</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">slow</div><div class="what"><code>.slow(2)</code><span>One cycle of the pattern lasts two cycles.</span></div><div class="scroll"><x-strip cycles="2">s("bd sd hh cp").slow(2)</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">fast &lt; 1</div><div class="what"><code>.fast(0.5)</code><span>A factor below 1 slows down. <code>fast(0.5)</code> equals <code>slow(2)</code>.</span></div><div class="scroll"><x-strip cycles="2">s("bd sd hh cp").fast(0.5)</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">slow 1.5</div><div class="what"><code>s("bd sd").slow(1.5)</code><span>A factor that is not a whole number moves events across the cycle lines.</span></div><div class="scroll"><x-strip cycles="3">s("bd sd").slow(1.5)</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">patterned</div><div class="what"><code>.fast("&lt;1 2&gt;")</code><span>The factor is a pattern. Cycle 0 is normal. Cycle 1 is double speed.</span></div><div class="scroll"><x-strip cycles="2">s("bd sd hh cp").fast("<1 2>")</x-strip></div></div>
+  </div>
+  <x-play name="speed" label="patterned speed" strip="4">s("bd sd hh cp").fast("<1 1 2 1>")</x-play>
+  <div class="col"><p class="muted">The third cycle of every four plays at double speed. This is a simple drum fill. Lesson 20 shows <code>lastOf</code>, which does the same with a function.</p></div>
+
+  <h3>hurry is fast plus pitch</h3>
+  <div class="pair">
+    <div class="panel">
+      <span class="eyebrow">fast(2)</span>
+      <x-play name="fast2" label="faster, same pitch">s("bd sd [~ bd] sd, hh*4").fast(2)</x-play>
+    </div>
+    <div class="panel">
+      <span class="eyebrow">hurry(2)</span>
+      <x-play name="hurry2" label="faster and higher">s("bd sd [~ bd] sd, hh*4").hurry(2)</x-play>
+    </div>
+  </div>
+  <div class="col stack">
+    <p>The two diagrams are identical. <code>hurry(2)</code> also sets the control <code>speed</code> to 2 on every event. A sample at speed 2 plays twice as fast. Its pitch goes up one octave, as on a tape machine. A synth voice ignores <code>speed</code>, so <code>hurry</code> on a synth sounds the same as <code>fast</code>.</p>
+    <p class="rule">Use <code>fast</code> for rhythm. Use <code>hurry</code> when you want the "sped-up tape" sound of samples.</p>
+  </div>
+</section>
+
+<section id="shift">
+  <span class="eyebrow">2 · Shift</span>
+  <h2>early and late rotate the cycle</h2>
+  <div class="col stack">
+    <p><code>early(0.25)</code> moves every event a quarter cycle earlier. An event that moves before the start of the cycle comes back at the end. The pattern repeats every cycle, so a shift is a rotation. <code>late</code> rotates in the other direction.</p>
+  </div>
+  <div class="ops">
+    <div class="op"><div class="sym" style="font-size:.9rem">early</div><div class="what"><code>.early(0.25)</code><span>The second step now starts the cycle.</span></div><div class="scroll"><x-strip cycles="1">s("bd sd hh cp").early(0.25)</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">late</div><div class="what"><code>.late(0.25)</code><span>The last step now starts the cycle.</span></div><div class="scroll"><x-strip cycles="1">s("bd sd hh cp").late(0.25)</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">patterned</div><div class="what"><code>.early("&lt;0 .25&gt;")</code><span>No shift in cycle 0. A quarter-cycle shift in cycle 1.</span></div><div class="scroll"><x-strip cycles="2">s("bd sd hh cp").early("<0 .25>")</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">nudge</div><div class="what"><code>.nudge(0.1)</code><span>The diagram does not change. <code>nudge</code> is a control: a delay in seconds that the audio output adds.</span></div><div class="scroll"><x-strip cycles="1">s("bd sd hh cp").nudge(0.1)</x-strip></div></div>
+  </div>
+  <div class="col stack">
+    <p><code>early</code> and <code>late</code> work in cycles, so the shift follows the tempo. <code>nudge</code> works in seconds and is outside the pattern logic. Use <code>nudge</code> to correct a sound that has a slow attack, or to align with an external device. Use <code>late</code> for musical offsets, such as a clap that is one sixteenth late.</p>
+  </div>
+  <x-play name="shift" label="a late clap against a straight kick">$: s("bd*4")
+$: s("cp*2").late(0.125)
+$: s("hh*8").gain(.5)</x-play>
+</section>
+
+<section id="order">
+  <span class="eyebrow">3 · Order</span>
+  <h2>rev, palindrome, iter, and iterBack reorder events</h2>
+  <div class="ops">
+    <div class="op"><div class="sym" style="font-size:.9rem">rev</div><div class="what"><code>.rev()</code><span>Reverse each cycle.</span></div><div class="scroll"><x-strip cycles="2">s("bd sd hh cp").rev()</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">rev nested</div><div class="what"><code>s("bd [sd sd] hh").rev()</code><span>Groups reverse too. The group keeps its width, but its position mirrors.</span></div><div class="scroll"><x-strip cycles="1">s("bd [sd sd] hh").rev()</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">rev &lt;&gt;</div><div class="what"><code>s("&lt;bd sd&gt; hh").rev()</code><span><code>rev</code> works inside one cycle. It does not reverse the order of the alternation.</span></div><div class="scroll"><x-strip cycles="2">s("<bd sd> hh").rev()</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">palindrome</div><div class="what"><code>.palindrome()</code><span>Forward, then backward, then forward.</span></div><div class="scroll"><x-strip cycles="3">s("bd sd hh cp").palindrome()</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">iter</div><div class="what"><code>.iter(4)</code><span>Each cycle starts one quarter later in the pattern. After 4 cycles it repeats.</span></div><div class="scroll"><x-strip cycles="4">s("bd sd hh cp").iter(4)</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">iterBack</div><div class="what"><code>.iterBack(4)</code><span>The same rotation in the other direction.</span></div><div class="scroll"><x-strip cycles="4">s("bd sd hh cp").iterBack(4)</x-strip></div></div>
+  </div>
+  <div class="col stack">
+    <p><code>iter(n)</code> equals <code>early(k/n)</code> on cycle <i>k</i>. Use it for a melody that seems to move forward without new notes. The value of <code>n</code> does not have to match the number of steps. <code>iter(2)</code> on four steps starts half a cycle later on every second cycle.</p>
+  </div>
+  <x-play name="iter" label="a four-note riff that turns">n("0 3 5 7").scale("C3:minor").s("sawtooth")
+  .lpf(1400).decay(.15).sustain(0)
+  .iter(4)</x-play>
+</section>
+
+<section id="repeat">
+  <span class="eyebrow">4 · Repetition</span>
+  <h2>ply repeats each event. linger repeats the start of the cycle.</h2>
+  <div class="ops">
+    <div class="op"><div class="sym" style="font-size:.9rem">ply</div><div class="what"><code>s("bd sd hh").ply(2)</code><span>Each event plays twice inside its own step.</span></div><div class="scroll"><x-strip cycles="1">s("bd sd hh").ply(2)</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">ply &lt;&gt;</div><div class="what"><code>.ply("&lt;1 2 3&gt;")</code><span>Once, then twice, then three times per step.</span></div><div class="scroll"><x-strip cycles="3">s("bd sd hh").ply("<1 2 3>")</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">linger .25</div><div class="what"><code>.linger(0.25)</code><span>Take the first quarter of the cycle. Repeat it to fill the cycle.</span></div><div class="scroll"><x-strip cycles="1">s("bd sd hh cp").linger(0.25)</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">linger .5</div><div class="what"><code>.linger(0.5)</code><span>Take the first half. Play it twice.</span></div><div class="scroll"><x-strip cycles="1">s("bd sd hh cp").linger(0.5)</x-strip></div></div>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="eyebrow">ply(2)</span>
+      <div class="diagram scroll"><x-strip cycles="1">s("bd sd hh").ply(2)</x-strip></div>
+      <p class="muted" style="font-size:.9rem">Every event doubles. The order stays bd, sd, hh.</p>
+    </div>
+    <div class="panel">
+      <span class="eyebrow">fast(2)</span>
+      <div class="diagram scroll"><x-strip cycles="1">s("bd sd hh").fast(2)</x-strip></div>
+      <p class="muted" style="font-size:.9rem">The whole sequence repeats. The order becomes bd, sd, hh, bd, sd, hh.</p>
+    </div>
+  </div>
+  <div class="warn"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg><div>Use only positive values with <code>linger</code>. In the Strudel version on this page, <code>linger(-0.25)</code> stops with an error. To repeat the end of the cycle, reverse, linger, and reverse again: <code>.rev().linger(0.25).rev()</code>.</div></div>
+  <x-play name="ply" label="ply for rolls" strip="2">s("bd ~ sd ~, hh*4").ply("<1 2>")</x-play>
+</section>
+
+<section id="window">
+  <span class="eyebrow">5 · Windows</span>
+  <h2>zoom, compress, and ribbon select part of the time</h2>
+  <div class="col"><p>These three functions take a window, which is a start and an end in cycles. <code>zoom</code> and <code>compress</code> are opposites.</p></div>
+  <div class="ops">
+    <div class="op"><div class="sym" style="font-size:.9rem">zoom</div><div class="what"><code>.zoom(0.25, 0.75)</code><span>Take the window from 0.25 to 0.75. Stretch it to fill the cycle.</span></div><div class="scroll"><x-strip cycles="1">s("bd sd hh cp").zoom(0.25, 0.75)</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">compress</div><div class="what"><code>.compress(0.25, 0.75)</code><span>Squeeze the whole cycle into the window. The rest is silent.</span></div><div class="scroll"><x-strip cycles="1">s("bd sd hh cp").compress(0.25, 0.75)</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">ribbon</div><div class="what"><code>.ribbon(2, 2)</code><span>Start at cycle 2. Loop 2 cycles. Here the source is <code>s("&lt;bd sd hh cp oh rim cp hh&gt;")</code>.</span></div><div class="scroll"><x-strip cycles="6">s("<bd sd hh cp oh rim cp hh>").ribbon(2, 2)</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">ribbon .5</div><div class="what"><code>.ribbon(0.5, 1)</code><span>Start half a cycle in. Loop one cycle. The result is a rotation.</span></div><div class="scroll"><x-strip cycles="2">s("bd sd hh cp").ribbon(0.5, 1)</x-strip></div></div>
+  </div>
+  <div class="col stack">
+    <p><code>ribbon</code> is the tool for long random patterns. Lesson 18 makes patterns from <code>rand</code>, which never repeat. <code>ribbon</code> freezes a section of a random pattern and loops it. Change the first number to search for a different loop.</p>
+  </div>
+  <x-play name="ribbon" label="loop two cycles of a random melody">n(irand(8).segment(8)).scale("C4:minor").s("triangle")
+  .decay(.2).sustain(0)
+  .ribbon(13, 2)
+  // change 13 to find another loop</x-play>
+</section>
+
+<section id="swing">
+  <span class="eyebrow">6 · Feel</span>
+  <h2>swingBy delays the second half of each slice</h2>
+  <div class="col stack">
+    <p><code>swingBy(amount, n)</code> divides the cycle into <code>n</code> slices. In each slice, events in the second half move later. The delay is <code>amount</code> times half a slice. <code>swing(n)</code> is a short form of <code>swingBy(1/3, n)</code>, which gives a triplet feel.</p>
+  </div>
+  <div class="ops">
+    <div class="op"><div class="sym" style="font-size:.9rem">straight</div><div class="what"><code>s("hh*8")</code><span>Eight equal hats.</span></div><div class="scroll"><x-strip cycles="1">s("hh*8")</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">swing 4</div><div class="what"><code>.swingBy(1/3, 4)</code><span>4 slices. Hats 2, 4, 6, 8 move late by 1/24 cycle.</span></div><div class="scroll"><x-strip cycles="1">s("hh*8").swingBy(1/3, 4)</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">swing 2</div><div class="what"><code>.swingBy(1/3, 2)</code><span>2 slices. Now hats 3, 4, 7, 8 move. The slice size decides which events swing.</span></div><div class="scroll"><x-strip cycles="1">s("hh*8").swingBy(1/3, 2)</x-strip></div></div>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>No events in the second half</span>
+      <x-play name="swingbad" label="swing that does nothing" strip="1">s("bd sd").swingBy(1/3, 4)</x-play>
+      <p class="muted" style="font-size:.9rem">Both events start a slice. Nothing is in a second half, so nothing moves. There is no error.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>Off-beats to move</span>
+      <x-play name="swinggood" label="swung hats">$: s("bd sd")
+$: s("hh*8").swingBy(1/3, 4).gain(.6)</x-play>
+      <p class="muted" style="font-size:.9rem">Apply swing to the part that has off-beats. Make <code>n</code> equal to half the number of steps you want to swing.</p>
+    </div>
+  </div>
+</section>
+
+<section id="scale">
+  <span class="eyebrow">7 · Scale</span>
+  <h2>inside and outside change the time scale of a function</h2>
+  <div class="col stack">
+    <p><code>inside(2, rev)</code> slows the pattern by 2, applies <code>rev</code>, then speeds it up by 2. The result: <code>rev</code> works on each half cycle. <code>outside(2, rev)</code> does the opposite. It works across 2 cycles, which matters for patterns that use <code>&lt; &gt;</code>.</p>
+  </div>
+  <div class="ops">
+    <div class="op"><div class="sym" style="font-size:.9rem">inside</div><div class="what"><code>.inside(2, rev)</code><span>Each half reverses. Compare with <code>rev</code> in section 3.</span></div><div class="scroll"><x-strip cycles="1">s("bd sd hh cp").inside(2, rev)</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">before</div><div class="what"><code>s("&lt;bd sd hh cp&gt;")</code><span>One sound per cycle.</span></div><div class="scroll"><x-strip cycles="4">s("<bd sd hh cp>")</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">outside</div><div class="what"><code>.outside(2, rev)</code><span>Pairs of cycles reverse: sd bd, then cp hh. Plain <code>rev</code> cannot do this.</span></div><div class="scroll"><x-strip cycles="4">s("<bd sd hh cp>").outside(2, rev)</x-strip></div></div>
+  </div>
+</section>
+
+<section id="chain-order">
+  <span class="eyebrow">8 · Order of operations</span>
+  <h2>The order of the chain changes the result</h2>
+  <div class="col"><p>Each function in a chain works on the pattern that the previous function returned. A shift of a quarter cycle means something different before and after <code>fast(2)</code>.</p></div>
+  <div class="pair">
+    <div class="panel">
+      <span class="eyebrow">early, then fast</span>
+      <div class="diagram scroll"><x-strip cycles="1">s("bd sd hh cp").early(0.25).fast(2)</x-strip></div>
+      <code class="mono" style="font-size:.84rem">.early(0.25).fast(2)</code>
+      <p class="muted" style="font-size:.9rem">The shift is a quarter of the original cycle: one step.</p>
+    </div>
+    <div class="panel">
+      <span class="eyebrow">fast, then early</span>
+      <div class="diagram scroll"><x-strip cycles="1">s("bd sd hh cp").fast(2).early(0.25)</x-strip></div>
+      <code class="mono" style="font-size:.84rem">.fast(2).early(0.25)</code>
+      <p class="muted" style="font-size:.9rem">The pattern is twice as dense, so a quarter cycle is two steps.</p>
+    </div>
+  </div>
+  <p class="rule col">Read a chain from left to right. Each function sees the result of the function before it.</p>
+</section>
+
+<section id="groove">
+  <span class="eyebrow">9 · Complete example</span>
+  <h2>A groove that uses only time transformations</h2>
+  <div class="col"><p>All variation in this groove comes from transformations of short patterns. The comments name the section of this lesson.</p></div>
+  <x-play name="groove" label="strudel.cc · full editor contents">setcpm(100/4)
+
+// drums: swung hats (6), a fill on every 4th cycle (1)
+$: s("bd [~ bd] sd [~ bd], hh*8")
+  .swingBy(1/3, 4)
+  .fast("<1 1 1 2>")
+
+// clap: one sixteenth late (2)
+$: s("~ cp").late(1/16).gain(.7)
+
+// bass: a turning riff (3), rolls on every second cycle (4)
+$: n("0 [~ 0] 3 5").scale("C2:minor").s("sawtooth")
+  .lpf(900).decay(.12).sustain(0)
+  .iter(4)
+  .ply("<1 2>")
+
+// lead: a looped window of a random line (5)
+$: n(irand(8).segment(8)).scale("C4:minor").s("square")
+  .lpf(2000).decay(.1).sustain(0).gain(.25)
+  .ribbon(5, 2)
+  .palindrome()</x-play>
+</section>
+
+<section id="practice">
+  <span class="eyebrow">10 · Practice</span>
+  <h2>Check yourself</h2>
+  <x-quiz answer="1" cycles="1" fb="late moves events later, so the last step wraps around to the start.">
+    <q>s("bd sd hh cp").late(0.25)</q>
+    <o>s("bd sd hh cp").early(0.25)</o>
+    <o>s("bd sd hh cp").late(0.25)</o>
+    <o>s("bd sd hh cp").rev()</o>
+  </x-quiz>
+  <x-quiz answer="2" cycles="1" fb="compress squeezes the whole cycle into the window from 0.25 to 0.75. The rest of the cycle is silent.">
+    <q>s("bd sd hh cp").compress(0.25, 0.75)</q>
+    <o>s("bd sd hh cp").zoom(0.25, 0.75)</o>
+    <o>s("bd sd hh cp").linger(0.5)</o>
+    <o>s("bd sd hh cp").compress(0.25, 0.75)</o>
+  </x-quiz>
+  <x-quiz answer="0" cycles="1" fb="ply doubles each event in its own step. fast repeats the whole sequence.">
+    <q>s("bd sd hh").ply(2)</q>
+    <o>s("bd sd hh").ply(2)</o>
+    <o>s("bd sd hh").fast(2)</o>
+    <o>s("bd sd hh").linger(0.5)</o>
+  </x-quiz>
+  <x-mcq answer="1" fb="hurry adds speed to every event. A sample at speed 2 plays one octave higher. Synth voices ignore speed.">
+    <q>You replace <code>.fast(2)</code> with <code>.hurry(2)</code> on a drum pattern. What changes?</q>
+    <o why="The timing is identical. Compare the two diagrams in section 1.">The events move to different positions.</o>
+    <o>The samples play one octave higher. The timing stays the same.</o>
+    <o why="hurry does not change the pan.">The pattern moves to the right channel.</o>
+  </x-mcq>
+  <x-mcq answer="2" fb="nudge is a control in seconds. The pattern logic does not see it, so the diagram cannot show it.">
+    <q>Why does <code>.nudge(0.1)</code> not change the diagram?</q>
+    <o why="nudge works on every event.">It only works on the first event.</o>
+    <o why="The value is not too small. 0.1 seconds is clearly audible.">0.1 is too small to show.</o>
+    <o>It sets a delay in seconds that the audio output adds. The events keep their positions in the cycle.</o>
+  </x-mcq>
+
+  <div class="col stack" style="margin-top:12px">
+    <h3>Write it yourself</h3>
+    <ol class="steps"><li>Make this pattern start one step earlier on each cycle, in the other direction to <code>iter</code>.</li></ol>
+  </div>
+  <x-play name="t1" label="your answer">s("bd sd hh cp")</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t1s" label="solution" strip="4">s("bd sd hh cp").iterBack(4)</x-play></div></details>
+  <div class="col stack"><ol class="steps" start="2"><li>Swing sixteen hi-hats per cycle. Every second hat must move late.</li></ol></div>
+  <x-play name="t2" label="your answer">s("hh*16")</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t2s" label="solution" strip="1">s("hh*16").swingBy(1/3, 8)</x-play><p class="muted">16 steps means 8 slices of 2 steps. The second step of each slice moves.</p></div></details>
+  <div class="col stack"><ol class="steps" start="3"><li>Reverse the order of the cycles in pairs: the first two cycles must play as sd, bd.</li></ol></div>
+  <x-play name="t3" label="your answer">s("<bd sd hh cp>")</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t3s" label="solution" strip="4">s("<bd sd hh cp>").outside(2, rev)</x-play></div></details>
+
+  <div class="recall">
+    <h3>Explain it back</h3>
+    <p>Send your answers in the chat. I will check them.</p>
+    <ol class="steps">
+      <li>Why does <code>early(0.25)</code> never remove an event from the cycle?</li>
+      <li>Why does <code>s("bd sd").swingBy(1/3, 4)</code> sound straight?</li>
+      <li>Give one case where <code>.fast(2).early(0.25)</code> and <code>.early(0.25).fast(2)</code> sound different, and say why.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="cheat">
+  <span class="eyebrow">Summary</span>
+  <h2>Cheat sheet</h2>
+  <div class="tablebox">
+    <table class="cheat">
+      <thead><tr><th>Function</th><th>Effect</th><th>Argument</th></tr></thead>
+      <tbody>
+        <tr><td><code>fast(n)</code> · <code>slow(n)</code></td><td>Play n cycles in one · stretch one cycle over n</td><td>number or pattern</td></tr>
+        <tr><td><code>hurry(n)</code></td><td><code>fast(n)</code> plus <code>speed(n)</code>: samples go up in pitch</td><td>number or pattern</td></tr>
+        <tr><td><code>early(t)</code> · <code>late(t)</code></td><td>Rotate the cycle by t cycles</td><td>fraction of a cycle</td></tr>
+        <tr><td><code>nudge(s)</code></td><td>Delay the audio by s seconds; no change to events</td><td>seconds</td></tr>
+        <tr><td><code>rev()</code></td><td>Reverse each cycle</td><td>none</td></tr>
+        <tr><td><code>palindrome()</code></td><td>Reverse every second cycle</td><td>none</td></tr>
+        <tr><td><code>iter(n)</code> · <code>iterBack(n)</code></td><td>Start 1/n later (earlier) on each cycle</td><td>number or pattern</td></tr>
+        <tr><td><code>ply(n)</code></td><td>Repeat each event n times inside its step</td><td>number or pattern</td></tr>
+        <tr><td><code>linger(f)</code></td><td>Loop the first fraction f of the cycle (positive values only here)</td><td>fraction</td></tr>
+        <tr><td><code>zoom(a, b)</code></td><td>Stretch the window a–b to fill the cycle</td><td>two fractions</td></tr>
+        <tr><td><code>compress(a, b)</code></td><td>Squeeze the cycle into the window a–b</td><td>two fractions</td></tr>
+        <tr><td><code>ribbon(start, len)</code></td><td>Loop len cycles from cycle start</td><td>cycles</td></tr>
+        <tr><td><code>swingBy(x, n)</code> · <code>swing(n)</code></td><td>Delay the second half of each of n slices by x half-slices · x = 1/3</td><td>amount, slices</td></tr>
+        <tr><td><code>inside(n, f)</code> · <code>outside(n, f)</code></td><td>Apply f at 1/n of the cycle · across n cycles</td><td>factor, function</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>

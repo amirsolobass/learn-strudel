@@ -1,0 +1,7 @@
+{
+  "name": "strudel-course",
+  "private": true,
+  "type": "module",
+  "dependencies": { "@strudel/core": "1.2.6", "@strudel/mini": "1.2.6", "@strudel/tonal": "1.2.6" },
+  "scripts": { "postinstall": "node -e \"const fs=require('fs');for(const d of ['node_modules/@kabelsalat/web','node_modules/@strudel/core/node_modules/@kabelsalat/web']){fs.rmSync(d,{recursive:true,force:true})}fs.mkdirSync('node_modules/@kabelsalat/web',{recursive:true});fs.writeFileSync('node_modules/@kabelsalat/web/package.json','{\\\"name\\\":\\\"@kabelsalat/web\\\",\\\"type\\\":\\\"module\\\",\\\"exports\\\":\\\"./index.mjs\\\"}');fs.writeFileSync('node_modules/@kabelsalat/web/index.mjs','export class SalatRepl {}')\"" }
+}

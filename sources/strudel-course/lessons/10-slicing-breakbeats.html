@@ -1,0 +1,266 @@
+<!--lesson
+{
+  "lede": "A drum break is one long sample of a drummer playing. In this lesson you fit the break to your tempo, cut it into slices, and play the slices in a new order.",
+  "objectives": [
+    "Fit a long sample to one or more cycles with <code>fit</code> and <code>loopAt</code>.",
+    "Cut a sample into equal slices in place with <code>chop</code>.",
+    "Tell <code>chop</code> and <code>striate</code> apart from the event order.",
+    "Rearrange slices with an index pattern in <code>slice</code> and <code>splice</code>.",
+    "Pick slices at random with <code>|</code> and <code>irand</code>.",
+    "Choose between <code>slice</code> and <code>splice</code> from what you want to keep: pitch or timing."
+  ],
+  "builds_on": [6, 9],
+  "recall": "The brk sample is a 2.9 s drum break, longer than one 2 s cycle, so it overlaps the next cycle unless you fit it. fit() sets the speed so the sample fills its event; loopAt(n) stretches the sample over n cycles. Both tie the pitch to the tempo. chop(n) cuts each event into n slices in place. striate(n) plays the whole pattern n times and moves one slice further into every sample each time. slice(n, index pattern) plays slice i at the normal speed; splice does the same but changes the speed so each slice fills its step. Random slices come from mini-notation | or irand(n).segment(n)."
+}
+-->
+
+<section id="break">
+  <span class="eyebrow">1 · The break</span>
+  <h2>A long sample does not match the cycle</h2>
+  <div class="col stack">
+    <p>The sound <code>brk</code> is one drum break. The file is 2.9 seconds long. At the default tempo, one cycle is 2 seconds. So the break plays past the end of its cycle. The next break starts on top of it.</p>
+  </div>
+  <figure class="stack">
+    <div class="diagram scroll">
+      <div style="min-width:620px;display:grid;gap:8px;font:0.74rem var(--f-mono)">
+        <div style="display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center"><span class="muted">cycles</span>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);border-left:2px solid var(--muted)"><span style="border-right:2px solid var(--line);padding:4px">cycle 0 · 2 s</span><span style="border-right:2px solid var(--line);padding:4px">cycle 1 · 2 s</span><span style="padding:4px">cycle 2</span></div></div>
+        <div style="display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center"><span class="muted">s("brk")</span>
+          <div style="position:relative;height:52px">
+            <span style="position:absolute;left:0;width:48.5%;top:0;height:24px;background:var(--c-tone);border-radius:5px;color:var(--ev-ink);padding:4px 6px">brk · 2.9 s</span>
+            <span style="position:absolute;left:33.33%;width:48.5%;top:28px;height:24px;background:var(--c-tone);opacity:.75;border-radius:5px;color:var(--ev-ink);padding:4px 6px">brk · 2.9 s</span>
+            <span style="position:absolute;left:33.33%;width:15.2%;top:0;height:52px;outline:2px dashed var(--c-sd);border-radius:5px"></span>
+          </div></div>
+        <div style="display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center"><span class="muted">.fit()</span>
+          <div style="position:relative;height:24px">
+            <span style="position:absolute;left:0;width:33.1%;top:0;height:24px;background:var(--c-hh);border-radius:5px;color:var(--ev-ink);padding:4px 6px">brk · 2 s</span>
+            <span style="position:absolute;left:33.33%;width:33.1%;top:0;height:24px;background:var(--c-hh);border-radius:5px;color:var(--ev-ink);padding:4px 6px">brk · 2 s</span>
+          </div></div>
+      </div>
+    </div>
+    <figcaption>The dashed box marks 0.9 s where two breaks play at the same time. <code>fit()</code> plays the file faster, so it ends exactly at the end of its event.</figcaption>
+  </figure>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>Raw sample</span>
+      <x-play name="raw" label="breaks overlap">s("brk")</x-play>
+      <p class="muted" style="font-size:.9rem">Listen to the start of each cycle. The tail of the last break plays under the new one.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>Fitted</span>
+      <x-play name="fit" label="fit(): one break per cycle">s("brk").fit()</x-play>
+      <p class="muted" style="font-size:.9rem">Each break fills one cycle. The loop is seamless.</p>
+    </div>
+  </div>
+</section>
+
+<section id="fit">
+  <span class="eyebrow">2 · Fit to the tempo</span>
+  <h2><code>fit</code> and <code>loopAt</code> set the speed for you</h2>
+  <div class="col stack">
+    <p>Both controls calculate a <code>speed</code> from the tempo and the file length. They differ in what they stretch the sample to.</p>
+  </div>
+  <div class="tablebox col">
+    <table>
+      <thead><tr><th>Write</th><th>Stretches the sample to</th><th>Events</th></tr></thead>
+      <tbody>
+        <tr><td><code>s("brk").fit()</code></td><td>the length of each event</td><td>unchanged</td></tr>
+        <tr><td><code>s("brk/2").fit()</code></td><td>the event, which is now 2 cycles long</td><td>one every 2 cycles</td></tr>
+        <tr><td><code>s("brk").loopAt(2)</code></td><td>2 cycles</td><td>the pattern also plays 2× slower</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <x-play name="loopat" label="the break over 2 cycles">s("brk").loopAt(2)</x-play>
+  <div class="warn"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg><div>A fitted break works like tape. Change the tempo and the break plays faster or slower, so its pitch also changes. At <code>setcpm(140/4)</code> the break is higher than at <code>setcpm(90/4)</code>. Add <code>setcpm(140/4)</code> to the top of the last player and compare.</div></div>
+</section>
+
+<section id="chop">
+  <span class="eyebrow">3 · Cut in place</span>
+  <h2><code>chop</code> cuts each event into equal slices</h2>
+  <div class="col stack">
+    <p><code>chop(4)</code> replaces one event with 4 shorter events. Each new event plays the next quarter of the file. The order stays the same, so the break sounds unchanged. The slices become separate events, so every transformation can now move them.</p>
+  </div>
+  <figure class="stack">
+    <div class="diagram scroll"><x-vlane cycles="1" key="begin" min="0" max="1">s("brk").fit().chop(8)</x-vlane></div>
+    <figcaption>Bar height is <code>begin</code>: where in the file each slice starts. A rising staircase means the slices play in their original order.</figcaption>
+  </figure>
+  <x-play name="chop" label="chop, then reverse the slices">s("brk").fit().chop(8).rev()</x-play>
+  <div class="col"><p class="muted"><code>rev</code> reverses the order of the 8 events. Each slice still plays forward. To reverse the sound inside each slice, use <code>speed(-1)</code> from lesson 9.</p></div>
+  <figure class="stack">
+    <div class="diagram scroll"><x-vlane cycles="1" key="begin" min="0" max="1">s("brk").fit().chop(8).rev()</x-vlane></div>
+    <figcaption>After <code>rev</code> the staircase falls. The last slice plays first.</figcaption>
+  </figure>
+
+  <div class="col stack">
+    <h3><code>chop</code> and <code>striate</code> give a different order</h3>
+    <p>With one event per cycle, both look the same. With two or more events, the difference is clear. <code>chop</code> keeps the slices of one sample together. <code>striate</code> plays the whole pattern again for each slice.</p>
+  </div>
+  <div class="ops">
+    <div class="op"><div class="sym" style="font-size:.9rem">source</div><div class="what"><code>s("brk oh:0")</code><span>Two events per cycle.</span></div><div class="scroll"><x-strip cycles="1">s("brk oh:0")</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">chop</div><div class="what"><code>.chop(2)</code><span>brk, brk, then oh, oh. Each sample stays in its own step.</span></div><div class="scroll"><x-strip cycles="1">s("brk oh:0").chop(2)</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">striate</div><div class="what"><code>.striate(2)</code><span>brk, oh, then brk, oh. The first half of each, then the second half of each.</span></div><div class="scroll"><x-strip cycles="1">s("brk oh:0").striate(2)</x-strip></div></div>
+  </div>
+  <div class="pair">
+    <x-play name="chop2" label="chop: samples stay together">s("brk oh:0").fit().chop(16)</x-play>
+    <x-play name="striate" label="striate: samples interleave">s("brk oh:0").fit().striate(16)</x-play>
+  </div>
+</section>
+
+<section id="slice">
+  <span class="eyebrow">4 · Rearrange</span>
+  <h2><code>slice</code> plays the slices that you name</h2>
+  <div class="col stack">
+    <p><code>slice(n, indexes)</code> divides the file into <code>n</code> equal parts. The second argument is a pattern of slice numbers. It sets both the order and the rhythm. Slice numbers count from 0.</p>
+  </div>
+  <figure class="stack">
+    <div class="diagram scroll">
+      <div style="display:grid;grid-template-columns:repeat(8,minmax(52px,1fr));gap:4px;min-width:460px;font:600 .78rem var(--f-mono);text-align:center">
+        <div style="padding:10px 0;border-radius:6px;background:var(--sunk)">0</div><div style="padding:10px 0;border-radius:6px;background:var(--sunk)">1</div><div style="padding:10px 0;border-radius:6px;background:var(--sunk)">2</div><div style="padding:10px 0;border-radius:6px;background:var(--sunk)">3</div><div style="padding:10px 0;border-radius:6px;background:var(--sunk)">4</div><div style="padding:10px 0;border-radius:6px;background:var(--sunk)">5</div><div style="padding:10px 0;border-radius:6px;background:var(--sunk)">6</div><div style="padding:10px 0;border-radius:6px;background:var(--sunk)">7</div>
+        <div style="grid-column:1/-1;color:var(--muted);font-weight:400">the file, cut by slice(8, …): slice i starts at i/8</div>
+      </div>
+    </div>
+    <figcaption>The index pattern below plays slices 0 and 1, repeats slice 2 on every second cycle, and puts slice 0 inside step 5.</figcaption>
+  </figure>
+  <x-play name="slice" label="slice: a new order">s("brk").fit().slice(8, "0 1 &lt;2 [2 2]&gt; 3 [4 0] 5 6 7")</x-play>
+  <figure class="stack">
+    <div class="diagram scroll"><x-vlane cycles="2" key="begin" min="0" max="1">s("brk").fit().slice(8, "0 1 <2 [2 2]> 3 [4 0] 5 6 7")</x-vlane></div>
+    <figcaption>Two cycles. The small bar after the fifth step of each cycle is slice 0 again, squeezed into half a step.</figcaption>
+  </figure>
+
+  <div class="col stack">
+    <h3>Put <code>fit</code> before <code>slice</code></h3>
+    <p><code>slice</code> keeps the speed that the event already has. Without <code>fit</code>, each slice plays at speed 1. A slice of the break is then 0.36 s long, but an eighth of a cycle is only 0.25 s. The slices overlap and the groove drags.</p>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>No fit</span>
+      <x-play name="nofit" label="slices too long">s("brk").slice(8, "0 1 2 3 4 5 6 7")</x-play>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>fit first</span>
+      <x-play name="yesfit" label="slices in time">s("brk").fit().slice(8, "0 1 2 3 4 5 6 7")</x-play>
+    </div>
+  </div>
+</section>
+
+<section id="splice">
+  <span class="eyebrow">5 · Keep the timing</span>
+  <h2><code>splice</code> stretches each slice to its step</h2>
+  <div class="col stack">
+    <p><code>splice</code> takes the same arguments as <code>slice</code>. It also sets the speed of each slice so the slice fills its step. A slice in a half step plays twice as fast and one octave higher. A slice that is stretched over two steps plays lower.</p>
+  </div>
+  <figure class="stack">
+    <div class="diagram scroll"><x-vlane cycles="1" key="speed" min="0" max="1.5">s("brk").splice(8, "0 1 [2 3 0]@2 3 0@2 7")</x-vlane></div>
+    <figcaption>Bar height is the speed that <code>splice</code> calculated. The three short steps inside <code>[2 3 0]@2</code> get high bars. The long step <code>0@2</code> gets a low bar. Do not put <code>fit</code> or <code>speed</code> before <code>splice</code>. A speed that the event already has replaces the speed from <code>splice</code>, and the stretch is lost.</figcaption>
+  </figure>
+  <x-play name="splice" label="splice: steps of different length">s("brk").splice(8, "0 1 [2 3 0]@2 3 0@2 7")</x-play>
+  <div class="tablebox col">
+    <table>
+      <thead><tr><th></th><th><code>slice</code> (after <code>fit</code>)</th><th><code>splice</code></th></tr></thead>
+      <tbody>
+        <tr><td>Each slice plays at</td><td>the same speed</td><td>a speed that fills its step</td></tr>
+        <tr><td>Short steps</td><td>the slice is cut off early</td><td>the slice plays faster and higher</td></tr>
+        <tr><td>Long steps</td><td>a gap after the slice</td><td>the slice plays slower and lower</td></tr>
+        <tr><td>Choose it when</td><td>the drums must keep their pitch</td><td>every step must sound full</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="random">
+  <span class="eyebrow">6 · Chance</span>
+  <h2>Random slices</h2>
+  <div class="col stack">
+    <p>The index argument is a normal pattern. Every tool for patterns works there. Two tools give random slices. Both repeat the same choice each time a cycle comes back, as in lesson 6.</p>
+  </div>
+  <div class="ops">
+    <div class="op"><div class="sym">|</div><div class="what"><code>"[0|2|4|6]*8"</code><span>Each step picks one of the listed slices. Good when only some slices fit the groove.</span></div><div class="scroll"><x-vlane cycles="2" key="begin" min="0" max="1">s("brk").fit().slice(8, "[0|2|4|6]*8")</x-vlane></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">irand</div><div class="what"><code>irand(8).segment(8)</code><span>A random whole number from 0 to 7, sampled 8 times per cycle. Lesson 18 explains signals in detail.</span></div><div class="scroll"><x-vlane cycles="2" key="begin" min="0" max="1">s("brk").fit().slice(8, irand(8).segment(8))</x-vlane></div></div>
+  </div>
+  <x-play name="rand" label="half fixed, half random">s("brk").fit().slice(8, "0 1 2 3 [0|2|4|6]*4")</x-play>
+  <p class="rule col">Keep the first slices of a cycle fixed and randomize the rest. The downbeat stays stable, and the fill changes.</p>
+</section>
+
+<section id="groove">
+  <span class="eyebrow">7 · Complete example</span>
+  <h2>A break edit</h2>
+  <div class="col"><p>This edit uses one break for the whole drum part. The comments name the section.</p></div>
+  <x-play name="groove" label="break edit">setcpm(170/8)
+
+// main break: fixed start, random second half, stutter fill on every 4th cycle (4, 6)
+$: s("brk").fit()
+  .slice(16, "0 1 2 3 4 5 6 7 [8|10|12] 9 [10|14] 11 12 13 14 15")
+  .lastOf(4, x => x.ply(2))
+  .clip(1)
+
+// reversed slices on top, quiet (3)
+$: s("brk").fit().chop(16).rev().speed(-1).gain(.35).clip(.5)
+
+// sub kick under the downbeats
+$: s("bd:3 ~ ~ ~ ~ ~ bd:3 ~").gain(.8)</x-play>
+  <div class="col"><p class="muted"><code>setcpm(170/8)</code> makes one cycle two bars of 170 BPM. The break then plays fast, in the jungle style. <code>clip(1)</code> stops each slice at the end of its step, so no tail runs into the next slice. <code>ply(2)</code> repeats each slice inside its step, which makes a stutter fill.</p></div>
+</section>
+
+<section id="practice">
+  <span class="eyebrow">8 · Practice</span>
+  <h2>Check yourself</h2>
+  <x-quiz answer="1" cycles="1" fb="striate plays brk, then sd, then the next slice of each.">
+    <q>s("brk sd").striate(2)</q>
+    <o>s("brk sd").chop(2)</o>
+    <o>s("brk sd").striate(2)</o>
+    <o>s("brk sd")</o>
+  </x-quiz>
+  <x-mcq answer="2" fb="splice sets each slice speed so the slice fills its step. A half step needs double speed.">
+    <q>You write <code>s("brk").splice(8, "0 [1 2]")</code>. How does slice 1 sound compared with slice 0?</q>
+    <o why="slice keeps one speed for all slices. splice does not.">The same, because all slices play at one speed.</o>
+    <o why="A shorter step needs a higher speed, not a lower one.">Slower and lower.</o>
+    <o>Faster and higher, because its step is half as long.</o>
+  </x-mcq>
+  <x-mcq answer="0" fb="fit sets the speed from the tempo, so a new tempo also gives a new pitch.">
+    <q>You fitted the break with <code>fit()</code>. You change the tempo from 90 to 140 BPM. What happens?</q>
+    <o>The break stays in time and its pitch goes up.</o>
+    <o why="fit recalculates the speed for the new tempo.">The break stays at the old tempo and drifts.</o>
+    <o why="fit uses speed, so the pitch follows the speed.">The break stays in time and keeps its pitch.</o>
+  </x-mcq>
+
+  <div class="col stack"><h3>Write it yourself</h3><ol class="steps"><li>Fit the break to one cycle. Cut it into 8 slices. Play the slices in the order 0 1 0 1 2 3 6 7.</li></ol></div>
+  <x-play name="t1" label="your answer">s("brk") // replace this</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t1s" label="solution">s("brk").fit().slice(8, "0 1 0 1 2 3 6 7")</x-play></div></details>
+  <div class="col stack"><ol class="steps" start="2"><li>Stretch the break over 2 cycles. Then reverse the order of 16 slices.</li></ol></div>
+  <x-play name="t2" label="your answer">s("brk") // replace this</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t2s" label="solution">s("brk").chop(16).rev().loopAt(2)</x-play><p class="muted">Put <code>loopAt</code> last. It slows the chopped pattern and sets the speed of every slice.</p></div></details>
+  <div class="col stack"><ol class="steps" start="3"><li>Play slices 0 to 3 in order. Then play 4 random slices from 4, 5, 6, and 7. Keep the pitch of every slice the same.</li></ol></div>
+  <x-play name="t3" label="your answer">s("brk").fit() // replace this</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t3s" label="solution">s("brk").fit().slice(8, "0 1 2 3 [4|5|6|7]*4")</x-play><p class="muted"><code>slice</code> after <code>fit</code> keeps the pitch. <code>splice</code> changes the pitch when step lengths differ.</p></div></details>
+
+  <div class="recall">
+    <h3>Explain it back</h3>
+    <p>Answer in one or two sentences each. Send your answers in the chat.</p>
+    <ol class="steps">
+      <li>Why does <code>s("brk")</code> overlap itself at the default tempo?</li>
+      <li>What is the difference in event order between <code>chop</code> and <code>striate</code>?</li>
+      <li>When do you choose <code>splice</code> instead of <code>fit().slice</code>?</li>
+    </ol>
+  </div>
+</section>
+
+<section id="cheat">
+  <span class="eyebrow">Summary</span>
+  <h2>Cheat sheet</h2>
+  <div class="tablebox">
+    <table class="cheat">
+      <thead><tr><th>Write</th><th>Effect</th></tr></thead>
+      <tbody>
+        <tr><td><code>.fit()</code></td><td>speed so the sample fills its event; pitch follows the tempo</td></tr>
+        <tr><td><code>.loopAt(2)</code></td><td>stretch the sample over 2 cycles; the pattern plays 2× slower</td></tr>
+        <tr><td><code>.chop(8)</code></td><td>cut each event into 8 slices, in place, in order</td></tr>
+        <tr><td><code>.striate(8)</code></td><td>play the whole pattern 8 times; each pass plays the next slice of every sample</td></tr>
+        <tr><td><code>.slice(8, "0 2 1 3")</code></td><td>play the named slices; the index pattern sets the rhythm; speed unchanged</td></tr>
+        <tr><td><code>.splice(8, "0 [1 2]")</code></td><td>like slice, and each slice is stretched to fill its step</td></tr>
+        <tr><td><code>"[0|2|4]*8"</code> · <code>irand(8).segment(8)</code></td><td>random slice indexes</td></tr>
+        <tr><td><code>.begin(.5)</code> · <code>.end(.75)</code></td><td>play one part of the file by hand (lesson 9)</td></tr>
+        <tr><td><code>.clip(1)</code></td><td>stop each slice at the end of its step</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>

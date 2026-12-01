@@ -1,0 +1,109 @@
+<!--page
+{"title": "Training Grounds", "lede": "Random exercises that check themselves. The page compares the events that your code makes with the events of a target pattern. Any code that makes the same events passes."}
+-->
+<style>
+.tg-bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: end; background: var(--sunk); border: 1px solid var(--line); border-radius: var(--r-panel); padding: 14px 16px; }
+.tg-bar label { display: flex; flex-direction: column; gap: 4px; font: 600 0.84rem var(--f-ui); color: var(--muted); }
+.tg-bar select { font: 0.92rem var(--f-ui); padding: 7px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); }
+.tg-bar .chk { flex-direction: row; align-items: center; gap: 6px; font: 600 0.92rem var(--f-ui); color: var(--ink); padding-bottom: 8px; }
+.tg-stats { display: flex; gap: 8px; margin-left: auto; font: 600 0.78rem var(--f-ui); color: var(--muted); padding-bottom: 4px; }
+.tg-stats span { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+/* counters as seven-segment style readouts on a recessed screen */
+.tg-stats b { display: block; min-width: 3.2ch; text-align: right; padding: 2px 8px; border-radius: var(--r-key); background: var(--screen); border: 1px solid var(--line);
+  font: 600 1.25rem var(--f-mono); color: var(--accent); font-variant-numeric: tabular-nums; }
+.tg-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel); padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.tg-head { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; }
+.tg-head h2 { font-size: 1.4rem; }
+.tg-head span { font: 600 0.82rem var(--f-ui); color: var(--muted); }
+.tg-label { font: 700 0.9rem var(--f-ui); color: var(--ink); }
+.tg-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#tg-feedback { font-size: 0.95rem; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+#tg-feedback:empty { display: none; }
+#tg-feedback[data-kind="ok"] { color: var(--ok); }
+#tg-feedback[data-kind="bad"] { color: var(--ink); }
+#tg-feedback[data-kind="bad"] b { color: var(--bad); }
+#tg-hint { border-left: 3px solid var(--c-tone); padding-left: 12px; font-size: 0.92rem; }
+#tg-options { display: flex; flex-direction: column; gap: 8px; }
+.tg-qcode { font: 600 0.95rem var(--f-mono); background: var(--sunk); padding: 8px 12px; border-radius: 6px; overflow-x: auto; white-space: pre; }
+#tg-editor .ex-head .open { display: none; }
+</style>
+
+<section id="tg">
+  <div class="tg-bar">
+    <label for="tg-type">Exercise type
+      <select id="tg-type">
+        <option value="mixed">Mixed</option>
+        <option value="rhythm">Match the rhythm</option>
+        <option value="predict">Predict the diagram</option>
+        <option value="transform">Transform it</option>
+        <option value="melody">Match the melody</option>
+        <option value="fix">Fix the bug</option>
+      </select></label>
+    <label for="tg-diff">Difficulty
+      <select id="tg-diff">
+        <option value="lessons">From my finished lessons</option>
+        <option value="easy">Easy</option>
+        <option value="medium">Medium</option>
+        <option value="hard">Hard</option>
+      </select></label>
+    <label class="chk" for="tg-ear"><input type="checkbox" id="tg-ear"> Ear mode</label>
+    <button class="btn play" type="button" id="tg-new">New exercise</button>
+    <div class="tg-stats" aria-live="polite"><span><b id="tg-solved">0</b>solved</span><span><b id="tg-streak">0</b>streak</span><span><b id="tg-best">0</b>best</span></div>
+  </div>
+
+  <div class="tg-card">
+    <div class="tg-head"><h2 id="tg-kind">Loading…</h2><span id="tg-seed"></span></div>
+    <p id="tg-prompt">The Strudel engine is loading. The first exercise appears when it is ready.</p>
+
+    <div id="tg-target-wrap" class="stack" style="gap:6px">
+      <span class="tg-label">Target</span>
+      <div class="diagram scroll" id="tg-target"></div>
+    </div>
+    <div class="tg-row">
+      <button class="btn" type="button" id="tg-play-target"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Play target</button>
+      <button class="btn" type="button" id="tg-reveal" hidden>Reveal the target diagram</button>
+    </div>
+
+    <div class="tg-qcode" id="tg-qcode" hidden></div>
+    <div id="tg-options" hidden></div>
+
+    <div id="tg-editor">
+      <x-play name="tg" label="your answer · Ctrl+Enter plays · Ctrl+S checks">s("bd")</x-play>
+    </div>
+    <div class="tg-row">
+      <button class="btn play" type="button" id="tg-check">Check my answer</button>
+      <button class="btn" type="button" id="tg-play-mine"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Play mine</button>
+      <button class="btn" type="button" id="tg-stop" aria-label="Stop"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg>Stop</button>
+    </div>
+    <div class="ex-foot" id="tg-err"></div>
+
+    <div id="tg-feedback" aria-live="polite"></div>
+    <div id="tg-mine-wrap" class="stack" style="gap:6px" hidden>
+      <span class="tg-label">Your pattern</span>
+      <div class="diagram scroll" id="tg-mine"></div>
+    </div>
+    <p id="tg-hint" hidden></p>
+    <div id="tg-solution" hidden><button class="btn" type="button" id="tg-show-sol">Show a solution (resets the streak)</button></div>
+  </div>
+</section>
+
+<section id="how">
+    <h2>Rules of the Training Grounds</h2>
+  <div class="tablebox col">
+    <table class="cheat">
+      <thead><tr><th>Type</th><th>Your task</th><th>Lessons</th></tr></thead>
+      <tbody>
+        <tr><td>Match the rhythm</td><td>Write <code>s("…")</code> that makes the target events.</td><td>1–6</td></tr>
+        <tr><td>Predict the diagram</td><td>Read the code. Pick the diagram that it makes.</td><td>1–6</td></tr>
+        <tr><td>Transform it</td><td>Add one transformation to the starter code.</td><td>19–20</td></tr>
+        <tr><td>Match the melody</td><td>Write notes or scale degrees that make the target notes.</td><td>12–14</td></tr>
+        <tr><td>Fix the bug</td><td>Find the mistake in the code. Correct it.</td><td>7, 8, 17</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="col stack">
+    <p>The check compares start, end, and sound or pitch for every event. Many different answers can pass. For example, <code>s("bd bd")</code> and <code>s("bd*2")</code> make the same events.</p>
+    <p>After two wrong answers, you get a hint. After three, you can show a solution. "From my finished lessons" uses the lessons that you marked as done. With no finished lessons, it uses easy rhythm, prediction, and transformation exercises.</p>
+    <p class="muted">Ear mode hides the target diagram. Listen to the target, then write it. Ear mode applies to rhythm and melody exercises.</p>
+  </div>
+</section>

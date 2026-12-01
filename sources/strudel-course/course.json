@@ -1,0 +1,47 @@
+{
+  "title": "Strudel Course",
+  "modules": [
+    { "id": 1, "title": "Time", "lessons": [
+      { "n": 1, "slug": "cycles-and-tempo", "title": "Cycles and Tempo", "links": ["tidalcycles", "tempo-and-bpm"] },
+      { "n": 2, "slug": "subdivision-and-polyrhythm", "title": "Subdivision and Polyrhythm", "links": ["polyrhythm", "tuplets"] }
+    ]},
+    { "id": 2, "title": "Mini-notation", "lessons": [
+      { "n": 3, "slug": "steps-rests-groups", "title": "Steps, Rests, and Groups", "links": [] },
+      { "n": 4, "slug": "speed-and-alternation", "title": "Speed and Alternation", "links": [] },
+      { "n": 5, "slug": "stacks-polymeter-euclid", "title": "Stacks, Polymeter, and Euclid", "links": ["polymeter", "euclidean-rhythm"] },
+      { "n": 6, "slug": "randomness-in-mini-notation", "title": "Randomness in Mini-notation", "links": ["pseudorandom-numbers"] }
+    ]},
+    { "id": 3, "title": "Code", "lessons": [
+      { "n": 7, "slug": "how-strudel-reads-code", "title": "How Strudel Reads Your Code", "links": ["javascript-method-chaining", "javascript-arrow-functions", "transpilers"] },
+      { "n": 8, "slug": "layers-and-blocks", "title": "Layers and Blocks", "links": [] }
+    ]},
+    { "id": 4, "title": "Sound sources", "lessons": [
+      { "n": 9, "slug": "samples-and-banks", "title": "Samples and Banks", "links": ["audio-sampling"] },
+      { "n": 10, "slug": "slicing-breakbeats", "title": "Slicing Breakbeats", "links": ["breakbeats", "granular-synthesis"] },
+      { "n": 11, "slug": "synth-voices", "title": "Synth Voices", "links": ["oscillators", "fm-synthesis", "subtractive-synthesis"] }
+    ]},
+    { "id": 5, "title": "Pitch and harmony", "lessons": [
+      { "n": 12, "slug": "notes-and-scales", "title": "Notes and Scales", "links": ["music-scales", "midi", "modes"] },
+      { "n": 13, "slug": "chords-and-voicings", "title": "Chords and Voicings", "links": ["chord-voicings", "arpeggios"] },
+      { "n": 14, "slug": "melodic-devices", "title": "Melodic Devices", "links": ["counterpoint", "basslines"] }
+    ]},
+    { "id": 6, "title": "Synthesis and effects", "lessons": [
+      { "n": 15, "slug": "filters-and-envelopes", "title": "Filters and Envelopes", "links": ["audio-filters", "adsr-envelope"] },
+      { "n": 16, "slug": "effects-and-mixing", "title": "Effects and Mixing", "links": ["reverb", "delay-effect", "distortion", "mixing"] }
+    ]},
+    { "id": 7, "title": "Modulation", "lessons": [
+      { "n": 17, "slug": "structure-and-arithmetic", "title": "Structure and Arithmetic", "links": [] },
+      { "n": 18, "slug": "signals-and-chance", "title": "Signals and Chance", "links": ["lfo", "perlin-noise", "pseudorandom-numbers"] }
+    ]},
+    { "id": 8, "title": "Transformations", "lessons": [
+      { "n": 19, "slug": "time-transformations", "title": "Time Transformations", "links": ["swing-rhythm"] },
+      { "n": 20, "slug": "conditional-and-stereo", "title": "Conditional and Stereo Transformations", "links": ["stereo-imaging"] }
+    ]},
+    { "id": 9, "title": "Composition", "lessons": [
+      { "n": 21, "slug": "song-form", "title": "Song Form", "links": ["song-structure", "arrangement"] }
+    ]},
+    { "id": 10, "title": "Performance", "lessons": [
+      { "n": 22, "slug": "live-performance", "title": "Live Performance", "links": ["live-coding", "algorave", "midi", "osc-protocol"] }
+    ]}
+  ]
+}

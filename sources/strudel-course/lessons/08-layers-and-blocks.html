@@ -1,0 +1,300 @@
+<!--lesson
+{
+  "lede": "A track has many parts. Strudel gives you five ways to combine patterns: the comma, <code>stack</code>, <code>cat</code>, <code>seq</code>, and blocks. This lesson shows what each one does to time, and when to choose it.",
+  "objectives": [
+    "Explain why only the last expression plays, and what happens to code outside blocks.",
+    "Write a track as <code>$:</code> blocks and as named blocks, and mute or solo one block.",
+    "Combine patterns with <code>stack</code>, <code>cat</code>, and <code>seq</code>, and predict the diagram of each.",
+    "Choose between a comma, <code>stack</code>, and blocks with a rule of thumb.",
+    "Apply one transformation to every block with <code>all</code>."
+  ],
+  "builds_on": [3, 7],
+  "recall": "The editor plays the value of the last expression, so two plain lines give one part. Each line that starts with $: or a name and a colon is a block, and all blocks play together. When blocks exist, the editor ignores expressions outside them. A _ at the start or end of a label mutes the block; a label that starts with a capital S solos it. Two blocks with one name: only the second plays. stack plays patterns together, cat plays one per cycle like <…>, and seq squeezes them into one cycle like […]. all(f) applies f to the whole stack of blocks."
+}
+-->
+
+<section id="last">
+  <span class="eyebrow">1 · The rule</span>
+  <h2>The editor plays one value</h2>
+  <div class="col stack">
+    <p>The editor runs all your code. Then it takes the value of the last expression. It plays that value if it is a pattern. Every earlier pattern is made and then thrown away. There is no error and no warning.</p>
+  </div>
+  <figure class="stack">
+    <div class="diagram">
+      <div class="stack" style="gap:8px;font:0.84rem var(--f-mono)">
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px;align-items:center"><code style="opacity:.45">s("bd*4")</code><span class="muted">made, discarded</span></div>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px;align-items:center"><code style="opacity:.45">s("[~ cp]*2")</code><span class="muted">made, discarded</span></div>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px;align-items:center"><code style="box-shadow:inset 3px 0 0 var(--accent)">s("hh*8")</code><span style="color:var(--accent);font-weight:600">plays</span></div>
+      </div>
+    </div>
+    <figcaption>This is plain JavaScript behavior. A line such as <code>s("bd*4")</code> is an expression statement. Its value goes nowhere.</figcaption>
+  </figure>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>Three expressions</span>
+      <x-play name="l1" label="you hear the hi-hats only">s("bd*4")
+s("[~ cp]*2")
+s("hh*8")</x-play>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>One expression that holds all three</span>
+      <x-play name="l2" label="all three play">stack(
+  s("bd*4"),
+  s("[~ cp]*2"),
+  s("hh*8")
+)</x-play>
+    </div>
+  </div>
+  <div class="col"><p class="muted">A <code>const</code> line is not an expression with a value to play. You can put consts before the last expression. Lesson 7 used this.</p></div>
+</section>
+
+<section id="blocks">
+  <span class="eyebrow">2 · Blocks</span>
+  <h2>One block per part</h2>
+  <div class="col stack">
+    <p>A line that starts with <code>$:</code> starts a <b>block</b>. The block continues until the next label. Each block is one pattern with its own chain. When you press Play, the editor stacks all blocks and plays the stack.</p>
+  </div>
+  <figure class="stack">
+    <div class="scroll">
+      <div class="flow">
+        <div class="node"><h4><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Blocks</h4><code>$: s("bd*4")</code><code>$: s("hh*8")</code><code>$: note("c2").s("sawtooth")</code><small>each block is a full chain</small></div>
+        <div class="wire"><svg viewBox="0 0 34 14"><path d="M0 7h26" stroke-width="2"/><path d="M26 2l8 5-8 5z" stroke="none"/></svg></div>
+        <div class="node"><h4><svg viewBox="0 0 24 24"><path d="M4 8h16M4 12h16M4 16h16"/><path d="M2 4h20v16H2z"/></svg>Mute and solo</h4><code>_$: …</code> <code>S$: …</code><small>muted blocks leave; a solo removes the others</small></div>
+        <div class="wire"><svg viewBox="0 0 34 14"><path d="M0 7h26" stroke-width="2"/><path d="M26 2l8 5-8 5z" stroke="none"/></svg></div>
+        <div class="node"><h4><svg viewBox="0 0 24 24"><path d="M3 7h18v4H3zM3 13h18v4H3z"/></svg>stack</h4><code>stack(…blocks)</code><small>one pattern</small></div>
+        <div class="wire"><svg viewBox="0 0 34 14"><path d="M0 7h26" stroke-width="2"/><path d="M26 2l8 5-8 5z" stroke="none"/></svg></div>
+        <div class="node"><h4><svg viewBox="0 0 24 24"><path d="M12 4v16M5 11l7-7 7 7"/></svg>all(…)</h4><code>all(x =&gt; x.room(.3))</code><small>applied to the stack last</small></div>
+      </div>
+    </div>
+    <figcaption>The order of the blocks in the code does not change the sound. All blocks start together on cycle 0.</figcaption>
+  </figure>
+  <x-play name="b1" label="three blocks">setcpm(120/4)
+$: s("bd*4, [~ cp]*2")
+$: s("hh*8").gain(.5)
+$: n("0 0 3 [5 3]").scale("C2:minor").s("sawtooth")
+  .lpf(800).decay(.15).sustain(0)</x-play>
+  <div class="warn"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg><div>When at least one block exists, the editor ignores every expression outside a block. A pattern on its own line between blocks plays nothing. Give it a label too.</div></div>
+
+  <div class="col stack">
+    <h3>Named blocks</h3>
+    <p>Instead of <code>$</code>, you can write a name: <code>drums:</code>, <code>bass:</code>. A name makes the code easier to scan during a performance. It works like <code>$:</code>.</p>
+  </div>
+  <x-play name="b2" label="named blocks">drums: s("bd*4, [~ cp]*2, hh*8").gain(.8)
+bass: note("<c2 c2 eb2 g1>*8").s("sawtooth").lpf(600).decay(.12).sustain(0)
+pad: note("<[c4,eb4,g4] [ab3,c4,eb4]>").s("triangle").attack(.3).release(1).gain(.3)</x-play>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>Two blocks, one name</span>
+      <x-play name="b3" label="the kick is gone">drums: s("bd*4")
+drums: s("hh*8")</x-play>
+      <p class="muted" style="font-size:.9rem">A name is a key. The second <code>drums</code> replaces the first. <code>$:</code> never has this problem, because the editor numbers each <code>$</code> block.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>Unique names</span>
+      <x-play name="b4" label="both play">kick: s("bd*4")
+hats: s("hh*8")</x-play>
+      <p class="muted" style="font-size:.9rem">Each name must be unique in the code.</p>
+    </div>
+  </div>
+</section>
+
+<section id="mute">
+  <span class="eyebrow">3 · Mute and solo</span>
+  <h2>Switch parts off without deleting them</h2>
+  <div class="col"><p>The label controls if a block plays. Edit one character, then press <kbd>Ctrl</kbd>+<kbd>Enter</kbd>. The code of the block stays in place for later.</p></div>
+  <div class="tablebox col">
+    <table>
+      <thead><tr><th>Label</th><th>Effect</th></tr></thead>
+      <tbody>
+        <tr><td><code>$:</code> · <code>bass:</code></td><td>Plays.</td></tr>
+        <tr><td><code>_$:</code> · <code>_bass:</code> · <code>bass_:</code></td><td>Muted. A <code>_</code> at the start or the end of the label silences the block.</td></tr>
+        <tr><td><code>S$:</code> · <code>Sbass:</code></td><td>Solo. Only blocks whose label starts with a capital <code>S</code> play.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <x-play name="m1" label="mute: delete the _ to hear the clap">$: s("bd*4")
+$: s("hh*8").gain(.5)
+_$: s("[~ cp]*2")</x-play>
+  <x-play name="m2" label="solo: only Sbass plays">drums: s("bd*4, hh*8")
+Sbass: note("c2 [~ c2] eb2 g1").s("sawtooth").lpf(700)
+pad: note("[c4,eb4,g4]").s("triangle").gain(.3)</x-play>
+  <div class="warn"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg><div>The solo rule checks only the first letter. A block named <code>Snare:</code> or <code>Synth:</code> is a solo, and every other block goes silent. Start block names with a lowercase letter.</div></div>
+</section>
+
+<section id="combine">
+  <span class="eyebrow">4 · Functions that combine</span>
+  <h2>stack, cat, and seq</h2>
+  <div class="col"><p>Blocks combine whole parts. Inside one expression, three functions combine patterns. Each one matches a mini-notation symbol from lessons 3 and 4. The difference is what each function does with time.</p></div>
+  <div class="ops">
+    <div class="op"><div class="sym" style="font-size:.9rem">stack</div><div class="what"><code>stack(s("bd*2"), s("hh*3"))</code><span>At the same time. Same as the comma: <code>"bd*2, hh*3"</code>.</span></div><div class="scroll"><x-strip cycles="2">stack(s("bd*2"), s("hh*3"))</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">cat</div><div class="what"><code>cat(s("bd*2"), s("hh*3"))</code><span>One pattern per cycle, in turn. Same as <code>"&lt;[bd*2] [hh*3]&gt;"</code>. Alias: <code>slowcat</code>.</span></div><div class="scroll"><x-strip cycles="2">cat(s("bd*2"), s("hh*3"))</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">seq</div><div class="what"><code>seq(s("bd*2"), s("hh*3"))</code><span>All patterns squeezed into one cycle. Same as <code>"[bd*2] [hh*3]"</code>. Alias: <code>fastcat</code>.</span></div><div class="scroll"><x-strip cycles="2">seq(s("bd*2"), s("hh*3"))</x-strip></div></div>
+  </div>
+  <div class="col stack">
+    <p>Each argument keeps its own subdivision. In the <code>seq</code> row, <code>bd*2</code> fills the first half of the cycle and <code>hh*3</code> fills the second half.</p>
+    <h3>Why use a function when mini-notation does the same?</h3>
+    <p>A mini-notation string holds values for one control. A function can join patterns with different controls and different chains. This <code>cat</code> plays a drum cycle, then a synth cycle:</p>
+  </div>
+  <x-play name="c1" label="cat across different controls" strip="2">cat(
+  s("bd [~ bd] sd ~"),
+  note("c3 eb3 g3 bb3").s("sawtooth").lpf(1200)
+)</x-play>
+  <div class="col"><p class="muted">Use <code>silence</code> for an empty part. <code>cat(s("bd*4"), silence)</code> plays the kick in cycle 0, 2, 4, and so on.</p></div>
+  <div class="diagram scroll"><x-strip cycles="4">cat(s("bd*4"), silence)</x-strip></div>
+</section>
+
+<section id="choose">
+  <span class="eyebrow">5 · Choose</span>
+  <h2>Comma, stack, or blocks</h2>
+  <div class="col"><p>All three play layers at the same time. They differ in what the layers can share.</p></div>
+  <div class="tablebox">
+    <table>
+      <thead><tr><th>Tool</th><th>The layers share</th><th>Choose it when</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td>Comma in a string</td><td>One control and the whole chain after it.</td><td>A drum kit on one line.</td><td><code>s("bd*4, hh*8")</code></td></tr>
+        <tr><td><code>stack(a, b)</code></td><td>The chain after <code>stack(…)</code>. Each argument also has its own chain.</td><td>Layers that need one shared effect or transformation.</td><td><code>stack(s("bd*4"), note("c2").s("sawtooth")).lastOf(4, ply(2))</code></td></tr>
+        <tr><td>Blocks</td><td>Nothing, except <code>all(…)</code>.</td><td>The separate parts of a track. You can mute each one.</td><td><code>drums:</code> <code>bass:</code> <code>pad:</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="rule col">One block per instrument. Inside a block, use a comma for sounds of one kind and <code>stack</code> for layers that share a chain.</p>
+  <div class="pair">
+    <div class="panel">
+      <span class="eyebrow">shared chain with stack</span>
+      <x-play name="s1" label="one fill for both layers">stack(
+  s("bd*2 sd"),
+  note("c2 [~ c2] eb2").s("sawtooth").lpf(600)
+).lastOf(4, ply(2))</x-play>
+      <p class="muted" style="font-size:.9rem">The fill in cycle 3 hits the drums and the bass together.</p>
+    </div>
+    <div class="panel">
+      <span class="eyebrow">separate chains with blocks</span>
+      <x-play name="s2" label="only the drums get the fill">$: s("bd*2 sd").lastOf(4, ply(2))
+$: note("c2 [~ c2] eb2").s("sawtooth").lpf(600)</x-play>
+      <p class="muted" style="font-size:.9rem">The bass stays the same in every cycle.</p>
+    </div>
+  </div>
+</section>
+
+<section id="all">
+  <span class="eyebrow">6 · Global changes</span>
+  <h2>all: one function for every block</h2>
+  <div class="col stack">
+    <p><code>all</code> is an editor function. It takes a function. The editor applies it to the stack of all blocks, after it builds the stack. Use it for a change that must hit every part: more reverb, a tempo jump, a fade.</p>
+    <p>You can write <code>all</code> anywhere in the code. This course puts it on the first line, so you see it at once.</p>
+  </div>
+  <x-play name="a1" label="all blocks get reverb and a fill">all(x => x.room(.4).lastOf(4, ply(2)))
+$: s("bd*4, [~ cp]*2")
+$: s("hh*8").gain(.4)
+$: note("<c2 eb2 f2 g1>*4").s("sawtooth").lpf(700).decay(.2).sustain(0)</x-play>
+  <div class="col"><p class="muted"><code>all</code> exists in the editor only. It does not exist inside a pattern chain. Each new evaluation resets it. Delete the line to remove its effect.</p></div>
+</section>
+
+<section id="track">
+  <span class="eyebrow">7 · Complete example</span>
+  <h2>A track you can perform</h2>
+  <div class="col"><p>This track uses named blocks, one muted block, shared consts, <code>cat</code> for a two-cycle phrase, and <code>all</code>. Remove the <code>_</code> from <code>_lead</code> to bring the lead in. Then add an <code>S</code> to <code>bass</code> to hear it alone.</p></div>
+  <x-play name="track" label="strudel.cc · full editor contents">setcpm(124/4)
+const key = "C2:minor"
+all(x => x.room(.25))
+
+drums: s("bd*4, [~ cp]*2, hh*8").gain(.85)
+  .lastOf(8, ply(2))
+
+bass: n(cat("0 0 3 5", "0 0 -2 -3").fast(2)).scale(key)
+  .s("sawtooth").lpf(700).lpq(6)
+  .decay(.13).sustain(0)
+
+chords: stack(
+  n("<[0,2,4] [-2,0,3]>").scale("C4:minor"),
+  n("<[7] [5]>").scale("C3:minor")
+).s("triangle").attack(.2).release(.8).gain(.3)
+
+_lead: n("[0 2 4 7]*2").scale("C4:minor")
+  .s("square").lpf(1600).decay(.1).sustain(0).gain(.2)</x-play>
+</section>
+
+<section id="practice">
+  <span class="eyebrow">8 · Practice</span>
+  <h2>Check yourself</h2>
+  <x-quiz answer="1" cycles="2" fb="seq puts both patterns into one cycle. Each one gets half of it.">
+    <q>seq(s("bd sd"), s("hh*3"))</q>
+    <o>cat(s("bd sd"), s("hh*3"))</o>
+    <o>seq(s("bd sd"), s("hh*3"))</o>
+    <o>stack(s("bd sd"), s("hh*3"))</o>
+  </x-quiz>
+  <x-quiz answer="2" cycles="2" fb="cat plays one argument per cycle: the kick pattern in cycle 0, the hats in cycle 1.">
+    <q>cat(s("bd*2"), s("hh*4"))</q>
+    <o>s("bd*2, hh*4")</o>
+    <o>s("[bd*2] [hh*4]")</o>
+    <o>cat(s("bd*2"), s("hh*4"))</o>
+  </x-quiz>
+  <x-mcq answer="1" fb="When a block exists, the editor plays only the stack of blocks. The unlabeled line is ignored.">
+    <q>What plays?<br><code>$: s("bd*4")</code><br><code>s("hh*8")</code><br><code>$: s("[~ cp]*2")</code></q>
+    <o why="The middle line has no label, so the editor ignores it.">Kick, hi-hats, and clap.</o>
+    <o>Kick and clap.</o>
+    <o why="That is the rule without blocks. With blocks, the stack of blocks plays.">Only the clap, because it is last.</o>
+  </x-mcq>
+  <x-mcq answer="2" fb="The solo rule checks the first letter. Synth starts with a capital S, so it is a solo.">
+    <q>You have three blocks: <code>drums:</code>, <code>bass:</code>, and <code>Synth:</code>. What plays?</q>
+    <o why="A capital S at the start makes a solo.">All three.</o>
+    <o why="Muting needs a _ in the label.">Drums and bass. Synth is muted.</o>
+    <o>Only Synth.</o>
+  </x-mcq>
+
+  <div class="col stack" style="margin-top:12px"><h3>Write it yourself</h3>
+    <ol class="steps"><li>Only the hi-hats play. Change the code so that all three parts play. Keep three lines.</li></ol></div>
+  <x-play name="t1" label="your answer">s("bd*4")
+s("hh*8").gain(.5)
+s("[~ cp]*2")</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t1s" label="solution">$: s("bd*4")
+$: s("hh*8").gain(.5)
+$: s("[~ cp]*2")</x-play></div></details>
+
+  <div class="col stack"><ol class="steps" start="2"><li>Make a loop of three cycles with <code>cat</code>: a kick cycle, a snare-roll cycle, and a synth cycle.</li></ol></div>
+  <x-play name="t2" label="your answer">cat(s("bd*4"))</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t2s" label="solution" strip="3">cat(
+  s("bd*4"),
+  s("sd*8").gain("[.4 .6 .8 1]*2"),
+  note("c3 eb3 g3 bb3").s("sawtooth").lpf(1200)
+)</x-play></div></details>
+
+  <div class="col stack"><ol class="steps" start="3"><li>Add one line that gives every block a delay. Do not change the blocks.</li></ol></div>
+  <x-play name="t3" label="your answer">$: s("bd ~ sd ~")
+$: note("c4 eb4 g4 ~").s("square").lpf(1500).gain(.3)</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t3s" label="solution">all(x => x.delay(.4))
+$: s("bd ~ sd ~")
+$: note("c4 eb4 g4 ~").s("square").lpf(1500).gain(.3)</x-play></div></details>
+
+  <div class="recall">
+    <h3>Explain it back</h3>
+    <ol class="steps">
+      <li>Why does a plain pattern line between two <code>$:</code> blocks play nothing?</li>
+      <li>What is the difference in time between <code>cat(a, b)</code> and <code>seq(a, b)</code>? Which mini-notation symbol matches each?</li>
+      <li>When do you choose <code>stack</code> inside a block over two separate blocks?</li>
+    </ol>
+    <p class="muted">Send your answers in the chat.</p>
+  </div>
+</section>
+
+<section id="cheat">
+  <span class="eyebrow">Summary</span>
+  <h2>Cheat sheet</h2>
+  <div class="tablebox">
+    <table class="cheat">
+      <thead><tr><th>Write</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td>two plain lines</td><td>Only the last expression plays.</td></tr>
+        <tr><td><code>$: …</code></td><td>A block. All blocks play together. Code outside blocks is ignored.</td></tr>
+        <tr><td><code>name: …</code></td><td>A named block. Names must be unique.</td></tr>
+        <tr><td><code>_$:</code> · <code>_name:</code> · <code>name_:</code></td><td>Mute the block.</td></tr>
+        <tr><td><code>S$:</code> · <code>Sname:</code></td><td>Solo the block. Any label with a capital S first is a solo.</td></tr>
+        <tr><td><code>stack(a, b)</code></td><td>Same time. Like <code>"a, b"</code>.</td></tr>
+        <tr><td><code>cat(a, b)</code> · <code>slowcat</code></td><td>One per cycle. Like <code>"&lt;a b&gt;"</code>.</td></tr>
+        <tr><td><code>seq(a, b)</code> · <code>fastcat</code></td><td>All in one cycle. Like <code>"a b"</code>.</td></tr>
+        <tr><td><code>silence</code></td><td>An empty pattern.</td></tr>
+        <tr><td><code>all(x =&gt; …)</code></td><td>Editor function. Applies to the stack of all blocks.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>

@@ -1,0 +1,1235 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Strudel 22 Live Performance</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Strudel Course — "drum machine front panel".
+   Light: the silver 909 panel. Dark: the charcoal 808 body. Accents are the 808 step-key colors.
+   Every event color means one sound on every diagram: kick red, snare orange, hi-hat mustard/yellow,
+   clap graphite/off-white, notes blue-grey. The course itself is a 22-step sequencer (.seq).
+   Layout: one left-aligned reading column (serif); diagrams, players, and tables break out wider. */
+:root {
+  --paper: #e3e5e1; --surface: #f7f8f5; --sunk: #d9dcd7; --screen: #eef0ec; --ink: #1f2326; --muted: #565d61; --line: #bcc2be;
+  --accent: #c9372c; --accent-ink: #ffffff; --led: #ff4a36; --led-off: #9aa19c;
+  --k1: #c9372c; --k2: #d8711f; --k3: #b38a12; --k4: #e9e7df; --k4-ink: #1f2326;
+  --c-bd: #c9372c; --c-sd: #d8711f; --c-hh: #a6810f; --c-oh: #5e7a83; --c-cp: #2f3a40; --c-tone: #33617f;
+  --ok: #2c7a3c; --bad: #b8281d; --ev-ink: #ffffff;
+  --code-str: #a3361f; --code-fn: #2f5d80; --code-num: #8a6b0a; --code-com: #7b8186;
+  --f-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif;
+  --f-ui: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --r-key: 3px; --r-panel: 6px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #2a2b2d; --surface: #333437; --sunk: #232426; --screen: #1d1e20; --ink: #ece9e2; --muted: #aaa69f; --line: #48494d;
+  --accent: #f0533f; --accent-ink: #1d1e20; --led: #ff5a44; --led-off: #55565a;
+  --k1: #f0533f; --k2: #f39a3d; --k3: #edc23b; --k4: #ece9e2; --k4-ink: #1d1e20;
+  --c-bd: #f0533f; --c-sd: #f39a3d; --c-hh: #edc23b; --c-oh: #9db7bf; --c-cp: #ece9e2; --c-tone: #7fb0d6;
+  --ok: #7fcf8a; --bad: #ff7b6b; --ev-ink: #1d1e20;
+  --code-str: #f39a3d; --code-fn: #8ec0e6; --code-num: #edc23b; --code-com: #85878c; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --paper: #2a2b2d; --surface: #333437; --sunk: #232426; --screen: #1d1e20; --ink: #ece9e2; --muted: #aaa69f; --line: #48494d;
+  --accent: #f0533f; --accent-ink: #1d1e20; --led: #ff5a44; --led-off: #55565a;
+  --k1: #f0533f; --k2: #f39a3d; --k3: #edc23b; --k4: #ece9e2; --k4-ink: #1d1e20;
+  --c-bd: #f0533f; --c-sd: #f39a3d; --c-hh: #edc23b; --c-oh: #9db7bf; --c-cp: #ece9e2; --c-tone: #7fb0d6;
+  --ok: #7fcf8a; --bad: #ff7b6b; --ev-ink: #1d1e20;
+  --code-str: #f39a3d; --code-fn: #8ec0e6; --code-num: #edc23b; --code-com: #85878c; color-scheme: dark }
+
+/* ---------- base type: serif reading text, expanded grotesk headings, mono for code only ---------- */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; } /* local pages have no host reset; component display rules must not beat hidden */
+body { background: var(--paper); color: var(--ink); font: 400 17px/1.62 var(--f-body); margin: 0; font-optical-sizing: auto; -webkit-font-smoothing: antialiased; }
+.page { max-width: 1060px; margin: 0 auto; padding-block: 0 120px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.col { max-width: 40em; }
+h1, h2, h3, h4 { font-family: var(--f-display); font-stretch: 118%; text-wrap: balance; margin: 0; color: var(--ink); }
+h1 { font-size: clamp(2.3rem, 5.6vw, 3.9rem); line-height: 1.02; font-weight: 800; letter-spacing: -0.015em; }
+h2 { font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.12; font-weight: 750; }
+h3 { font-size: 1.15rem; line-height: 1.25; font-weight: 700; }
+p { margin: 0; }
+.stack { display: flex; flex-direction: column; gap: 18px; }
+section { padding-top: 76px; display: flex; flex-direction: column; gap: 22px; }
+code, .mono { font-family: var(--f-mono); font-size: 0.84em; }
+p code, li code, td code, figcaption code { background: var(--sunk); padding: 1px 5px; border-radius: var(--r-key); }
+a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+a[data-topic]:not([href]) { color: inherit; text-decoration: underline dotted var(--muted); }
+.muted { color: var(--muted); }
+figure { margin: 0; }
+figcaption { font-size: 0.92rem; color: var(--muted); max-width: 40em; font-style: italic; }
+b, strong { font-weight: 600; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Section labels. gen.mjs turns "3 · Label" into a numbered step key plus the label:
+   the number is a real sequence (sections of the lesson), colored in 808 groups of four. */
+.eyebrow { font: 600 0.92rem/1.2 var(--f-ui); color: var(--muted); display: inline-flex; align-items: center; gap: 10px; letter-spacing: 0; }
+.eyebrow .key { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; border-radius: var(--r-key);
+  font: 700 0.8rem var(--f-ui); font-stretch: 100%; color: var(--accent-ink); background: var(--k, var(--k1)); box-shadow: inset 0 -3px 0 rgba(0,0,0,.18); }
+.eyebrow .key.g2 { --k: var(--k2); } .eyebrow .key.g3 { --k: var(--k3); color: var(--ev-ink); }
+.eyebrow .key.g4 { --k: var(--k4); color: var(--k4-ink); box-shadow: inset 0 -3px 0 rgba(0,0,0,.12), inset 0 0 0 1px var(--line); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .eyebrow .key.g3 { color: var(--accent-ink); } }
+
+/* ---------- primer hero bits (kept for the primer page) ---------- */
+.hero { padding-top: 56px; display: grid; gap: 28px; }
+.hero-lede { font-size: 1.2rem; line-height: 1.55; max-width: 36em; }
+.lineage { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font: 0.86rem var(--f-ui); color: var(--muted); }
+.lineage b { color: var(--ink); background: var(--surface); border: 1px solid var(--line); padding: 4px 10px; border-radius: var(--r-key); font-weight: 600; }
+.lineage span.arrow { color: var(--accent); }
+nav.toc { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 0.9rem var(--f-ui); }
+nav.toc a { color: var(--muted); text-decoration: none; }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--accent); }
+
+/* ---------- timing strip: the step-sequencer grid ---------- */
+.strip { position: relative; --lane: 30px; min-width: calc(var(--cycles) * 190px); }
+.strip-grid { position: absolute; inset: 0 0 22px 0; }
+.strip-grid .cyc { position: absolute; top: 0; bottom: 0; border-left: 2px solid var(--line);
+  background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), var(--line) calc(25% - 1px) 25%); opacity: .7; }
+.strip-grid .cyc:first-child { border-left-color: var(--muted); }
+.lanes { position: relative; display: flex; flex-direction: column; gap: 4px; padding-block: 6px; }
+.lane { position: relative; height: var(--lane); }
+.ev { position: absolute; top: 0; bottom: 0; padding: 0 2px; }
+.ev i { display: flex; align-items: center; height: 100%; padding: 0 6px; border-radius: var(--r-key); font: 600 0.72rem var(--f-mono); font-style: normal;
+  color: var(--ev-ink); background: var(--c); overflow: hidden; white-space: nowrap; box-shadow: inset 0 -3px 0 rgba(0,0,0,.2); }
+.ev.s-bd { --c: var(--c-bd); } .ev.s-sd { --c: var(--c-sd); } .ev.s-hh { --c: var(--c-hh); } .ev.s-oh { --c: var(--c-oh); }
+.ev.s-cp { --c: var(--c-cp); } .ev.tone, .ev.s-rim, .ev.s-lt, .ev.s-mt, .ev.s-ht, .ev.s-cr { --c: var(--c-tone); }
+.ev.pan-l i::before { content: "L·"; opacity: .75; } .ev.pan-r i::before { content: "R·"; opacity: .75; }
+.ruler { position: relative; height: 22px; font: 0.72rem var(--f-ui); color: var(--muted); }
+.ruler span { position: absolute; top: 4px; padding-left: 4px; }
+.scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.diagram { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel); padding: 14px 16px 6px; }
+
+/* ---------- operator rows ---------- */
+.ops { display: grid; gap: 0; border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--surface); overflow: hidden; }
+.op { display: grid; grid-template-columns: 74px minmax(0, 1.05fr) minmax(0, 2fr); gap: 16px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--line); }
+.op:first-child { border-top: 0; }
+.op .sym { font: 700 1.2rem var(--f-mono); color: var(--accent); text-align: center; }
+.op .what { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.op .what code { background: none; padding: 0; font-weight: 600; font-size: 0.84rem; }
+.op .what span { font-size: 0.9rem; color: var(--muted); }
+.op .scroll { min-width: 0; }
+@media (max-width: 720px) { .op { grid-template-columns: 52px minmax(0, 1fr); } .op .scroll { grid-column: 1 / -1; } }
+
+/* ---------- player: a module on the panel. Recessed screen, hardware play key with an LED ---------- */
+.ex { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel); overflow: hidden; }
+.ex-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 10px; border-bottom: 1px solid var(--line); background: var(--sunk); }
+.ex-head .path { font: 600 0.82rem var(--f-ui); color: var(--muted); margin-right: auto; display: inline-flex; align-items: center; gap: 8px; }
+.ex-head .path::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--led-off); flex: none; }
+.ex.playing .ex-head .path::before { background: var(--led); box-shadow: 0 0 0 3px color-mix(in srgb, var(--led) 25%, transparent); }
+.ex.playing { border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); }
+.btn { font: 600 0.84rem var(--f-ui); border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: var(--r-key);
+  padding: 6px 12px; cursor: pointer; display: inline-flex; gap: 7px; align-items: center; text-decoration: none; box-shadow: inset 0 -2px 0 rgba(0,0,0,.1); }
+.btn:hover { border-color: var(--muted); }
+.btn:active { box-shadow: inset 0 1px 0 rgba(0,0,0,.15); transform: translateY(1px); }
+.btn:focus-visible, textarea:focus-visible, .opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn.play { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); box-shadow: inset 0 -3px 0 rgba(0,0,0,.22); }
+.btn.play:hover { filter: brightness(1.06); }
+.btn svg { width: 11px; height: 11px; fill: currentColor; }
+select.btn { padding-right: 8px; }
+.ed { position: relative; font: 0.86rem/1.65 var(--f-mono); background: var(--screen); }
+.ed pre, .ed textarea { margin: 0; padding: 14px 16px; font: inherit; white-space: pre; overflow-wrap: normal; tab-size: 2; border: 0; }
+.ed pre { position: absolute; inset: 0; overflow: hidden; pointer-events: none; color: var(--ink); }
+.ed textarea { position: relative; display: block; width: 100%; resize: none; background: transparent; color: transparent; caret-color: var(--ink); overflow-x: auto; overflow-y: hidden; }
+.ed textarea::selection { background: color-mix(in srgb, var(--accent) 30%, transparent); color: transparent; }
+.tk-s { color: var(--code-str); } .tk-f { color: var(--code-fn); } .tk-n { color: var(--code-num); } .tk-c { color: var(--code-com); font-style: italic; } .tk-l { color: var(--accent); font-weight: 600; }
+.ex-foot { padding: 0 16px; font: 0.8rem var(--f-mono); color: var(--bad); }
+.ex-foot:empty { display: none; }
+.ex-foot:not(:empty) { padding: 8px 16px; border-top: 1px solid var(--line); }
+.ex .strip-wrap { border-top: 1px solid var(--line); padding: 10px 16px 4px; }
+
+/* ---------- engine status: one LED and a line of text ---------- */
+.engine { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--sunk); border-top: 1px solid var(--line);
+  padding: 8px max(16px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  display: flex; gap: 12px; align-items: center; font: 500 0.84rem var(--f-ui); }
+.engine .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--led-off); flex: none; }
+.engine[data-state="ready"] .dot { background: var(--ok); }
+.engine[data-state="standin"] .dot { background: var(--k2); }
+.engine[data-state="error"] .dot { background: var(--bad); }
+.engine[data-state="playing"] .dot { background: var(--led); box-shadow: 0 0 0 3px color-mix(in srgb, var(--led) 25%, transparent); animation: pulse 1s steps(2, jump-none) infinite; }
+.engine .msg { flex: 1; min-width: 0; }
+@keyframes pulse { 50% { opacity: .35; } }
+kbd { font: 600 0.76rem var(--f-ui); border: 1px solid var(--line); border-bottom-width: 3px; border-radius: var(--r-key); padding: 0 6px; background: var(--surface); }
+
+/* ---------- comparisons ---------- */
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; }
+.pair > * { min-width: 0; }
+.verdict { font: 700 0.95rem var(--f-ui); display: flex; align-items: center; gap: 8px; }
+.verdict.bad { color: var(--bad); } .verdict.ok { color: var(--ok); }
+.panel { display: flex; flex-direction: column; gap: 10px; }
+
+/* ---------- tables: set in the UI face, not the reading serif ---------- */
+table { border-collapse: collapse; width: 100%; font: 0.92rem/1.45 var(--f-ui); background: var(--surface); }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font: 700 0.84rem var(--f-ui); color: var(--ink); background: var(--sunk); }
+.tablebox { border: 1px solid var(--line); border-radius: var(--r-panel); overflow-x: auto; }
+
+/* ---------- signal flow ---------- */
+.flow { display: flex; align-items: stretch; gap: 0; min-width: 760px; }
+.flow .node { flex: 1; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel); padding: 12px; display: flex; flex-direction: column; gap: 8px; font-family: var(--f-ui); }
+.flow .node h4 { margin: 0; font: 700 0.98rem var(--f-display); display: flex; align-items: center; gap: 8px; }
+.flow .node h4 svg { width: 22px; height: 22px; stroke: var(--accent); fill: none; stroke-width: 1.8; flex: none; }
+.flow .node code { display: block; background: var(--screen); padding: 3px 7px; border-radius: var(--r-key); font-size: 0.78rem; }
+.flow .node small { color: var(--muted); font-size: 0.8rem; }
+.flow .wire { width: 34px; flex: none; display: flex; align-items: center; }
+.flow .wire svg { width: 100%; height: 14px; stroke: var(--muted); fill: var(--muted); }
+
+/* ---------- code anatomy ---------- */
+.anat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel); padding: 26px 18px 18px; }
+.anat-code { font: 600 clamp(0.9rem, 2.3vw, 1.2rem) var(--f-mono); display: flex; flex-wrap: nowrap; white-space: pre; min-width: 640px; }
+.anat-code > span { position: relative; padding-bottom: 72px; }
+.anat-code > span.lo::after, .anat-code > span.hi::after { content: ""; position: absolute; left: 0; right: 0; bottom: 62px; height: 6px; border: 2px solid var(--k); border-top: 0; border-radius: 0 0 4px 4px; }
+.anat-code > span b { position: absolute; left: 0; font: 600 0.72rem/1.25 var(--f-ui); color: var(--k); white-space: nowrap; border-left: 2px solid var(--k); padding-left: 6px; }
+.anat-code > span.lo b { bottom: 0; height: 56px; display: flex; align-items: flex-end; }
+.anat-code > span.hi b { bottom: 30px; height: 26px; display: flex; align-items: flex-end; }
+.k-fn { --k: var(--code-fn); } .k-str { --k: var(--code-str); } .k-ctl { --k: var(--c-tone); } .k-dot { --k: var(--muted); }
+
+/* ---------- value lane (one control's value per event) ---------- */
+.vlane { display: flex; align-items: flex-end; gap: 2px; height: 120px; min-width: 620px; border-bottom: 1px solid var(--line); position: relative; }
+.vlane span { flex: 1; background: var(--c-tone); border-radius: 2px 2px 0 0; min-height: 2px; }
+.vlane span.cb { box-shadow: -2px 0 0 var(--muted); }
+.vlane-axis { display: flex; justify-content: space-between; font: 0.72rem var(--f-ui); color: var(--muted); min-width: 620px; padding-top: 4px; }
+
+/* ---------- scale map ---------- */
+.keys { display: grid; grid-template-columns: repeat(8, minmax(52px, 1fr)); gap: 4px; min-width: 460px; }
+.keys div { border: 1px solid var(--line); border-radius: var(--r-key); background: var(--surface); text-align: center; padding: 8px 2px; display: flex; flex-direction: column; gap: 2px; box-shadow: inset 0 -3px 0 var(--sunk); }
+.keys .deg { font: 700 1.05rem var(--f-mono); color: var(--accent); }
+.keys .nt { font: 600 0.8rem var(--f-mono); }
+.keys .arr { color: var(--muted); font-size: 0.7rem; }
+
+/* ---------- quizzes ---------- */
+.quiz, .mcq { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.quiz > .eyebrow, .mcq > .eyebrow { color: var(--ink); font-weight: 700; }
+.quiz .qcode { font: 600 0.95rem var(--f-mono); background: var(--screen); padding: 8px 12px; border-radius: var(--r-key); overflow-x: auto; white-space: pre; }
+.opt { display: grid; grid-template-columns: 34px minmax(0,1fr); gap: 10px; align-items: center; text-align: left; width: 100%; min-width: 0; background: var(--paper);
+  border: 1px solid var(--line); border-radius: var(--r-key); padding: 8px 10px; cursor: pointer; color: var(--ink); font: 0.98rem/1.45 var(--f-body); }
+.opt > .scroll { display: block; min-width: 0; overflow-x: auto; }
+.opt .letter { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: var(--r-key); font: 700 0.82rem var(--f-ui); color: var(--muted); background: var(--surface); border: 1px solid var(--line); }
+.opt:hover { border-color: var(--muted); }
+.opt.right { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, var(--paper)); }
+.opt.right .letter { color: var(--surface); background: var(--ok); border-color: var(--ok); }
+.opt.wrong { border-color: var(--bad); opacity: .6; }
+.quiz .fb, .mcq .fb { font-size: 0.95rem; min-height: 1.4em; }
+.quiz .fb code { background: var(--sunk); padding: 1px 5px; border-radius: var(--r-key); }
+.mcq .qtext { font-weight: 600; }
+.mcq .opt { grid-template-columns: 34px minmax(0, 1fr); }
+details.sol { border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--surface); }
+details.sol summary { cursor: pointer; padding: 10px 14px; font: 600 0.9rem var(--f-ui); color: var(--accent); }
+details.sol > div { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+
+/* ---------- callouts ---------- */
+.rule { border-left: 4px solid var(--accent); padding: 4px 0 4px 14px; font: 600 1.02rem/1.5 var(--f-body); }
+.warn { display: grid; grid-template-columns: 26px 1fr; gap: 10px; background: color-mix(in srgb, var(--k2) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--k2) 45%, var(--line)); border-radius: var(--r-panel); padding: 12px 14px; font-size: 0.96rem; }
+.warn svg { width: 22px; height: 22px; stroke: var(--k2); fill: none; stroke-width: 2; }
+.recall { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--k3); border-radius: var(--r-panel); padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; max-width: 46em; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; font: 0.82rem var(--f-ui); color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 14px; border-radius: var(--r-key); display: inline-block; }
+ol.steps { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 6px; }
+.cheat td:first-child { white-space: nowrap; }
+.pscope input { width: 100%; font: 1rem var(--f-mono); padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-key); background: var(--screen); color: var(--ink); }
+html[data-banks="no"] .needs-banks::after { content: "Banks are not available on this page. Use Open in Strudel."; display: block; font: 0.8rem var(--f-ui); color: var(--bad); padding: 6px 16px 8px; }
+@media (prefers-reduced-motion: reduce) { .engine[data-state="playing"] .dot { animation: none; } .btn:active { transform: none; } }
+
+/* ================= course shell ================= */
+.course { display: grid; grid-template-columns: minmax(0, 1fr); max-width: 1400px; margin: 0 auto; }
+.course > main { width: 100%; min-width: 0; } /* grid item must not grow to its widest diagram (QA: 400px overflow) */
+@media (min-width: 1180px) { .course { grid-template-columns: 264px minmax(0, 1fr); gap: 12px; } }
+.side { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: 16px; padding-top: 18px; font-family: var(--f-ui); }
+@media (min-width: 1180px) { .side { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding-bottom: 80px; border-right: 1px solid var(--line); } }
+.side summary { font: 700 0.95rem var(--f-ui); color: var(--ink); cursor: pointer; padding: 6px 0; }
+.side ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+.side .mod { font: 700 0.8rem var(--f-ui); color: var(--muted); padding: 14px 6px 4px; display: flex; align-items: center; gap: 8px; }
+.side .mod::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: var(--k, var(--k1)); flex: none; }
+.side a { display: grid; grid-template-columns: 26px 1fr; gap: 4px; padding: 5px 6px; border-radius: var(--r-key); text-decoration: none; color: var(--ink); font-size: 0.9rem; line-height: 1.3; }
+.side a .num { font: 600 0.78rem var(--f-ui); color: var(--muted); padding-top: 1px; font-variant-numeric: tabular-nums; }
+.side a:hover { background: var(--sunk); }
+.side a.here { background: var(--surface); box-shadow: inset 3px 0 0 var(--accent); font-weight: 600; }
+.side a.done .num { color: var(--ok); }
+.side a.done .num::after { content: "✓"; margin-left: 1px; }
+.side .hub { font: 800 1.05rem var(--f-display); font-stretch: 118%; color: var(--ink); text-decoration: none; display: block; padding: 4px 6px 10px; }
+.mg1 { --k: var(--k1); } .mg2 { --k: var(--k2); } .mg3 { --k: var(--k3); } .mg4 { --k: var(--k4); }
+
+/* The course as a 22-step sequencer. One key per lesson, grouped by module, colored in 808 banks.
+   A finished lesson's LED is lit; the current lesson's key is pressed. */
+.seq { display: flex; flex-wrap: wrap; gap: 14px 10px; align-items: flex-start; }
+.seq .bank { display: flex; flex-direction: column; gap: 6px; }
+.seq .bank-keys { display: flex; gap: 4px; }
+.seq .bank-name { font: 600 0.74rem/1.2 var(--f-ui); color: var(--muted); max-width: 12em; }
+.seq a.step { --w: 44px; position: relative; width: var(--w); height: calc(var(--w) * 1.25); border-radius: var(--r-key); background: var(--k); color: var(--accent-ink);
+  display: flex; align-items: flex-end; justify-content: flex-start; padding: 5px 6px; text-decoration: none; font: 700 0.82rem var(--f-ui);
+  box-shadow: inset 0 -5px 0 rgba(0,0,0,.22); font-variant-numeric: tabular-nums; }
+.seq a.step.mg3 { color: var(--ev-ink); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .seq a.step.mg3 { color: var(--accent-ink); } }
+.seq a.step.mg4 { color: var(--k4-ink); box-shadow: inset 0 -5px 0 rgba(0,0,0,.12), inset 0 0 0 1px var(--line); }
+.seq a.step::before { content: ""; position: absolute; top: 6px; left: 6px; width: 8px; height: 8px; border-radius: 50%; background: rgba(0,0,0,.28); }
+.seq a.step.done::before { background: var(--led); box-shadow: 0 0 0 2px rgba(255,255,255,.55), 0 0 8px var(--led); }
+.seq a.step:hover { filter: brightness(1.07); }
+.seq a.step.here { transform: translateY(2px); box-shadow: inset 0 -2px 0 rgba(0,0,0,.25), 0 0 0 2px var(--paper), 0 0 0 4px var(--ink); }
+.seq.mini { gap: 8px 6px; }
+.seq.mini .bank { gap: 0; }
+.seq.mini .bank-keys { gap: 3px; }
+.seq.mini .bank-name { display: none; }
+.seq.mini a.step { --w: 18px; padding: 0; font-size: 0; }
+.seq.mini a.step::before { top: 4px; left: 5px; width: 6px; height: 6px; }
+@media (prefers-reduced-motion: no-preference) { .seq a.step { transition: transform .08s, filter .08s; } }
+
+/* lesson header */
+.lesson-head { padding-top: 34px; display: flex; flex-direction: column; gap: 18px; }
+.lesson-head .where { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; font: 600 0.9rem var(--f-ui); color: var(--muted); }
+.lesson-head h1 { font-size: clamp(2.1rem, 5vw, 3.4rem); }
+.objectives { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel); padding: 14px 18px; display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; max-width: 46em; }
+.objectives h2 { font: 700 0.95rem var(--f-ui); font-stretch: 100%; color: var(--ink); }
+.objectives ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 4px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font: 600 0.86rem var(--f-ui); color: var(--muted); }
+.chips a { border: 1px solid var(--line); background: var(--surface); border-radius: var(--r-key); padding: 3px 10px; text-decoration: none; color: var(--ink); box-shadow: inset 0 -2px 0 var(--sunk); }
+.lesson-foot { margin-top: 80px; padding-top: 24px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
+.lesson-foot .nav { display: flex; gap: 10px; flex-wrap: wrap; }
+.lesson-foot .nav a { text-decoration: none; }
+
+/* hub */
+.hub-hero { padding-top: 48px; display: flex; flex-direction: column; gap: 26px; }
+.hub-hero h1 { font-size: clamp(2.8rem, 8vw, 5.6rem); font-stretch: 125%; line-height: .95; letter-spacing: -0.02em; }
+.hub-hero .rack { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel); padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.hub-hero .rack-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; font: 600 0.92rem var(--f-ui); color: var(--muted); }
+.hub-mods { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+.hub-mod { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--k, var(--line)); border-radius: var(--r-panel); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.hub-mod h2 { font-size: 1.2rem; }
+.hub-mod .modno { font: 700 0.86rem var(--f-ui); color: var(--muted); }
+.hub-mod ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.hub-mod a { display: grid; grid-template-columns: 30px 1fr; gap: 6px; text-decoration: none; color: var(--ink); font: 600 0.98rem/1.35 var(--f-ui); }
+.hub-mod a .num { font: 700 0.84rem var(--f-ui); color: var(--muted); padding-top: 2px; font-variant-numeric: tabular-nums; }
+.hub-mod a.done .num { color: var(--ok); }
+.hub-mod a.done .num::after { content: "✓"; margin-left: 2px; }
+.hub-mod a small { display: block; color: var(--muted); font: 400 0.92rem/1.45 var(--f-body); margin-top: 2px; }
+.hub-mod a:hover span:not(.num) { text-decoration: underline; text-underline-offset: 3px; }
+.hub-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 16px; }
+.hub-tool { background: var(--screen); border: 1px solid var(--line); border-radius: var(--r-panel); padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+.hub-tool h2 { font-size: 1.3rem; }
+.hub-tool .btn { align-self: flex-start; }
+
+</style>
+<div class="course">
+<aside class="side"><details><summary>Course contents</summary><a class="hub" href="index.html">Strudel Course</a><nav class="seq mini" aria-label="All 22 lessons"><div class="bank"><div class="bank-keys"><a class="step mg1" href="strudel-01-cycles-and-tempo.html" data-lesson="strudel-01-cycles-and-tempo" title="01 Cycles and Tempo" aria-label="Lesson 1: Cycles and Tempo">1</a><a class="step mg1" href="strudel-02-subdivision-and-polyrhythm.html" data-lesson="strudel-02-subdivision-and-polyrhythm" title="02 Subdivision and Polyrhythm" aria-label="Lesson 2: Subdivision and Polyrhythm">2</a></div><span class="bank-name">Time</span></div><div class="bank"><div class="bank-keys"><a class="step mg2" href="strudel-03-steps-rests-groups.html" data-lesson="strudel-03-steps-rests-groups" title="03 Steps, Rests, and Groups" aria-label="Lesson 3: Steps, Rests, and Groups">3</a><a class="step mg2" href="strudel-04-speed-and-alternation.html" data-lesson="strudel-04-speed-and-alternation" title="04 Speed and Alternation" aria-label="Lesson 4: Speed and Alternation">4</a><a class="step mg2" href="strudel-05-stacks-polymeter-euclid.html" data-lesson="strudel-05-stacks-polymeter-euclid" title="05 Stacks, Polymeter, and Euclid" aria-label="Lesson 5: Stacks, Polymeter, and Euclid">5</a><a class="step mg2" href="strudel-06-randomness-in-mini-notation.html" data-lesson="strudel-06-randomness-in-mini-notation" title="06 Randomness in Mini-notation" aria-label="Lesson 6: Randomness in Mini-notation">6</a></div><span class="bank-name">Mini-notation</span></div><div class="bank"><div class="bank-keys"><a class="step mg3" href="strudel-07-how-strudel-reads-code.html" data-lesson="strudel-07-how-strudel-reads-code" title="07 How Strudel Reads Your Code" aria-label="Lesson 7: How Strudel Reads Your Code">7</a><a class="step mg3" href="strudel-08-layers-and-blocks.html" data-lesson="strudel-08-layers-and-blocks" title="08 Layers and Blocks" aria-label="Lesson 8: Layers and Blocks">8</a></div><span class="bank-name">Code</span></div><div class="bank"><div class="bank-keys"><a class="step mg4" href="strudel-09-samples-and-banks.html" data-lesson="strudel-09-samples-and-banks" title="09 Samples and Banks" aria-label="Lesson 9: Samples and Banks">9</a><a class="step mg4" href="strudel-10-slicing-breakbeats.html" data-lesson="strudel-10-slicing-breakbeats" title="10 Slicing Breakbeats" aria-label="Lesson 10: Slicing Breakbeats">10</a><a class="step mg4" href="strudel-11-synth-voices.html" data-lesson="strudel-11-synth-voices" title="11 Synth Voices" aria-label="Lesson 11: Synth Voices">11</a></div><span class="bank-name">Sound sources</span></div><div class="bank"><div class="bank-keys"><a class="step mg1" href="strudel-12-notes-and-scales.html" data-lesson="strudel-12-notes-and-scales" title="12 Notes and Scales" aria-label="Lesson 12: Notes and Scales">12</a><a class="step mg1" href="strudel-13-chords-and-voicings.html" data-lesson="strudel-13-chords-and-voicings" title="13 Chords and Voicings" aria-label="Lesson 13: Chords and Voicings">13</a><a class="step mg1" href="strudel-14-melodic-devices.html" data-lesson="strudel-14-melodic-devices" title="14 Melodic Devices" aria-label="Lesson 14: Melodic Devices">14</a></div><span class="bank-name">Pitch and harmony</span></div><div class="bank"><div class="bank-keys"><a class="step mg2" href="strudel-15-filters-and-envelopes.html" data-lesson="strudel-15-filters-and-envelopes" title="15 Filters and Envelopes" aria-label="Lesson 15: Filters and Envelopes">15</a><a class="step mg2" href="strudel-16-effects-and-mixing.html" data-lesson="strudel-16-effects-and-mixing" title="16 Effects and Mixing" aria-label="Lesson 16: Effects and Mixing">16</a></div><span class="bank-name">Synthesis and effects</span></div><div class="bank"><div class="bank-keys"><a class="step mg3" href="strudel-17-structure-and-arithmetic.html" data-lesson="strudel-17-structure-and-arithmetic" title="17 Structure and Arithmetic" aria-label="Lesson 17: Structure and Arithmetic">17</a><a class="step mg3" href="strudel-18-signals-and-chance.html" data-lesson="strudel-18-signals-and-chance" title="18 Signals and Chance" aria-label="Lesson 18: Signals and Chance">18</a></div><span class="bank-name">Modulation</span></div><div class="bank"><div class="bank-keys"><a class="step mg4" href="strudel-19-time-transformations.html" data-lesson="strudel-19-time-transformations" title="19 Time Transformations" aria-label="Lesson 19: Time Transformations">19</a><a class="step mg4" href="strudel-20-conditional-and-stereo.html" data-lesson="strudel-20-conditional-and-stereo" title="20 Conditional and Stereo Transformations" aria-label="Lesson 20: Conditional and Stereo Transformations">20</a></div><span class="bank-name">Transformations</span></div><div class="bank"><div class="bank-keys"><a class="step mg1" href="strudel-21-song-form.html" data-lesson="strudel-21-song-form" title="21 Song Form" aria-label="Lesson 21: Song Form">21</a></div><span class="bank-name">Composition</span></div><div class="bank"><div class="bank-keys"><a class="step mg2 here" href="strudel-22-live-performance.html" data-lesson="strudel-22-live-performance" title="22 Live Performance" aria-label="Lesson 22: Live Performance" aria-current="page">22</a></div><span class="bank-name">Performance</span></div></nav><ol style="margin-top:14px"><li><a href="strudel-practice.html"><span class="num">✎</span><span>Practice</span></a></li><li><a href="strudel-training-grounds.html"><span class="num">⚑</span><span>Training Grounds</span></a></li></ol><div class="mod mg1">Module 1: Time</div><ol><li><a href="strudel-01-cycles-and-tempo.html" data-lesson="strudel-01-cycles-and-tempo"><span class="num">01</span><span>Cycles and Tempo</span></a></li><li><a href="strudel-02-subdivision-and-polyrhythm.html" data-lesson="strudel-02-subdivision-and-polyrhythm"><span class="num">02</span><span>Subdivision and Polyrhythm</span></a></li></ol><div class="mod mg2">Module 2: Mini-notation</div><ol><li><a href="strudel-03-steps-rests-groups.html" data-lesson="strudel-03-steps-rests-groups"><span class="num">03</span><span>Steps, Rests, and Groups</span></a></li><li><a href="strudel-04-speed-and-alternation.html" data-lesson="strudel-04-speed-and-alternation"><span class="num">04</span><span>Speed and Alternation</span></a></li><li><a href="strudel-05-stacks-polymeter-euclid.html" data-lesson="strudel-05-stacks-polymeter-euclid"><span class="num">05</span><span>Stacks, Polymeter, and Euclid</span></a></li><li><a href="strudel-06-randomness-in-mini-notation.html" data-lesson="strudel-06-randomness-in-mini-notation"><span class="num">06</span><span>Randomness in Mini-notation</span></a></li></ol><div class="mod mg3">Module 3: Code</div><ol><li><a href="strudel-07-how-strudel-reads-code.html" data-lesson="strudel-07-how-strudel-reads-code"><span class="num">07</span><span>How Strudel Reads Your Code</span></a></li><li><a href="strudel-08-layers-and-blocks.html" data-lesson="strudel-08-layers-and-blocks"><span class="num">08</span><span>Layers and Blocks</span></a></li></ol><div class="mod mg4">Module 4: Sound sources</div><ol><li><a href="strudel-09-samples-and-banks.html" data-lesson="strudel-09-samples-and-banks"><span class="num">09</span><span>Samples and Banks</span></a></li><li><a href="strudel-10-slicing-breakbeats.html" data-lesson="strudel-10-slicing-breakbeats"><span class="num">10</span><span>Slicing Breakbeats</span></a></li><li><a href="strudel-11-synth-voices.html" data-lesson="strudel-11-synth-voices"><span class="num">11</span><span>Synth Voices</span></a></li></ol><div class="mod mg1">Module 5: Pitch and harmony</div><ol><li><a href="strudel-12-notes-and-scales.html" data-lesson="strudel-12-notes-and-scales"><span class="num">12</span><span>Notes and Scales</span></a></li><li><a href="strudel-13-chords-and-voicings.html" data-lesson="strudel-13-chords-and-voicings"><span class="num">13</span><span>Chords and Voicings</span></a></li><li><a href="strudel-14-melodic-devices.html" data-lesson="strudel-14-melodic-devices"><span class="num">14</span><span>Melodic Devices</span></a></li></ol><div class="mod mg2">Module 6: Synthesis and effects</div><ol><li><a href="strudel-15-filters-and-envelopes.html" data-lesson="strudel-15-filters-and-envelopes"><span class="num">15</span><span>Filters and Envelopes</span></a></li><li><a href="strudel-16-effects-and-mixing.html" data-lesson="strudel-16-effects-and-mixing"><span class="num">16</span><span>Effects and Mixing</span></a></li></ol><div class="mod mg3">Module 7: Modulation</div><ol><li><a href="strudel-17-structure-and-arithmetic.html" data-lesson="strudel-17-structure-and-arithmetic"><span class="num">17</span><span>Structure and Arithmetic</span></a></li><li><a href="strudel-18-signals-and-chance.html" data-lesson="strudel-18-signals-and-chance"><span class="num">18</span><span>Signals and Chance</span></a></li></ol><div class="mod mg4">Module 8: Transformations</div><ol><li><a href="strudel-19-time-transformations.html" data-lesson="strudel-19-time-transformations"><span class="num">19</span><span>Time Transformations</span></a></li><li><a href="strudel-20-conditional-and-stereo.html" data-lesson="strudel-20-conditional-and-stereo"><span class="num">20</span><span>Conditional and Stereo Transformations</span></a></li></ol><div class="mod mg1">Module 9: Composition</div><ol><li><a href="strudel-21-song-form.html" data-lesson="strudel-21-song-form"><span class="num">21</span><span>Song Form</span></a></li></ol><div class="mod mg2">Module 10: Performance</div><ol><li><a href="strudel-22-live-performance.html" data-lesson="strudel-22-live-performance" class="here" aria-current="page"><span class="num">22</span><span>Live Performance</span></a></li></ol></details></aside>
+<main class="page">
+<header class="lesson-head">
+  <div class="where"><nav class="seq mini" aria-label="All 22 lessons"><div class="bank"><div class="bank-keys"><a class="step mg1" href="strudel-01-cycles-and-tempo.html" data-lesson="strudel-01-cycles-and-tempo" title="01 Cycles and Tempo" aria-label="Lesson 1: Cycles and Tempo">1</a><a class="step mg1" href="strudel-02-subdivision-and-polyrhythm.html" data-lesson="strudel-02-subdivision-and-polyrhythm" title="02 Subdivision and Polyrhythm" aria-label="Lesson 2: Subdivision and Polyrhythm">2</a></div><span class="bank-name">Time</span></div><div class="bank"><div class="bank-keys"><a class="step mg2" href="strudel-03-steps-rests-groups.html" data-lesson="strudel-03-steps-rests-groups" title="03 Steps, Rests, and Groups" aria-label="Lesson 3: Steps, Rests, and Groups">3</a><a class="step mg2" href="strudel-04-speed-and-alternation.html" data-lesson="strudel-04-speed-and-alternation" title="04 Speed and Alternation" aria-label="Lesson 4: Speed and Alternation">4</a><a class="step mg2" href="strudel-05-stacks-polymeter-euclid.html" data-lesson="strudel-05-stacks-polymeter-euclid" title="05 Stacks, Polymeter, and Euclid" aria-label="Lesson 5: Stacks, Polymeter, and Euclid">5</a><a class="step mg2" href="strudel-06-randomness-in-mini-notation.html" data-lesson="strudel-06-randomness-in-mini-notation" title="06 Randomness in Mini-notation" aria-label="Lesson 6: Randomness in Mini-notation">6</a></div><span class="bank-name">Mini-notation</span></div><div class="bank"><div class="bank-keys"><a class="step mg3" href="strudel-07-how-strudel-reads-code.html" data-lesson="strudel-07-how-strudel-reads-code" title="07 How Strudel Reads Your Code" aria-label="Lesson 7: How Strudel Reads Your Code">7</a><a class="step mg3" href="strudel-08-layers-and-blocks.html" data-lesson="strudel-08-layers-and-blocks" title="08 Layers and Blocks" aria-label="Lesson 8: Layers and Blocks">8</a></div><span class="bank-name">Code</span></div><div class="bank"><div class="bank-keys"><a class="step mg4" href="strudel-09-samples-and-banks.html" data-lesson="strudel-09-samples-and-banks" title="09 Samples and Banks" aria-label="Lesson 9: Samples and Banks">9</a><a class="step mg4" href="strudel-10-slicing-breakbeats.html" data-lesson="strudel-10-slicing-breakbeats" title="10 Slicing Breakbeats" aria-label="Lesson 10: Slicing Breakbeats">10</a><a class="step mg4" href="strudel-11-synth-voices.html" data-lesson="strudel-11-synth-voices" title="11 Synth Voices" aria-label="Lesson 11: Synth Voices">11</a></div><span class="bank-name">Sound sources</span></div><div class="bank"><div class="bank-keys"><a class="step mg1" href="strudel-12-notes-and-scales.html" data-lesson="strudel-12-notes-and-scales" title="12 Notes and Scales" aria-label="Lesson 12: Notes and Scales">12</a><a class="step mg1" href="strudel-13-chords-and-voicings.html" data-lesson="strudel-13-chords-and-voicings" title="13 Chords and Voicings" aria-label="Lesson 13: Chords and Voicings">13</a><a class="step mg1" href="strudel-14-melodic-devices.html" data-lesson="strudel-14-melodic-devices" title="14 Melodic Devices" aria-label="Lesson 14: Melodic Devices">14</a></div><span class="bank-name">Pitch and harmony</span></div><div class="bank"><div class="bank-keys"><a class="step mg2" href="strudel-15-filters-and-envelopes.html" data-lesson="strudel-15-filters-and-envelopes" title="15 Filters and Envelopes" aria-label="Lesson 15: Filters and Envelopes">15</a><a class="step mg2" href="strudel-16-effects-and-mixing.html" data-lesson="strudel-16-effects-and-mixing" title="16 Effects and Mixing" aria-label="Lesson 16: Effects and Mixing">16</a></div><span class="bank-name">Synthesis and effects</span></div><div class="bank"><div class="bank-keys"><a class="step mg3" href="strudel-17-structure-and-arithmetic.html" data-lesson="strudel-17-structure-and-arithmetic" title="17 Structure and Arithmetic" aria-label="Lesson 17: Structure and Arithmetic">17</a><a class="step mg3" href="strudel-18-signals-and-chance.html" data-lesson="strudel-18-signals-and-chance" title="18 Signals and Chance" aria-label="Lesson 18: Signals and Chance">18</a></div><span class="bank-name">Modulation</span></div><div class="bank"><div class="bank-keys"><a class="step mg4" href="strudel-19-time-transformations.html" data-lesson="strudel-19-time-transformations" title="19 Time Transformations" aria-label="Lesson 19: Time Transformations">19</a><a class="step mg4" href="strudel-20-conditional-and-stereo.html" data-lesson="strudel-20-conditional-and-stereo" title="20 Conditional and Stereo Transformations" aria-label="Lesson 20: Conditional and Stereo Transformations">20</a></div><span class="bank-name">Transformations</span></div><div class="bank"><div class="bank-keys"><a class="step mg1" href="strudel-21-song-form.html" data-lesson="strudel-21-song-form" title="21 Song Form" aria-label="Lesson 21: Song Form">21</a></div><span class="bank-name">Composition</span></div><div class="bank"><div class="bank-keys"><a class="step mg2 here" href="strudel-22-live-performance.html" data-lesson="strudel-22-live-performance" title="22 Live Performance" aria-label="Lesson 22: Live Performance" aria-current="page">22</a></div><span class="bank-name">Performance</span></div></nav><span>Lesson 22 of 22, module 10: Performance</span></div>
+  <h1>Live Performance</h1>
+  <p class="hero-lede">A set is one file that you change while it plays. This lesson teaches the controls of that loop: evaluate, mute, solo, stop, change the tempo, and change sound slowly. It ends with a plan and a starter file for a five-minute set.</p>
+  <div class="chips"><span>Builds on</span><a href="strudel-08-layers-and-blocks.html">08 Layers and Blocks</a><a href="strudel-18-signals-and-chance.html">18 Signals and Chance</a><a href="strudel-21-song-form.html">21 Song Form</a></div>
+  <div class="objectives"><h2>After this lesson you can</h2><ul><li>Update a playing pattern with Ctrl+Enter and predict where in the cycle the new pattern starts.</li><li>Mute and solo blocks with _ and S, and avoid block names that solo by accident.</li><li>Stop sound with Ctrl+., hush(), and silence, and choose the right one.</li><li>Change tempo and timbre gradually with small steps and slow signals.</li><li>Set a safe gain level for the whole mix with all() and postgain.</li><li>Prepare a starter file and a run order for a five-minute set.</li></ul></div>
+</header>
+<section id="loop">
+  <span class="eyebrow"><span class="key g1">1</span>The loop</span>
+  <h2>Ctrl+Enter swaps the pattern, the clock keeps running</h2>
+  <div class="col stack">
+    <p>When you press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> during playback, the editor evaluates the new code. It replaces the old pattern with the new pattern. It does not stop the clock and it does not go back to cycle 0. The new pattern plays from the cycle that the clock is in now.</p>
+  </div>
+  <figure class="stack">
+    <div class="diagram scroll">
+      <div style="min-width:640px;display:flex;flex-direction:column;gap:6px">
+        <div class="mono muted" style="font-size:.74rem">clock (cycles) →</div>
+        <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px;font:600 .74rem var(--f-mono)">
+          <div style="background:var(--sunk);padding:8px;border-radius:5px">cycle 0 · A</div>
+          <div style="background:var(--sunk);padding:8px;border-radius:5px">cycle 1 · A</div>
+          <div style="background:var(--sunk);padding:8px;border-radius:5px;box-shadow:inset -3px 0 0 var(--c-sd)">cycle 2 · A</div>
+          <div style="background:color-mix(in srgb,var(--accent) 22%,var(--surface));padding:8px;border-radius:5px">cycle 3 · B</div>
+          <div style="background:color-mix(in srgb,var(--accent) 22%,var(--surface));padding:8px;border-radius:5px">cycle 4 · B</div>
+          <div style="background:color-mix(in srgb,var(--accent) 22%,var(--surface));padding:8px;border-radius:5px">cycle 5 · B</div>
+        </div>
+        <div class="mono" style="font-size:.74rem;color:var(--c-sd)">▲ you press Ctrl+Enter near the end of cycle 2 · pattern B takes over · the cycle count does not reset</div>
+      </div>
+    </div>
+    <figcaption>The swap is quick, but it is not on the next bar line. Strudel replaces the pattern a short time after you press the keys. Events that are already scheduled still play. To land a change on a cycle boundary, press the keys just before the downbeat.</figcaption>
+  </figure>
+  <div class="ex" data-label="edit me while it plays">
+  <div class="ex-head"><span class="path">edit me while it plays</span>
+    <button class="btn play" type="button"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Play</button>
+    <button class="btn stop" type="button" aria-label="Stop"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg></button>
+    <a class="btn open" href="https://strudel.cc/#c2V0Y3BtKDEyNC80KQokOiBzKCJiZCo0IikKJDogcygiW34gaGhdKjQiKS5nYWluKC42KQokOiBzKCJ%2BIGNwIH4gY3AiKQovLyBjaGFuZ2UgW34gaGhdKjQgdG8gaGgqMTYsIHRoZW4gcHJlc3MgQ3RybCtFbnRlcg%3D%3D" target="_blank" rel="noopener">Open in Strudel ↗</a></div>
+  <div class="ed"><pre aria-hidden="true">setcpm(124/4)
+$: s(&quot;bd*4&quot;)
+$: s(&quot;[~ hh]*4&quot;).gain(.6)
+$: s(&quot;~ cp ~ cp&quot;)
+// change [~ hh]*4 to hh*16, then press Ctrl+Enter
+</pre><textarea id="ex-22-loop" rows="5" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Strudel code: edit me while it plays">setcpm(124/4)
+$: s(&quot;bd*4&quot;)
+$: s(&quot;[~ hh]*4&quot;).gain(.6)
+$: s(&quot;~ cp ~ cp&quot;)
+// change [~ hh]*4 to hh*16, then press Ctrl+Enter</textarea></div>
+  
+  <div class="ex-foot"></div>
+</div>
+  <div class="warn"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg><div>Angle brackets pick by the absolute cycle number. After an edit, <code>"&lt;c2 eb2 f2 g2&gt;"</code> continues from the cycle that the clock is in. It does not start again at <code>c2</code>. If cycle 6 is playing, you hear <code>f2</code> first.</div></div>
+  <div class="diagram scroll"><div class="strip" style="--cycles:4" aria-label="note(&quot;&lt;c2 eb2 f2 g2&gt;&quot;)"><div class="strip-grid"><span class="cyc" style="left:0.000%;width:25.000%"></span><span class="cyc" style="left:25.000%;width:25.000%"></span><span class="cyc" style="left:50.000%;width:25.000%"></span><span class="cyc" style="left:75.000%;width:25.000%"></span></div><div class="lanes"><div class="lane"><span class="ev tone" style="left:0.000%;width:25.000%" title="c2 · 0→1"><i>c2</i></span><span class="ev tone" style="left:25.000%;width:25.000%" title="eb2 · 1→2"><i>eb2</i></span><span class="ev tone" style="left:50.000%;width:25.000%" title="f2 · 2→3"><i>f2</i></span><span class="ev tone" style="left:75.000%;width:25.000%" title="g2 · 3→4"><i>g2</i></span></div></div><div class="ruler"><span style="left:0.000%;width:25.000%">cycle 0</span><span style="left:25.000%;width:25.000%">cycle 1</span><span style="left:50.000%;width:25.000%">cycle 2</span><span style="left:75.000%;width:25.000%">cycle 3</span></div></div></div>
+</section>
+
+<section id="blocks">
+  <span class="eyebrow"><span class="key g1">2</span>Blocks as channels</span>
+  <h2>Mute with _, solo with S</h2>
+  <div class="col stack">
+    <p>In lesson 8 you used <code>$:</code> blocks. In a set, treat each block as a mixer channel. Give each block a name. The name is a label before the colon. Then you can mute or solo a channel with one character.</p>
+  </div>
+  <div class="tablebox col">
+    <table class="cheat">
+      <thead><tr><th>You write</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td><code>drums: s("bd*4")</code></td><td>A named block. It plays.</td></tr>
+        <tr><td><code>_drums: s("bd*4")</code></td><td>Muted. A leading <code>_</code> mutes.</td></tr>
+        <tr><td><code>drums_: s("bd*4")</code></td><td>Muted. A trailing <code>_</code> also mutes.</td></tr>
+        <tr><td><code>_$: s("bd*4")</code></td><td>A muted anonymous block.</td></tr>
+        <tr><td><code>Sdrums: s("bd*4")</code></td><td>Solo. Only blocks whose names start with <code>S</code> play.</td></tr>
+        <tr><td><code>S$: s("bd*4")</code></td><td>A soloed anonymous block.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="ex" data-label="a four-channel mixer">
+  <div class="ex-head"><span class="path">a four-channel mixer</span>
+    <button class="btn play" type="button"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Play</button>
+    <button class="btn stop" type="button" aria-label="Stop"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg></button>
+    <a class="btn open" href="https://strudel.cc/#c2V0Y3BtKDEyNC80KQpkcnVtczogcygiYmQqNCwgfiBjcCB%2BIGNwIikKaGF0czogcygiaGgqOCIpLmdhaW4oLjUpCmJhc3M6IG4oIjwwIDAgMyA1Pio4Iikuc2NhbGUoIkMyOm1pbm9yIikucygic2F3dG9vdGgiKQogIC5scGYoOTAwKS5kZWNheSguMTIpLnN1c3RhaW4oMCkKX3BhZDogbigiWzAsMiw0XSIpLnNjYWxlKCJDNDptaW5vciIpLnMoInRyaWFuZ2xlIikKICAuYXR0YWNrKC4zKS5yZWxlYXNlKDEpLmdhaW4oLjMpCi8vIHVubXV0ZSBwYWQ6IGRlbGV0ZSBpdHMgXyDCtyBzb2xvIHRoZSBiYXNzOiByZW5hbWUgaXQgU2Jhc3M%3D" target="_blank" rel="noopener">Open in Strudel ↗</a></div>
+  <div class="ed"><pre aria-hidden="true">setcpm(124/4)
+drums: s(&quot;bd*4, ~ cp ~ cp&quot;)
+hats: s(&quot;hh*8&quot;).gain(.5)
+bass: n(&quot;&lt;0 0 3 5&gt;*8&quot;).scale(&quot;C2:minor&quot;).s(&quot;sawtooth&quot;)
+  .lpf(900).decay(.12).sustain(0)
+_pad: n(&quot;[0,2,4]&quot;).scale(&quot;C4:minor&quot;).s(&quot;triangle&quot;)
+  .attack(.3).release(1).gain(.3)
+// unmute pad: delete its _ · solo the bass: rename it Sbass
+</pre><textarea id="ex-22-mixer" rows="8" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Strudel code: a four-channel mixer">setcpm(124/4)
+drums: s(&quot;bd*4, ~ cp ~ cp&quot;)
+hats: s(&quot;hh*8&quot;).gain(.5)
+bass: n(&quot;&lt;0 0 3 5&gt;*8&quot;).scale(&quot;C2:minor&quot;).s(&quot;sawtooth&quot;)
+  .lpf(900).decay(.12).sustain(0)
+_pad: n(&quot;[0,2,4]&quot;).scale(&quot;C4:minor&quot;).s(&quot;triangle&quot;)
+  .attack(.3).release(1).gain(.3)
+// unmute pad: delete its _ · solo the bass: rename it Sbass</textarea></div>
+  
+  <div class="ex-foot"></div>
+</div>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>A name that starts with S</span>
+      <div class="ex" data-label="Synth solos itself">
+  <div class="ex-head"><span class="path">Synth solos itself</span>
+    <button class="btn play" type="button"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Play</button>
+    <button class="btn stop" type="button" aria-label="Stop"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg></button>
+    <a class="btn open" href="https://strudel.cc/#ZHJ1bXM6IHMoImJkKjQsIH4gY3AgfiBjcCIpClN5bnRoOiBub3RlKCJjMyBlYjMgZzMgYmIzIikucygic3F1YXJlIikubHBmKDEyMDApLmdhaW4oLjQp" target="_blank" rel="noopener">Open in Strudel ↗</a></div>
+  <div class="ed"><pre aria-hidden="true">drums: s(&quot;bd*4, ~ cp ~ cp&quot;)
+Synth: note(&quot;c3 eb3 g3 bb3&quot;).s(&quot;square&quot;).lpf(1200).gain(.4)
+</pre><textarea id="ex-22-badsolo" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Strudel code: Synth solos itself">drums: s(&quot;bd*4, ~ cp ~ cp&quot;)
+Synth: note(&quot;c3 eb3 g3 bb3&quot;).s(&quot;square&quot;).lpf(1200).gain(.4)</textarea></div>
+  
+  <div class="ex-foot"></div>
+</div>
+      <p class="muted" style="font-size:.9rem">You hear only the synth. Strudel reads every name that starts with a capital <code>S</code> as a solo. The drums go silent and there is no error.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>Lowercase names</span>
+      <div class="ex" data-label="both play">
+  <div class="ex-head"><span class="path">both play</span>
+    <button class="btn play" type="button"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Play</button>
+    <button class="btn stop" type="button" aria-label="Stop"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg></button>
+    <a class="btn open" href="https://strudel.cc/#ZHJ1bXM6IHMoImJkKjQsIH4gY3AgfiBjcCIpCnN5bnRoOiBub3RlKCJjMyBlYjMgZzMgYmIzIikucygic3F1YXJlIikubHBmKDEyMDApLmdhaW4oLjQp" target="_blank" rel="noopener">Open in Strudel ↗</a></div>
+  <div class="ed"><pre aria-hidden="true">drums: s(&quot;bd*4, ~ cp ~ cp&quot;)
+synth: note(&quot;c3 eb3 g3 bb3&quot;).s(&quot;square&quot;).lpf(1200).gain(.4)
+</pre><textarea id="ex-22-goodsolo" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Strudel code: both play">drums: s(&quot;bd*4, ~ cp ~ cp&quot;)
+synth: note(&quot;c3 eb3 g3 bb3&quot;).s(&quot;square&quot;).lpf(1200).gain(.4)</textarea></div>
+  
+  <div class="ex-foot"></div>
+</div>
+      <p class="muted" style="font-size:.9rem">Start every block name with a lowercase letter. Keep the capital <code>S</code> for a solo that you add on purpose.</p>
+    </div>
+  </div>
+  <p class="rule col">Mute and solo with one character. Do not delete a block to silence it. You need it again later.</p>
+</section>
+
+<section id="stop">
+  <span class="eyebrow"><span class="key g1">3</span>Stopping</span>
+  <h2>Three ways to get silence</h2>
+  <div class="tablebox col">
+    <table>
+      <thead><tr><th>Action</th><th>What it does</th><th>Use it when</th></tr></thead>
+      <tbody>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>.</kbd></td><td>Stops the clock. All sound stops after the scheduled events end.</td><td>The set ends, or something goes wrong.</td></tr>
+        <tr><td><code>hush()</code> then <kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td>Removes all blocks and plays silence. The clock keeps running.</td><td>You want a hard break and then a new start on the beat.</td></tr>
+        <tr><td><code>_</code> on each block</td><td>Mutes the blocks that you mark.</td><td>You remove parts one by one at the end of a section.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="col stack">
+    <p>The editor clears the old blocks on every evaluation. <code>hush()</code> clears the blocks that come before it in the file and returns silence. So a file that contains only <code>hush()</code> plays nothing, and the clock stays in time. When you evaluate a new pattern after that, it enters on the running clock.</p>
+  </div>
+</section>
+
+<section id="tempo">
+  <span class="eyebrow"><span class="key g1">4</span>Tempo</span>
+  <h2>Change tempo in small steps</h2>
+  <div class="col stack">
+    <p><code>setcpm</code> takes one plain number. It does not take a pattern or a signal, so you cannot write a tempo ramp. To change tempo during a set, change the number in small steps. Evaluate after each step.</p>
+  </div>
+  <div class="tablebox col">
+    <table>
+      <thead><tr><th>Step</th><th>You write</th><th>BPM in 4/4</th></tr></thead>
+      <tbody>
+        <tr><td>start</td><td><code>setcpm(120/4)</code></td><td>120</td></tr>
+        <tr><td>after 8 cycles</td><td><code>setcpm(122/4)</code></td><td>122</td></tr>
+        <tr><td>after 16 cycles</td><td><code>setcpm(124/4)</code></td><td>124</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="ex" data-label="change 120 to 122, then 124">
+  <div class="ex-head"><span class="path">change 120 to 122, then 124</span>
+    <button class="btn play" type="button"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Play</button>
+    <button class="btn stop" type="button" aria-label="Stop"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg></button>
+    <a class="btn open" href="https://strudel.cc/#c2V0Y3BtKDEyMC80KQokOiBzKCJiZCo0LCBbfiBoaF0qNCwgfiBjcCB%2BIGNwIikuZ2FpbiguOCkKJDogbigiMCBbfiAwXSAzIFt%2BIDVdIikuc2NhbGUoIkMyOm1pbm9yIikucygic2F3dG9vdGgiKQogIC5scGYoODAwKS5kZWNheSguMTUpLnN1c3RhaW4oMCk%3D" target="_blank" rel="noopener">Open in Strudel ↗</a></div>
+  <div class="ed"><pre aria-hidden="true">setcpm(120/4)
+$: s(&quot;bd*4, [~ hh]*4, ~ cp ~ cp&quot;).gain(.8)
+$: n(&quot;0 [~ 0] 3 [~ 5]&quot;).scale(&quot;C2:minor&quot;).s(&quot;sawtooth&quot;)
+  .lpf(800).decay(.15).sustain(0)
+</pre><textarea id="ex-22-tempo" rows="4" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Strudel code: change 120 to 122, then 124">setcpm(120/4)
+$: s(&quot;bd*4, [~ hh]*4, ~ cp ~ cp&quot;).gain(.8)
+$: n(&quot;0 [~ 0] 3 [~ 5]&quot;).scale(&quot;C2:minor&quot;).s(&quot;sawtooth&quot;)
+  .lpf(800).decay(.15).sustain(0)</textarea></div>
+  
+  <div class="ex-foot"></div>
+</div>
+  <div class="warn"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg><div>Small steps, such as 2 BPM, are hard to notice. Large steps, such as 10 BPM, sound like a jump. By default, <code>.delay</code> repeats after 3/16 of a cycle, so it follows the tempo. A <code>.delaytime(.25)</code> is in seconds. It does not follow the tempo, so it drifts off the beat after a tempo change. Use <code>.delaysync(3/16)</code> to give a delay time in cycles.</div></div>
+</section>
+
+<section id="gradual">
+  <span class="eyebrow"><span class="key g2">5</span>Gradual change</span>
+  <h2>Slow signals instead of sudden edits</h2>
+  <div class="col stack">
+    <p>A sudden edit is a jump. The audience hears a cut. A slow signal on a control gives a smooth change that runs by itself. You learned signals in lesson 18. In a set, give them long periods: 8, 16, or 32 cycles.</p>
+  </div>
+  <div class="ex" data-label="a 16-cycle filter sweep">
+  <div class="ex-head"><span class="path">a 16-cycle filter sweep</span>
+    <button class="btn play" type="button"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Play</button>
+    <button class="btn stop" type="button" aria-label="Stop"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg></button>
+    <a class="btn open" href="https://strudel.cc/#c2V0Y3BtKDEyNC80KQokOiBzKCJiZCo0LCB%2BIGNwIH4gY3AiKQokOiBuKCI8MCAwIDMgNT4qOCIpLnNjYWxlKCJDMjptaW5vciIpLnMoInNhd3Rvb3RoIikKICAubHBmKHNpbmUucmFuZ2UoMzAwLCAzMDAwKS5zbG93KDE2KSkubHBxKDgpCiAgLmRlY2F5KC4xMikuc3VzdGFpbigwKQ%3D%3D" target="_blank" rel="noopener">Open in Strudel ↗</a></div>
+  <div class="ed"><pre aria-hidden="true">setcpm(124/4)
+$: s(&quot;bd*4, ~ cp ~ cp&quot;)
+$: n(&quot;&lt;0 0 3 5&gt;*8&quot;).scale(&quot;C2:minor&quot;).s(&quot;sawtooth&quot;)
+  .lpf(sine.range(300, 3000).slow(16)).lpq(8)
+  .decay(.12).sustain(0)
+</pre><textarea id="ex-22-sweep" rows="5" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Strudel code: a 16-cycle filter sweep">setcpm(124/4)
+$: s(&quot;bd*4, ~ cp ~ cp&quot;)
+$: n(&quot;&lt;0 0 3 5&gt;*8&quot;).scale(&quot;C2:minor&quot;).s(&quot;sawtooth&quot;)
+  .lpf(sine.range(300, 3000).slow(16)).lpq(8)
+  .decay(.12).sustain(0)</textarea></div>
+  
+  <div class="ex-foot"></div>
+</div>
+  <div class="col stack">
+    <p>Every pattern repeats, and a signal is a pattern. A <code>saw</code> fade rises for its full period. Then it drops to the start value at once.</p>
+  </div>
+  <figure class="stack">
+    <div class="diagram scroll"><div class="vlane" role="img" aria-label="s(&quot;hh*4&quot;).gain(saw.slow(4).range(0, .8))"><span style="height:0.0%" title="0 "></span><span style="height:6.3%" title="0.05 "></span><span style="height:12.5%" title="0.1 "></span><span style="height:18.8%" title="0.15 "></span><span class="cb" style="height:25.0%" title="0.2 "></span><span style="height:31.3%" title="0.25 "></span><span style="height:37.5%" title="0.3 "></span><span style="height:43.8%" title="0.35 "></span><span class="cb" style="height:50.0%" title="0.4 "></span><span style="height:56.3%" title="0.45 "></span><span style="height:62.5%" title="0.5 "></span><span style="height:68.8%" title="0.55 "></span><span class="cb" style="height:75.0%" title="0.6 "></span><span style="height:81.3%" title="0.65 "></span><span style="height:87.5%" title="0.7 "></span><span style="height:93.8%" title="0.75 "></span><span class="cb" style="height:0.0%" title="0 "></span><span style="height:6.3%" title="0.05 "></span><span style="height:12.5%" title="0.1 "></span><span style="height:18.8%" title="0.15 "></span><span class="cb" style="height:25.0%" title="0.2 "></span><span style="height:31.3%" title="0.25 "></span><span style="height:37.5%" title="0.3 "></span><span style="height:43.8%" title="0.35 "></span><span class="cb" style="height:50.0%" title="0.4 "></span><span style="height:56.3%" title="0.45 "></span><span style="height:62.5%" title="0.5 "></span><span style="height:68.8%" title="0.55 "></span><span class="cb" style="height:75.0%" title="0.6 "></span><span style="height:81.3%" title="0.65 "></span><span style="height:87.5%" title="0.7 "></span><span style="height:93.8%" title="0.75 "></span></div><div class="vlane-axis"><span>cycle 0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div><div class="mono muted" style="font-size:.7rem;padding:2px 0 8px">bar height: gain from 0 to 0.8 </div></div>
+    <figcaption>Each bar is one event of <code>s("hh*4")</code>. The gain rises for 4 cycles. At cycle 4 it falls back to 0. A fade that you write with a signal is a loop, not a one-way move. Before the period ends, replace the signal with a fixed number.</figcaption>
+  </figure>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>Fade-in that you forget</span>
+      <div class="ex" data-label="drops to silence every 8 cycles">
+  <div class="ex-head"><span class="path">drops to silence every 8 cycles</span>
+    <button class="btn play" type="button"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Play</button>
+    <button class="btn stop" type="button" aria-label="Stop"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg></button>
+    <a class="btn open" href="https://strudel.cc/#JDogcygiaGgqOCIpLmdhaW4oc2F3LnNsb3coOCkucmFuZ2UoMCwgLjcpKQ%3D%3D" target="_blank" rel="noopener">Open in Strudel ↗</a></div>
+  <div class="ed"><pre aria-hidden="true">$: s(&quot;hh*8&quot;).gain(saw.slow(8).range(0, .7))
+</pre><textarea id="ex-22-fadebad" rows="1" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Strudel code: drops to silence every 8 cycles">$: s(&quot;hh*8&quot;).gain(saw.slow(8).range(0, .7))</textarea></div>
+  
+  <div class="ex-foot"></div>
+</div>
+      <p class="muted" style="font-size:.9rem">The hats fade in. After 8 cycles they disappear and fade in again.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>Fade-in, then fix the level</span>
+      <div class="ex" data-label="step 2: after the fade, evaluate this">
+  <div class="ex-head"><span class="path">step 2: after the fade, evaluate this</span>
+    <button class="btn play" type="button"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Play</button>
+    <button class="btn stop" type="button" aria-label="Stop"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg></button>
+    <a class="btn open" href="https://strudel.cc/#JDogcygiaGgqOCIpLmdhaW4oLjcp" target="_blank" rel="noopener">Open in Strudel ↗</a></div>
+  <div class="ed"><pre aria-hidden="true">$: s(&quot;hh*8&quot;).gain(.7)
+</pre><textarea id="ex-22-fadegood" rows="1" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Strudel code: step 2: after the fade, evaluate this">$: s(&quot;hh*8&quot;).gain(.7)</textarea></div>
+  
+  <div class="ex-foot"></div>
+</div>
+      <p class="muted" style="font-size:.9rem">Start with the signal. Before cycle 8, change the signal to the number <code>.7</code> and evaluate.</p>
+    </div>
+  </div>
+  <div class="col stack">
+    <p>Steps in angle brackets give a change that you can count. <code>.lpf("&lt;400 800 1600 3200&gt;/4")</code> holds each cutoff for 4 cycles. It also repeats, after 16 cycles.</p>
+  </div>
+</section>
+
+<section id="gain">
+  <span class="eyebrow"><span class="key g2">6</span>Gain staging</span>
+  <h2>Leave headroom for the whole mix</h2>
+  <div class="col stack">
+    <p>Strudel adds the output of all blocks together. Four blocks at <code>gain(1)</code> are much louder than one. A loud sum distorts, and the speakers of a venue make the problem worse. Keep each block below 1. Then trim the whole mix in one place.</p>
+  </div>
+  <div class="tablebox col">
+    <table>
+      <thead><tr><th>Part</th><th>Start gain</th></tr></thead>
+      <tbody>
+        <tr><td>kick</td><td><code>.9</code></td></tr>
+        <tr><td>snare, clap</td><td><code>.7</code></td></tr>
+        <tr><td>hats</td><td><code>.4</code>–<code>.6</code></td></tr>
+        <tr><td>bass</td><td><code>.7</code></td></tr>
+        <tr><td>pads, chords</td><td><code>.25</code>–<code>.4</code></td></tr>
+        <tr><td>leads with delay or room</td><td><code>.2</code>–<code>.35</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="col stack">
+    <p><code>all(f)</code> applies a function to the stack of all blocks. <code>postgain</code> is a gain after all effects. Together they make a master fader. Put the <code>all(…)</code> line at the top of the file.</p>
+  </div>
+  <div class="ex" data-label="master fader at the top">
+  <div class="ex-head"><span class="path">master fader at the top</span>
+    <button class="btn play" type="button"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Play</button>
+    <button class="btn stop" type="button" aria-label="Stop"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg></button>
+    <a class="btn open" href="https://strudel.cc/#YWxsKHggPT4geC5wb3N0Z2FpbiguOCkpICAgLy8gdGhlIG1hc3RlciBmYWRlcgpzZXRjcG0oMTI0LzQpCmRydW1zOiBzKCJiZCo0LCB%2BIGNwIH4gY3AiKS5nYWluKC45KQpoYXRzOiBzKCJoaCo4IikuZ2FpbiguNSkKYmFzczogbigiPDAgMCAzIDU%2BKjgiKS5zY2FsZSgiQzI6bWlub3IiKS5zKCJzYXd0b290aCIpCiAgLmxwZig5MDApLmRlY2F5KC4xMikuc3VzdGFpbigwKS5nYWluKC43KQpwYWQ6IG4oIjxbMCwyLDRdIFstMiwwLDNdPiIpLnNjYWxlKCJDNDptaW5vciIpLnMoInRyaWFuZ2xlIikKICAuYXR0YWNrKC4zKS5yZWxlYXNlKDEpLmdhaW4oLjMp" target="_blank" rel="noopener">Open in Strudel ↗</a></div>
+  <div class="ed"><pre aria-hidden="true">all(x =&gt; x.postgain(.8))   // the master fader
+setcpm(124/4)
+drums: s(&quot;bd*4, ~ cp ~ cp&quot;).gain(.9)
+hats: s(&quot;hh*8&quot;).gain(.5)
+bass: n(&quot;&lt;0 0 3 5&gt;*8&quot;).scale(&quot;C2:minor&quot;).s(&quot;sawtooth&quot;)
+  .lpf(900).decay(.12).sustain(0).gain(.7)
+pad: n(&quot;&lt;[0,2,4] [-2,0,3]&gt;&quot;).scale(&quot;C4:minor&quot;).s(&quot;triangle&quot;)
+  .attack(.3).release(1).gain(.3)
+</pre><textarea id="ex-22-master" rows="8" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Strudel code: master fader at the top">all(x =&gt; x.postgain(.8))   // the master fader
+setcpm(124/4)
+drums: s(&quot;bd*4, ~ cp ~ cp&quot;).gain(.9)
+hats: s(&quot;hh*8&quot;).gain(.5)
+bass: n(&quot;&lt;0 0 3 5&gt;*8&quot;).scale(&quot;C2:minor&quot;).s(&quot;sawtooth&quot;)
+  .lpf(900).decay(.12).sustain(0).gain(.7)
+pad: n(&quot;&lt;[0,2,4] [-2,0,3]&gt;&quot;).scale(&quot;C4:minor&quot;).s(&quot;triangle&quot;)
+  .attack(.3).release(1).gain(.3)</textarea></div>
+  
+  <div class="ex-foot"></div>
+</div>
+  <div class="warn"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg><div><code>all(x =&gt; x.gain(.8))</code> is a trap. <code>gain</code> sets the value. It replaces the gain of every block, so your mix balance is gone. Use <code>postgain</code> for the master fader.</div></div>
+</section>
+
+<section id="prepare">
+  <span class="eyebrow"><span class="key g2">7</span>Preparation</span>
+  <h2>A starter file with muted blocks</h2>
+  <div class="col stack">
+    <p>Do not type a set from an empty file. Prepare a starter file. Write every part before the set and mute it. During the set you unmute, change, and mute again. The typing that you do live is then small and safe.</p>
+    <ol class="steps">
+      <li>Put <code>all</code> and <code>setcpm</code> at the top.</li>
+      <li>Give each part a lowercase name. Mute all parts except the first one.</li>
+      <li>Add a comment with the next move above each block.</li>
+      <li>Test each block alone with a solo before the set. Then remove the solo.</li>
+      <li>Save the file as a link (section 9) and as a text file.</li>
+    </ol>
+  </div>
+  <div class="ex" data-label="starter file · unmute one block at a time">
+  <div class="ex-head"><span class="path">starter file · unmute one block at a time</span>
+    <button class="btn play" type="button"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Play</button>
+    <button class="btn stop" type="button" aria-label="Stop"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg></button>
+    <a class="btn open" href="https://strudel.cc/#YWxsKHggPT4geC5wb3N0Z2FpbiguOCkpCnNldGNwbSgxMjIvNCkKCi8vIDEgwrcgc3RhcnQgaGVyZQpraWNrOiBzKCJiZCo0IikuZ2FpbiguOSkKCi8vIDIgwrcgdW5tdXRlIGFmdGVyIDggY3ljbGVzCl9oYXRzOiBzKCJbfiBoaF0qNCwgaGgqOD8wLjMiKS5nYWluKC40NSkKCi8vIDMgwrcgdW5tdXRlIGFmdGVyIDE2IGN5Y2xlcyDCtyB0aGVuIGNoYW5nZSBscGYgYnkgaGFuZApfYmFzczogbigiPDAgMCAzIDU%2BKjgiKS5zY2FsZSgiQzI6bWlub3IiKS5zKCJzYXd0b290aCIpCiAgLmxwZihzaW5lLnJhbmdlKDQwMCwgMjAwMCkuc2xvdygxNikpLmxwcSg4KQogIC5kZWNheSguMTIpLnN1c3RhaW4oMCkuZ2FpbiguNykKCi8vIDQgwrcgdGhlIGRyb3A6IHVubXV0ZSBjbGFwIGFuZCBwYWQgdG9nZXRoZXIKX2NsYXA6IHMoIn4gY3AgfiBjcCIpLmdhaW4oLjcpCl9wYWQ6IG4oIjxbMCwyLDRdIFstMiwwLDNdIFstMywwLDJdIFstMSwxLDRdPiIpLnNjYWxlKCJDNDptaW5vciIpCiAgLnMoInRyaWFuZ2xlIikuYXR0YWNrKC40KS5yZWxlYXNlKDEuMikucm9vbSguNSkuZ2FpbiguMykKCi8vIDUgwrcgdGhlIGJyZWFrOiBtdXRlIGtpY2sgYW5kIGJhc3MsIGtlZXAgcGFkCi8vIDYgwrcgdGhlIGVuZDogbXV0ZSBvbmUgYmxvY2sgcGVyIDQgY3ljbGVzLCB0aGVuIEN0cmwrLg%3D%3D" target="_blank" rel="noopener">Open in Strudel ↗</a></div>
+  <div class="ed"><pre aria-hidden="true">all(x =&gt; x.postgain(.8))
+setcpm(122/4)
+
+// 1 · start here
+kick: s(&quot;bd*4&quot;).gain(.9)
+
+// 2 · unmute after 8 cycles
+_hats: s(&quot;[~ hh]*4, hh*8?0.3&quot;).gain(.45)
+
+// 3 · unmute after 16 cycles · then change lpf by hand
+_bass: n(&quot;&lt;0 0 3 5&gt;*8&quot;).scale(&quot;C2:minor&quot;).s(&quot;sawtooth&quot;)
+  .lpf(sine.range(400, 2000).slow(16)).lpq(8)
+  .decay(.12).sustain(0).gain(.7)
+
+// 4 · the drop: unmute clap and pad together
+_clap: s(&quot;~ cp ~ cp&quot;).gain(.7)
+_pad: n(&quot;&lt;[0,2,4] [-2,0,3] [-3,0,2] [-1,1,4]&gt;&quot;).scale(&quot;C4:minor&quot;)
+  .s(&quot;triangle&quot;).attack(.4).release(1.2).room(.5).gain(.3)
+
+// 5 · the break: mute kick and bass, keep pad
+// 6 · the end: mute one block per 4 cycles, then Ctrl+.
+</pre><textarea id="ex-22-starter" rows="21" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Strudel code: starter file · unmute one block at a time">all(x =&gt; x.postgain(.8))
+setcpm(122/4)
+
+// 1 · start here
+kick: s(&quot;bd*4&quot;).gain(.9)
+
+// 2 · unmute after 8 cycles
+_hats: s(&quot;[~ hh]*4, hh*8?0.3&quot;).gain(.45)
+
+// 3 · unmute after 16 cycles · then change lpf by hand
+_bass: n(&quot;&lt;0 0 3 5&gt;*8&quot;).scale(&quot;C2:minor&quot;).s(&quot;sawtooth&quot;)
+  .lpf(sine.range(400, 2000).slow(16)).lpq(8)
+  .decay(.12).sustain(0).gain(.7)
+
+// 4 · the drop: unmute clap and pad together
+_clap: s(&quot;~ cp ~ cp&quot;).gain(.7)
+_pad: n(&quot;&lt;[0,2,4] [-2,0,3] [-3,0,2] [-1,1,4]&gt;&quot;).scale(&quot;C4:minor&quot;)
+  .s(&quot;triangle&quot;).attack(.4).release(1.2).room(.5).gain(.3)
+
+// 5 · the break: mute kick and bass, keep pad
+// 6 · the end: mute one block per 4 cycles, then Ctrl+.</textarea></div>
+  
+  <div class="ex-foot"></div>
+</div>
+</section>
+
+<section id="strudelcc">
+  <span class="eyebrow"><span class="key g2">8</span>Only on strudel.cc</span>
+  <h2>Visuals, MIDI, and OSC</h2>
+  <div class="col stack">
+    <p>The players on this site do not include these features. Read the code here. Use <b>Open in Strudel</b> to run it.</p>
+  </div>
+  <div class="tablebox col">
+    <table class="cheat">
+      <thead><tr><th>Code</th><th>What it shows or does</th></tr></thead>
+      <tbody>
+        <tr><td><code>all(pianoroll)</code></td><td>A scrolling piano roll of all blocks behind the editor.</td></tr>
+        <tr><td><code>._pianoroll()</code></td><td>A small piano roll below this one block. The <code>_</code> prefix puts it inline.</td></tr>
+        <tr><td><code>.punchcard()</code></td><td>The same display as <code>pianoroll</code>.</td></tr>
+        <tr><td><code>.color("orange")</code></td><td>The color of the events of this block in the visuals.</td></tr>
+        <tr><td><code>._scope()</code></td><td>An oscilloscope of the audio, below the block.</td></tr>
+        <tr><td><code>.fscope()</code></td><td>The frequency spectrum of the audio.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="stack">
+    <div class="diagram" style="padding:14px 16px"><div class="ex-head" style="margin:-14px -16px 12px;border-radius:10px 10px 0 0"><span class="path">strudel.cc only · visuals</span><a class="btn open" href="https://strudel.cc/#c2V0Y3BtKDEyNC80KQphbGwocGlhbm9yb2xsKQpkcnVtczogcygiYmQqNCwgfiBjcCB%2BIGNwIikuY29sb3IoIm9yYW5nZSIpCmJhc3M6IG4oIjwwIDAgMyA1Pio4Iikuc2NhbGUoIkMyOm1pbm9yIikucygic2F3dG9vdGgiKQogIC5scGYoOTAwKS5kZWNheSguMTIpLnN1c3RhaW4oMCkuY29sb3IoImN5YW4iKQogIC5fc2NvcGUoKQ%3D%3D" target="_blank" rel="noopener">Open in Strudel ↗</a></div><pre class="mono" style="margin:0;white-space:pre;overflow-x:auto;font-size:.86rem">setcpm(124/4)
+all(pianoroll)
+drums: s("bd*4, ~ cp ~ cp").color("orange")
+bass: n("&lt;0 0 3 5&gt;*8").scale("C2:minor").s("sawtooth")
+  .lpf(900).decay(.12).sustain(0).color("cyan")
+  ._scope()</pre></div>
+  </div>
+  <div class="col stack">
+    <h3>MIDI out to hardware or a DAW</h3>
+    <p><code>.midi(port)</code> sends the events of a pattern as MIDI notes instead of sound. <code>.midichan(n)</code> sets the channel. The port is a device name or an index. On macOS, enable the IAC Driver in the Audio MIDI Setup app. Then a DAW such as Pro Tools or Ableton can receive notes from the browser. Web MIDI must work in your browser for this.</p>
+  </div>
+  <div class="diagram" style="padding:14px 16px"><div class="ex-head" style="margin:-14px -16px 12px;border-radius:10px 10px 0 0"><span class="path">strudel.cc only · MIDI out</span><a class="btn open" href="https://strudel.cc/#bWlkaW1hcHMoeyBteW1hcDogeyBscGY6IDc0IH0gfSkKJDogbm90ZSgiPGMzIGViMyBnMyBiYjM%2BKjQiKQogIC5scGYoc2luZS5zbG93KDQpKQogIC5taWRpbWFwKCdteW1hcCcpCiAgLm1pZGljaGFuKDEpCiAgLm1pZGkoJ0lBQyBEcml2ZXIgQnVzIDEnKQ%3D%3D" target="_blank" rel="noopener">Open in Strudel ↗</a></div><pre class="mono" style="margin:0;white-space:pre;overflow-x:auto;font-size:.86rem">midimaps({ mymap: { lpf: 74 } })
+$: note("&lt;c3 eb3 g3 bb3&gt;*4")
+  .lpf(sine.slow(4))
+  .midimap('mymap')
+  .midichan(1)
+  .midi('IAC Driver Bus 1')</pre></div>
+  <div class="col stack">
+    <p><code>midimaps</code> and <code>defaultmidimap</code> send controls such as <code>lpf</code> as MIDI CC messages. In the example, <code>lpf</code> goes to CC 74. A MIDI pattern does not need <code>s</code>, because the synth that receives it makes the sound.</p>
+    <h3>OSC to SuperDirt</h3>
+    <p>OSC sends events over the network, for example to SuperDirt in SuperCollider. The browser cannot send OSC directly. Run the bridge on your computer with <code>npx @strudel/osc</code>. Then add <code>all(osc)</code> to the file. The bridge listens on port 8080 and sends to port 57120, the SuperDirt default.</p>
+  </div>
+  <div class="diagram" style="padding:14px 16px"><div class="ex-head" style="margin:-14px -16px 12px;border-radius:10px 10px 0 0"><span class="path">strudel.cc only · OSC</span><a class="btn open" href="https://strudel.cc/#JDogcygiYmQqNCwgfiBjcCB%2BIGNwIikKJDogcygiaGgqOCIpCmFsbChvc2Mp" target="_blank" rel="noopener">Open in Strudel ↗</a></div><pre class="mono" style="margin:0;white-space:pre;overflow-x:auto;font-size:.86rem">$: s("bd*4, ~ cp ~ cp")
+$: s("hh*8")
+all(osc)</pre></div>
+</section>
+
+<section id="share">
+  <span class="eyebrow"><span class="key g3">9</span>Sharing</span>
+  <h2>Your code is a link</h2>
+  <div class="col stack">
+    <p>A strudel.cc link can carry the whole file. The part after <code>#</code> is your code, encoded as Base64. Every <b>Open in Strudel</b> button on this site uses that format. Edit a player here, then click its button. The link contains your edited code.</p>
+  </div>
+  <div class="diagram scroll">
+    <div class="mono" style="min-width:600px;font-size:.84rem;display:flex;flex-wrap:nowrap;align-items:baseline"><span style="color:var(--muted)">https://strudel.cc/</span><span style="color:var(--c-sd);font-weight:700">#</span><span style="color:var(--accent)">cygiYmQqNCIp</span></div>
+    <div class="mono muted" style="font-size:.72rem;padding-top:6px">site · separator · Base64 of <code>s("bd*4")</code></div>
+  </div>
+  <div class="col stack">
+    <p>Use a link to save a starter file, to send a pattern to a friend, or to keep each version of a set. A link does not include samples that you loaded from your own computer.</p>
+  </div>
+</section>
+
+<section id="routine">
+  <span class="eyebrow"><span class="key g3">10</span>Practice routine</span>
+  <h2>Twenty minutes a day</h2>
+  <div class="tablebox col">
+    <table>
+      <thead><tr><th>Minutes</th><th>Exercise</th><th>Course lessons</th></tr></thead>
+      <tbody>
+        <tr><td>0–5</td><td>Copy a drum pattern from a record. Write it in mini-notation. Check it with a pattern scope.</td><td>3–5</td></tr>
+        <tr><td>5–10</td><td>Take one transformation. Use it on three different patterns. Listen to the difference.</td><td>19–20</td></tr>
+        <tr><td>10–20</td><td>Play your starter file from start to end. Do not stop. Change one thing every 8 cycles.</td><td>21–22</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="rule col">Practice the moves, not only the sounds: unmute, change a number, mute, solo, and stop.</p>
+</section>
+
+<section id="capstone">
+  <span class="eyebrow"><span class="key g3">11</span>Capstone</span>
+  <h2>A five-minute set</h2>
+  <div class="col stack">
+    <p>At <code>setcpm(124/4)</code>, one cycle lasts about 1.94 seconds. Five minutes is about 155 cycles. The plan below uses the starter file from section 7.</p>
+  </div>
+  <div class="tablebox col">
+    <table>
+      <thead><tr><th>Time</th><th>Cycles</th><th>Section</th><th>Moves</th></tr></thead>
+      <tbody>
+        <tr><td>0:00</td><td>0–16</td><td>Intro</td><td>Kick only. Unmute hats at cycle 8.</td></tr>
+        <tr><td>0:31</td><td>16–48</td><td>Build</td><td>Unmute bass. Raise the bass cutoff range by hand in steps.</td></tr>
+        <tr><td>1:33</td><td>48–80</td><td>Drop</td><td>Unmute clap and pad together on a downbeat.</td></tr>
+        <tr><td>2:35</td><td>80–96</td><td>Break</td><td>Mute kick and bass. Add <code>.room(.8)</code> to the pad.</td></tr>
+        <tr><td>3:06</td><td>96–136</td><td>Second drop</td><td>Unmute kick and bass. Add <code>.lastOf(4, x =&gt; x.ply(2))</code> to the hats.</td></tr>
+        <tr><td>4:23</td><td>136–155</td><td>Outro</td><td>Mute one block every 4 cycles. End with <kbd>Ctrl</kbd>+<kbd>.</kbd>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="practice">
+  <span class="eyebrow"><span class="key g3">12</span>Practice</span>
+  <h2>Check yourself</h2>
+  <div class="mcq" data-fb="The clock keeps the cycle count. Cycle 9 picks item 9 mod 4 = 1, so you hear eb2 first.">
+  <div class="eyebrow">Check yourself</div>
+  <div class="qtext">A block plays <code>note("&lt;c2 eb2 f2 g2&gt;")</code>. You edit another block and press Ctrl+Enter during cycle 9. Which note does this block play in cycle 9?</div>
+  <button type="button" class="opt" data-right="0" data-why="Only a stop with Ctrl+. and a new start goes back to cycle 0."><span class="letter">A</span><span>c2, because the edit restarts the pattern</span></button>
+  <button type="button" class="opt" data-right="0" data-why="Nothing in the file changed the order of the notes."><span class="letter">B</span><span>g2, because the edit moves the pattern back one step</span></button>
+  <button type="button" class="opt" data-right="1"><span class="letter">C</span><span>eb2, because the cycle count continues</span></button>
+  <div class="fb" aria-live="polite"></div>
+</div>
+  <div class="mcq" data-fb="Names that start with a capital S are solos. Studio solos itself and silences the drums.">
+  <div class="eyebrow">Check yourself</div>
+  <div class="qtext">A file has the blocks <code>drums:</code> and <code>Studio:</code>. What do you hear?</div>
+  <button type="button" class="opt" data-right="0" data-why="There is no error. The S prefix is a feature."><span class="letter">A</span><span>An error message</span></button>
+  <button type="button" class="opt" data-right="1"><span class="letter">B</span><span>Only the Studio block</span></button>
+  <button type="button" class="opt" data-right="0" data-why="One block name starts with S, so a solo is active."><span class="letter">C</span><span>Both blocks</span></button>
+  <div class="fb" aria-live="polite"></div>
+</div>
+  <div class="mcq" data-fb="postgain acts after the effects and multiplies. gain replaces each block's own gain value.">
+  <div class="eyebrow">Check yourself</div>
+  <div class="qtext">Which line is a master fader that keeps your mix balance?</div>
+  <button type="button" class="opt" data-right="1"><span class="letter">A</span><span><code>all(x =&gt; x.postgain(.8))</code></span></button>
+  <button type="button" class="opt" data-right="0" data-why="gain sets the value. Every block then has gain .8, so the balance is gone."><span class="letter">B</span><span><code>all(x =&gt; x.gain(.8))</code></span></button>
+  <button type="button" class="opt" data-right="0" data-why="setcpm sets the tempo, not the level."><span class="letter">C</span><span><code>setcpm(.8)</code></span></button>
+  <div class="fb" aria-live="polite"></div>
+</div>
+  <div class="quiz" data-fb="Angle brackets give one item per cycle. The second item is a group, so cycle 1 has two notes.">
+  <div class="eyebrow">Which diagram matches this code?</div>
+  <div class="qcode">note(&quot;&lt;c2 [c2 eb2] f2 g2&gt;&quot;)</div>
+  <button type="button" class="opt" data-right="0" data-code="note(&quot;&lt;c2 eb2 f2 g2&gt;&quot;)"><span class="letter">A</span><span class="scroll"><div class="strip" style="--cycles:4" aria-label="note(&quot;&lt;c2 eb2 f2 g2&gt;&quot;)"><div class="strip-grid"><span class="cyc" style="left:0.000%;width:25.000%"></span><span class="cyc" style="left:25.000%;width:25.000%"></span><span class="cyc" style="left:50.000%;width:25.000%"></span><span class="cyc" style="left:75.000%;width:25.000%"></span></div><div class="lanes"><div class="lane"><span class="ev tone" style="left:0.000%;width:25.000%" title="c2 · 0→1"><i>c2</i></span><span class="ev tone" style="left:25.000%;width:25.000%" title="eb2 · 1→2"><i>eb2</i></span><span class="ev tone" style="left:50.000%;width:25.000%" title="f2 · 2→3"><i>f2</i></span><span class="ev tone" style="left:75.000%;width:25.000%" title="g2 · 3→4"><i>g2</i></span></div></div><div class="ruler"><span style="left:0.000%;width:25.000%">cycle 0</span><span style="left:25.000%;width:25.000%">cycle 1</span><span style="left:50.000%;width:25.000%">cycle 2</span><span style="left:75.000%;width:25.000%">cycle 3</span></div></div></span></button>
+  <button type="button" class="opt" data-right="1" data-code="note(&quot;&lt;c2 [c2 eb2] f2 g2&gt;&quot;)"><span class="letter">B</span><span class="scroll"><div class="strip" style="--cycles:4" aria-label="note(&quot;&lt;c2 [c2 eb2] f2 g2&gt;&quot;)"><div class="strip-grid"><span class="cyc" style="left:0.000%;width:25.000%"></span><span class="cyc" style="left:25.000%;width:25.000%"></span><span class="cyc" style="left:50.000%;width:25.000%"></span><span class="cyc" style="left:75.000%;width:25.000%"></span></div><div class="lanes"><div class="lane"><span class="ev tone" style="left:0.000%;width:25.000%" title="c2 · 0→1"><i>c2</i></span><span class="ev tone" style="left:25.000%;width:12.500%" title="c2 · 1→1.5"><i>c2</i></span><span class="ev tone" style="left:37.500%;width:12.500%" title="eb2 · 1.5→2"><i>eb2</i></span><span class="ev tone" style="left:50.000%;width:25.000%" title="f2 · 2→3"><i>f2</i></span><span class="ev tone" style="left:75.000%;width:25.000%" title="g2 · 3→4"><i>g2</i></span></div></div><div class="ruler"><span style="left:0.000%;width:25.000%">cycle 0</span><span style="left:25.000%;width:25.000%">cycle 1</span><span style="left:50.000%;width:25.000%">cycle 2</span><span style="left:75.000%;width:25.000%">cycle 3</span></div></div></span></button>
+  <button type="button" class="opt" data-right="0" data-code="note(&quot;c2 [c2 eb2] f2 g2&quot;)"><span class="letter">C</span><span class="scroll"><div class="strip" style="--cycles:4" aria-label="note(&quot;c2 [c2 eb2] f2 g2&quot;)"><div class="strip-grid"><span class="cyc" style="left:0.000%;width:25.000%"></span><span class="cyc" style="left:25.000%;width:25.000%"></span><span class="cyc" style="left:50.000%;width:25.000%"></span><span class="cyc" style="left:75.000%;width:25.000%"></span></div><div class="lanes"><div class="lane"><span class="ev tone" style="left:0.000%;width:6.250%" title="c2 · 0→0.25"><i>c2</i></span><span class="ev tone" style="left:6.250%;width:3.125%" title="c2 · 0.25→0.375"><i>c2</i></span><span class="ev tone" style="left:9.375%;width:3.125%" title="eb2 · 0.375→0.5"><i>eb2</i></span><span class="ev tone" style="left:12.500%;width:6.250%" title="f2 · 0.5→0.75"><i>f2</i></span><span class="ev tone" style="left:18.750%;width:6.250%" title="g2 · 0.75→1"><i>g2</i></span><span class="ev tone" style="left:25.000%;width:6.250%" title="c2 · 1→1.25"><i>c2</i></span><span class="ev tone" style="left:31.250%;width:3.125%" title="c2 · 1.25→1.375"><i>c2</i></span><span class="ev tone" style="left:34.375%;width:3.125%" title="eb2 · 1.375→1.5"><i>eb2</i></span><span class="ev tone" style="left:37.500%;width:6.250%" title="f2 · 1.5→1.75"><i>f2</i></span><span class="ev tone" style="left:43.750%;width:6.250%" title="g2 · 1.75→2"><i>g2</i></span><span class="ev tone" style="left:50.000%;width:6.250%" title="c2 · 2→2.25"><i>c2</i></span><span class="ev tone" style="left:56.250%;width:3.125%" title="c2 · 2.25→2.375"><i>c2</i></span><span class="ev tone" style="left:59.375%;width:3.125%" title="eb2 · 2.375→2.5"><i>eb2</i></span><span class="ev tone" style="left:62.500%;width:6.250%" title="f2 · 2.5→2.75"><i>f2</i></span><span class="ev tone" style="left:68.750%;width:6.250%" title="g2 · 2.75→3"><i>g2</i></span><span class="ev tone" style="left:75.000%;width:6.250%" title="c2 · 3→3.25"><i>c2</i></span><span class="ev tone" style="left:81.250%;width:3.125%" title="c2 · 3.25→3.375"><i>c2</i></span><span class="ev tone" style="left:84.375%;width:3.125%" title="eb2 · 3.375→3.5"><i>eb2</i></span><span class="ev tone" style="left:87.500%;width:6.250%" title="f2 · 3.5→3.75"><i>f2</i></span><span class="ev tone" style="left:93.750%;width:6.250%" title="g2 · 3.75→4"><i>g2</i></span></div></div><div class="ruler"><span style="left:0.000%;width:25.000%">cycle 0</span><span style="left:25.000%;width:25.000%">cycle 1</span><span style="left:50.000%;width:25.000%">cycle 2</span><span style="left:75.000%;width:25.000%">cycle 3</span></div></div></span></button>
+  <div class="fb" aria-live="polite"></div>
+</div>
+
+  <div class="col stack" style="margin-top:12px">
+    <h3>Write it yourself</h3>
+    <ol class="steps"><li>Mute the bass. Solo the drums with a name. Do not delete any line.</li></ol>
+  </div>
+  <div class="ex" data-label="your answer">
+  <div class="ex-head"><span class="path">your answer</span>
+    <button class="btn play" type="button"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Play</button>
+    <button class="btn stop" type="button" aria-label="Stop"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg></button>
+    <a class="btn open" href="https://strudel.cc/#ZHJ1bXM6IHMoImJkKjQsIH4gY3AgfiBjcCIpCmhhdHM6IHMoImhoKjgiKS5nYWluKC41KQpiYXNzOiBuKCIwIDMgNSAzIikuc2NhbGUoIkMyOm1pbm9yIikucygic2F3dG9vdGgiKS5scGYoODAwKQ%3D%3D" target="_blank" rel="noopener">Open in Strudel ↗</a></div>
+  <div class="ed"><pre aria-hidden="true">drums: s(&quot;bd*4, ~ cp ~ cp&quot;)
+hats: s(&quot;hh*8&quot;).gain(.5)
+bass: n(&quot;0 3 5 3&quot;).scale(&quot;C2:minor&quot;).s(&quot;sawtooth&quot;).lpf(800)
+</pre><textarea id="ex-22-t1" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Strudel code: your answer">drums: s(&quot;bd*4, ~ cp ~ cp&quot;)
+hats: s(&quot;hh*8&quot;).gain(.5)
+bass: n(&quot;0 3 5 3&quot;).scale(&quot;C2:minor&quot;).s(&quot;sawtooth&quot;).lpf(800)</textarea></div>
+  
+  <div class="ex-foot"></div>
+</div>
+  <details class="sol"><summary>Show a solution</summary><div><div class="ex" data-label="solution">
+  <div class="ex-head"><span class="path">solution</span>
+    <button class="btn play" type="button"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Play</button>
+    <button class="btn stop" type="button" aria-label="Stop"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg></button>
+    <a class="btn open" href="https://strudel.cc/#U2RydW1zOiBzKCJiZCo0LCB%2BIGNwIH4gY3AiKQpoYXRzOiBzKCJoaCo4IikuZ2FpbiguNSkKX2Jhc3M6IG4oIjAgMyA1IDMiKS5zY2FsZSgiQzI6bWlub3IiKS5zKCJzYXd0b290aCIpLmxwZig4MDAp" target="_blank" rel="noopener">Open in Strudel ↗</a></div>
+  <div class="ed"><pre aria-hidden="true">Sdrums: s(&quot;bd*4, ~ cp ~ cp&quot;)
+hats: s(&quot;hh*8&quot;).gain(.5)
+_bass: n(&quot;0 3 5 3&quot;).scale(&quot;C2:minor&quot;).s(&quot;sawtooth&quot;).lpf(800)
+</pre><textarea id="ex-22-t1s" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Strudel code: solution">Sdrums: s(&quot;bd*4, ~ cp ~ cp&quot;)
+hats: s(&quot;hh*8&quot;).gain(.5)
+_bass: n(&quot;0 3 5 3&quot;).scale(&quot;C2:minor&quot;).s(&quot;sawtooth&quot;).lpf(800)</textarea></div>
+  
+  <div class="ex-foot"></div>
+</div><p class="muted" style="font-size:.9rem">Only the drums play. The mute on the bass stays when you remove the solo later.</p></div></details>
+
+  <div class="col stack"><ol class="steps" start="2"><li>Give the pad a filter that opens over 16 cycles, from 200 Hz to 4000 Hz.</li></ol></div>
+  <div class="ex" data-label="your answer">
+  <div class="ex-head"><span class="path">your answer</span>
+    <button class="btn play" type="button"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Play</button>
+    <button class="btn stop" type="button" aria-label="Stop"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg></button>
+    <a class="btn open" href="https://strudel.cc/#JDogbigiPFswLDIsNF0gWy0yLDAsM10%2BIikuc2NhbGUoIkM0Om1pbm9yIikKICAucygic2F3dG9vdGgiKS5hdHRhY2soLjMpLnJlbGVhc2UoMSkuZ2FpbiguMyk%3D" target="_blank" rel="noopener">Open in Strudel ↗</a></div>
+  <div class="ed"><pre aria-hidden="true">$: n(&quot;&lt;[0,2,4] [-2,0,3]&gt;&quot;).scale(&quot;C4:minor&quot;)
+  .s(&quot;sawtooth&quot;).attack(.3).release(1).gain(.3)
+</pre><textarea id="ex-22-t2" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Strudel code: your answer">$: n(&quot;&lt;[0,2,4] [-2,0,3]&gt;&quot;).scale(&quot;C4:minor&quot;)
+  .s(&quot;sawtooth&quot;).attack(.3).release(1).gain(.3)</textarea></div>
+  
+  <div class="ex-foot"></div>
+</div>
+  <details class="sol"><summary>Show a solution</summary><div><div class="ex" data-label="solution">
+  <div class="ex-head"><span class="path">solution</span>
+    <button class="btn play" type="button"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Play</button>
+    <button class="btn stop" type="button" aria-label="Stop"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg></button>
+    <a class="btn open" href="https://strudel.cc/#JDogbigiPFswLDIsNF0gWy0yLDAsM10%2BIikuc2NhbGUoIkM0Om1pbm9yIikKICAucygic2F3dG9vdGgiKS5hdHRhY2soLjMpLnJlbGVhc2UoMSkuZ2FpbiguMykKICAubHBmKHNhdy5yYW5nZSgyMDAsIDQwMDApLnNsb3coMTYpKQ%3D%3D" target="_blank" rel="noopener">Open in Strudel ↗</a></div>
+  <div class="ed"><pre aria-hidden="true">$: n(&quot;&lt;[0,2,4] [-2,0,3]&gt;&quot;).scale(&quot;C4:minor&quot;)
+  .s(&quot;sawtooth&quot;).attack(.3).release(1).gain(.3)
+  .lpf(saw.range(200, 4000).slow(16))
+</pre><textarea id="ex-22-t2s" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Strudel code: solution">$: n(&quot;&lt;[0,2,4] [-2,0,3]&gt;&quot;).scale(&quot;C4:minor&quot;)
+  .s(&quot;sawtooth&quot;).attack(.3).release(1).gain(.3)
+  .lpf(saw.range(200, 4000).slow(16))</textarea></div>
+  
+  <div class="ex-foot"></div>
+</div><p class="muted" style="font-size:.9rem">A <code>saw</code> only rises. A <code>sine</code> rises and falls. Before cycle 16, replace the signal with <code>4000</code> if you want the filter to stay open.</p></div></details>
+
+  <div class="col stack"><ol class="steps" start="3"><li>Add a master fader at .7. Then make the kick louder than the hats without a change to the master.</li></ol></div>
+  <div class="ex" data-label="your answer">
+  <div class="ex-head"><span class="path">your answer</span>
+    <button class="btn play" type="button"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Play</button>
+    <button class="btn stop" type="button" aria-label="Stop"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg></button>
+    <a class="btn open" href="https://strudel.cc/#a2ljazogcygiYmQqNCIpCmhhdHM6IHMoImhoKjE2Iik%3D" target="_blank" rel="noopener">Open in Strudel ↗</a></div>
+  <div class="ed"><pre aria-hidden="true">kick: s(&quot;bd*4&quot;)
+hats: s(&quot;hh*16&quot;)
+</pre><textarea id="ex-22-t3" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Strudel code: your answer">kick: s(&quot;bd*4&quot;)
+hats: s(&quot;hh*16&quot;)</textarea></div>
+  
+  <div class="ex-foot"></div>
+</div>
+  <details class="sol"><summary>Show a solution</summary><div><div class="ex" data-label="solution">
+  <div class="ex-head"><span class="path">solution</span>
+    <button class="btn play" type="button"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Play</button>
+    <button class="btn stop" type="button" aria-label="Stop"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg></button>
+    <a class="btn open" href="https://strudel.cc/#YWxsKHggPT4geC5wb3N0Z2FpbiguNykpCmtpY2s6IHMoImJkKjQiKS5nYWluKC45KQpoYXRzOiBzKCJoaCoxNiIpLmdhaW4oLjQp" target="_blank" rel="noopener">Open in Strudel ↗</a></div>
+  <div class="ed"><pre aria-hidden="true">all(x =&gt; x.postgain(.7))
+kick: s(&quot;bd*4&quot;).gain(.9)
+hats: s(&quot;hh*16&quot;).gain(.4)
+</pre><textarea id="ex-22-t3s" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Strudel code: solution">all(x =&gt; x.postgain(.7))
+kick: s(&quot;bd*4&quot;).gain(.9)
+hats: s(&quot;hh*16&quot;).gain(.4)</textarea></div>
+  
+  <div class="ex-foot"></div>
+</div></div></details>
+
+  <div class="recall">
+    <h3>Explain it back</h3>
+    <p>Send your answers in the chat.</p>
+    <ol class="steps">
+      <li>You press Ctrl+Enter in the middle of cycle 12. Where does the new pattern start, and why?</li>
+      <li>Why does a fade with <code>saw.slow(8)</code> not stay at full level?</li>
+      <li>Your set has five blocks and it distorts. Name two fixes and say where each goes in the file.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="cheat">
+  <span class="eyebrow">Summary</span>
+  <h2>Cheat sheet</h2>
+  <div class="tablebox">
+    <table class="cheat">
+      <thead><tr><th>Code or key</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td>Evaluate. Replace the pattern. The clock keeps running.</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>.</kbd></td><td>Stop the clock and the sound.</td></tr>
+        <tr><td><code>name: …</code></td><td>A named block, one channel of the mix.</td></tr>
+        <tr><td><code>_name:</code> · <code>name_:</code> · <code>_$:</code></td><td>Mute a block.</td></tr>
+        <tr><td><code>Sname:</code> · <code>S$:</code></td><td>Solo a block. Only S blocks play.</td></tr>
+        <tr><td><code>hush()</code></td><td>Remove the blocks before it and play silence. The clock runs on.</td></tr>
+        <tr><td><code>setcpm(bpm/4)</code></td><td>Set the tempo. A plain number only.</td></tr>
+        <tr><td><code>.lpf(sine.range(a, b).slow(16))</code></td><td>A slow automatic change. It repeats every 16 cycles.</td></tr>
+        <tr><td><code>all(x =&gt; x.postgain(.8))</code></td><td>Master fader for all blocks.</td></tr>
+        <tr><td><code>all(pianoroll)</code> · <code>._pianoroll()</code> · <code>._scope()</code></td><td>Visuals (strudel.cc only).</td></tr>
+        <tr><td><code>.midi(port)</code> · <code>.midichan(n)</code></td><td>Send notes as MIDI (strudel.cc only).</td></tr>
+        <tr><td><code>all(osc)</code></td><td>Send events to SuperDirt through the OSC bridge (strudel.cc only).</td></tr>
+        <tr><td><code>https://strudel.cc/#…</code></td><td>A link that holds your code.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer class="lesson-foot">
+  <button class="btn" type="button" id="mark-done" data-lesson="strudel-22-live-performance">Mark this lesson as done</button>
+  <div class="nav"><a class="btn" href="strudel-21-song-form.html">Previous: Song Form</a></div>
+</footer>
+</main>
+</div>
+<div class="engine" id="engine" data-state="idle" role="status" aria-live="polite"><span class="dot"></span><span class="msg" id="engine-msg">Loading the Strudel engine…</span><button class="btn" type="button" id="stop-all"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg>Stop</button></div>
+<script>window.COURSE_KIT = "kit/";
+window.addEventListener('message', function (e) { var d = e.data; if (e.origin !== location.origin && (d === 'strudel-stop' || (d && typeof d === 'object' && 'dough' in d))) e.stopImmediatePropagation(); }, true);
+(function () {
+  var W = window.AudioWorklet; if (!W || !W.prototype || !W.prototype.addModule) return;
+  var orig = W.prototype.addModule, MAP = {"21508:bmVyYXRvciIsVHQpfSkoKTsK":"w0.js","1436:ZWNvcmRlciIsbil9KSgpOwo=":"w1.js","56148:TW9kdWxlIn0pLFJ9KHt9KTsK":"w2.js","20144:b2Nlc3NvciIsYXQpfSkoKTsK":"w3.js"}, BASE = "worklets/", P = 'data:text/javascript;base64,';
+  W.prototype.addModule = function (url, opts) {
+    var self = this, s = String(url);
+    if (s.indexOf(P) !== 0) return orig.call(this, url, opts);
+    var b64 = s.slice(P.length), tries = [], f = Object.prototype.hasOwnProperty.call(MAP, b64.length + ':' + b64.slice(-24)) ? MAP[b64.length + ':' + b64.slice(-24)] : null;
+    if (f) tries.push(function () { return orig.call(self, new URL(BASE + f, location.href).href, opts); });
+    tries.push(function () { var bin = atob(b64), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return orig.call(self, URL.createObjectURL(new Blob([u], { type: 'text/javascript' })), opts); });
+    tries.push(function () { return orig.call(self, url, opts); });
+    var k = 0;
+    return (function next(err) { if (k >= tries.length) return Promise.reject(err); var t = tries[k++]; var r; try { r = t(); } catch (e) { return next(e); } return Promise.resolve(r).catch(next); })();
+  };
+})();</script>
+<script src="https://unpkg.com/@strudel/web@1.3.0/dist/index.js" integrity="sha384-Be7toEZy01lox8utUZEOBM2nCd1jVX8R9A3YwfZ7j5kBTv/MKy+LlCbTWqE97W8x" crossorigin="anonymous"></script>
+<script>
+// Shared by gen.mjs (Node, static diagrams) and the page (live pattern scope).
+// Keep it dependency-free: the page inlines this source verbatim.
+const DRUMS = ['bd', 'sd', 'hh', 'oh', 'cp', 'rim', 'lt', 'mt', 'ht', 'cr'];
+function esc(t) {
+  return String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+}
+function hapLabel(v) {
+  if (v === null || typeof v !== 'object') return { label: String(v), cls: 'tone' };
+  let label;
+  if (v.note !== undefined) label = String(v.note);
+  else if (v.s !== undefined && v.n !== undefined) label = v.s + ':' + v.n;
+  else if (v.s !== undefined) label = String(v.s);
+  else if (v.n !== undefined) label = String(v.n);
+  else label = Object.values(v).join(' ');
+  const cls = v.s !== undefined && DRUMS.includes(v.s) ? 's-' + v.s : 'tone';
+  return { label, cls, pan: v.pan };
+}
+function hapsToEvents(haps) {
+  return haps
+    .filter((h) => h.whole && (!h.hasOnset || h.hasOnset()))
+    .map((h) => ({ b: h.whole.begin.valueOf(), e: h.whole.end.valueOf(), ...hapLabel(h.value) }))
+    .sort((x, y) => x.b - y.b || x.e - y.e);
+}
+function renderStrip(events, cycles, opts = {}) {
+  const lanes = [];
+  for (const ev of events) {
+    let lane = lanes.find((l) => l[l.length - 1].e <= ev.b + 1e-9);
+    if (!lane) lanes.push((lane = []));
+    lane.push(ev);
+  }
+  const pct = (x) => ((x / cycles) * 100).toFixed(3) + '%';
+  let html = `<div class="strip" style="--cycles:${cycles}"${opts.label ? ` aria-label="${esc(opts.label)}"` : ''}>`;
+  html += '<div class="strip-grid">';
+  for (let c = 0; c < cycles; c++) html += `<span class="cyc" style="left:${pct(c)};width:${pct(1)}"></span>`;
+  html += '</div><div class="lanes">';
+  for (const lane of lanes.length ? lanes : [[]]) {
+    html += '<div class="lane">';
+    for (const ev of lane) {
+      const pan = ev.pan === 0 ? ' pan-l' : ev.pan === 1 ? ' pan-r' : '';
+      html += `<span class="ev ${ev.cls}${pan}" style="left:${pct(ev.b)};width:${pct(ev.e - ev.b)}" title="${esc(ev.label)} · ${+ev.b.toFixed(3)}→${+ev.e.toFixed(3)}"><i>${esc(ev.label)}</i></span>`;
+    }
+    html += '</div>';
+  }
+  html += '</div><div class="ruler">';
+  for (let c = 0; c < cycles; c++) html += `<span style="left:${pct(c)};width:${pct(1)}">cycle ${c}</span>`;
+  html += '</div></div>';
+  return html;
+}
+
+
+(function () {
+  // window.COURSE_KIT is set by the page: the bundled public-domain uzu-drumkit folder.
+  const KIT = new URL(window.COURSE_KIT || 'kit/', location.href).href;
+  const MACHINES = 'https://raw.githubusercontent.com/felixroos/dough-samples/main/tidal-drum-machines.json';
+  const engineEl = document.getElementById('engine');
+  const msgEl = document.getElementById('engine-msg');
+  let mode = 'loading';
+  let banks = false;
+  let current = null;
+  let initP = null;
+  function status(state, msg) { engineEl.dataset.state = state; msgEl.textContent = msg; }
+  function idleMsg() {
+    const b = banks ? ' Drum-machine banks are loaded.' : ' Drum-machine banks (.bank) are not available here. Use Open in Strudel for them.';
+    if (mode === 'samples') status('ready', 'Ready. The drum kit is loaded.' + b);
+    else if (mode === 'standin') status('standin', 'Ready. The drum kit did not load. You hear synth stand-ins. Use Open in Strudel for the real kit.');
+    document.documentElement.dataset.banks = banks ? 'yes' : 'no';
+  }
+  function withTimeout(p, ms) { return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]); }
+
+  // Synth stand-ins: same names as the samples, built from Strudel's own synth voices.
+  function registerStandIns() {
+    const S = window.strudel;
+    const wrap = (src, extra) => (t, v, onended) => S.getSound(src).onTrigger(t, Object.assign({}, v, extra(v)), onended);
+    const kit = {
+      bd: wrap('sbd', () => ({})),
+      sd: wrap('pink', (v) => ({ attack: .001, decay: v.decay ?? .14, sustain: 0, gain: (v.gain ?? 1) * 1.6 })),
+      cp: wrap('white', (v) => ({ attack: .001, decay: v.decay ?? .07, sustain: 0, hpf: 900, gain: (v.gain ?? 1) * 1.2 })),
+      hh: wrap('white', (v) => ({ attack: .001, decay: v.decay ?? .035, sustain: 0, hpf: 6000, gain: (v.gain ?? 1) * .8 })),
+      oh: wrap('white', (v) => ({ attack: .001, decay: v.decay ?? .25, sustain: 0, hpf: 5000, gain: (v.gain ?? 1) * .7 })),
+    };
+    for (const [name, fn] of Object.entries(kit)) {
+      for (const prefix of ['']) {
+        S.registerSound((prefix + name).toLowerCase(), fn, { type: 'synth' });
+        S.registerSound(prefix + name, fn, { type: 'synth' });
+      }
+    }
+  }
+
+  function boot() {
+    if (initP) return initP;
+    if (!window.initStrudel || !window.strudel) {
+      status('error', 'The Strudel engine did not load. Use Open in Strudel on any example.');
+      initP = Promise.reject(new Error('no engine'));
+      initP.catch(() => {});
+      return initP;
+    }
+    status('loading', 'Loading the engine and the drum samples…');
+    initP = window.initStrudel({
+      prebake: async () => {
+        // Banks are optional and online only. They must not block the kit.
+        const bankP = withTimeout(window.strudel.samples(MACHINES), 8000).then(() => { banks = true; }, () => { banks = false; });
+        try {
+          const json = await withTimeout(fetch(KIT + 'strudel.json').then((r) => r.json()), 8000);
+          delete json._base;
+          await window.strudel.samples(json, KIT);
+          if (!window.strudel.getSound('bd')) throw new Error('kit missing');
+          mode = 'samples';
+        } catch (e) {
+          registerStandIns();
+          mode = 'standin';
+        }
+        await bankP;
+      },
+      onEvalError: (err) => { if (current) current.foot.textContent = String(err && err.message || err); },
+    }).then((r) => { idleMsg(); return r; });
+    return initP;
+  }
+
+  async function play(ex) {
+    try { window.strudel && window.strudel.getAudioContext().resume(); } catch (e) {}
+    try { await boot(); } catch (e) { return; }
+    // Wait for the effect worklets (distort, crush, …). They load after the first mouse press.
+    // Without this, the first event of a worklet effect fails. The timeout covers keyboard-only use.
+    try { await withTimeout(window.strudel.initAudioOnFirstClick(), 2000); } catch (e) {}
+    if (current && current !== ex) current.el.classList.remove('playing');
+    current = ex;
+    ex.foot.textContent = '';
+    try {
+      await window.strudel.evaluate(ex.ta.value);
+      if (ex.foot.textContent) { const err = ex.foot.textContent; stop(); ex.foot.textContent = err; return; }
+      ex.el.classList.add('playing');
+      status('playing', 'Playing: ' + ex.label + '. Press Ctrl+. or Stop to stop.');
+    } catch (e) { ex.foot.textContent = String(e && e.message || e); }
+  }
+  function stop() {
+    try { window.strudel && window.strudel.hush(); } catch (e) {}
+    if (current) current.el.classList.remove('playing');
+    current = null;
+    idleMsg();
+  }
+  document.getElementById('stop-all').addEventListener('click', stop);
+
+  // Tiny highlighter: strings, labels, functions, numbers, comments.
+  function hl(src) {
+    const esc = (t) => t.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+    const re = /(\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?|`[^`]*`?)|(^\s*_?\$:|^\s*\w+:(?=\s))|(\b\d*\.?\d+\b)|(\b[a-zA-Z_]\w*(?=\())/gm;
+    let out = '', last = 0, m;
+    while ((m = re.exec(src))) {
+      out += esc(src.slice(last, m.index));
+      const cls = m[1] ? 'tk-c' : m[2] ? 'tk-s' : m[3] ? 'tk-l' : m[4] ? 'tk-n' : 'tk-f';
+      out += '<span class="' + cls + '">' + esc(m[0]) + '</span>';
+      last = re.lastIndex;
+    }
+    return out + esc(src.slice(last)) + '\n';
+  }
+  function b64(code) { const bytes = new TextEncoder().encode(code); let s = ''; bytes.forEach((b) => (s += String.fromCharCode(b))); return encodeURIComponent(btoa(s)); }
+
+  document.querySelectorAll('.ex[data-label]').forEach((el) => {
+    const ta = el.querySelector('textarea');
+    const pre = el.querySelector('pre');
+    const open = el.querySelector('a.open');
+    const ex = { el, ta, label: el.dataset.label, foot: el.querySelector('.ex-foot') };
+    const sync = () => {
+      pre.innerHTML = hl(ta.value);
+      ta.style.height = 'auto';
+      ta.style.height = ta.scrollHeight + 'px';
+      open.href = 'https://strudel.cc/#' + b64(ta.value);
+    };
+    ta.addEventListener('input', sync);
+    ta.addEventListener('scroll', () => { pre.scrollLeft = ta.scrollLeft; });
+    ta.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); play(ex); }
+      else if ((e.ctrlKey || e.metaKey) && e.key === '.') { e.preventDefault(); stop(); }
+      else if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); document.execCommand('insertText', false, '  '); }
+    });
+    el.querySelector('.play').addEventListener('click', () => play(ex));
+    el.querySelector('.stop').addEventListener('click', stop);
+    sync();
+  });
+  document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === '.') { e.preventDefault(); stop(); } });
+
+  // Quizzes: a right answer locks the card. A wrong answer stays marked.
+  document.querySelectorAll('.quiz').forEach((q) => {
+    const fb = q.querySelector('.fb');
+    q.querySelectorAll('.opt').forEach((o) => o.addEventListener('click', () => {
+      if (q.dataset.done) return;
+      if (o.dataset.right === '1') {
+        o.classList.add('right'); q.dataset.done = '1';
+        fb.innerHTML = '<b style="color:var(--ok)">Correct.</b> ' + q.dataset.fb;
+        q.querySelectorAll('.opt').forEach((x) => (x.disabled = true));
+      } else {
+        o.classList.add('wrong');
+        fb.innerHTML = '<b style="color:var(--bad)">No.</b> That strip is <code>' + o.dataset.code.replace(/</g, '&lt;') + '</code>.';
+      }
+    }));
+  });
+
+  // Pattern scopes: live diagrams from the real parser. Markup comes from <x-scope> in gen.mjs.
+  // data-fn is the control that wraps the input: s, note, or n.
+  const scopes = [];
+  document.querySelectorAll('.pscope').forEach((el) => {
+    const inp = el.querySelector('input'), out = el.querySelector('.strip-wrap'), err = el.querySelector('.ex-foot'), cyc = el.querySelector('select');
+    const fn = el.dataset.fn || 's';
+    const scale = el.dataset.scale; // optional, e.g. C3:minor (only for fn = n)
+    const code = () => fn + '("' + inp.value.replace(/"/g, '') + '")' + (scale ? '.scale("' + scale + '")' : '') + (fn === 's' ? '' : '.s("triangle")');
+    const draw = () => {
+      if (!window.strudel || !window.strudel.evaluate) return;
+      try {
+        const n = +cyc.value;
+        let pat = window.strudel[fn](window.strudel.mini(inp.value));
+        if (scale) pat = pat.scale(scale);
+        out.innerHTML = renderStrip(hapsToEvents(pat.queryArc(0, n)), n);
+        err.textContent = '';
+      } catch (e) { err.textContent = 'Parse error: ' + (e.message || e); }
+    };
+    const ex = { el, ta: { get value() { return code(); } }, label: 'pattern scope', foot: err };
+    inp.addEventListener('input', draw);
+    cyc.addEventListener('change', draw);
+    el.querySelector('.play').addEventListener('click', () => play(ex));
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); play(ex); } });
+    scopes.push(draw);
+  });
+
+  // Text quizzes (x-mcq): same lock-in rule as the diagram quizzes.
+  document.querySelectorAll('.mcq').forEach((q) => {
+    const fb = q.querySelector('.fb');
+    q.querySelectorAll('.opt').forEach((o) => o.addEventListener('click', () => {
+      if (q.dataset.done) return;
+      if (o.dataset.right === '1') {
+        o.classList.add('right'); q.dataset.done = '1';
+        fb.innerHTML = '<b style="color:var(--ok)">Correct.</b> ' + q.dataset.fb;
+        q.querySelectorAll('.opt').forEach((x) => (x.disabled = true));
+      } else {
+        o.classList.add('wrong');
+        fb.innerHTML = '<b style="color:var(--bad)">No.</b> ' + (o.dataset.why || 'Try again.');
+      }
+    }));
+  });
+
+  // Per-viewer progress (browser storage only; a convenience, never required).
+  const doneBtn = document.getElementById('mark-done');
+  const KEY = 'strudel-course-done';
+  const readDone = () => {
+    try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []; } catch (e) { return []; }
+  };
+  const writeDone = (a) => { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} };
+  function paintDone() {
+    const done = readDone();
+    document.querySelectorAll('[data-lesson]').forEach((a) => a.classList.toggle('done', done.includes(a.dataset.lesson)));
+    if (doneBtn) doneBtn.textContent = done.includes(doneBtn.dataset.lesson) ? 'Done ✓ (click to undo)' : 'Mark this lesson as done';
+  }
+  if (doneBtn) doneBtn.addEventListener('click', () => {
+    const d = readDone(), id = doneBtn.dataset.lesson;
+    writeDone(d.includes(id) ? d.filter((x) => x !== id) : d.concat(id));
+    paintDone();
+  });
+  paintDone();
+  const side = document.querySelector('.side details');
+  if (side && matchMedia('(min-width: 1180px)').matches) side.open = true;
+
+  // Shared with page scripts (Training Grounds, Practice).
+  window.course = { play, stop, boot, onReady: (fn) => boot().then(fn, () => {}) };
+  boot().then(() => scopes.forEach((d) => d())).catch(() => {});
+})();
+
+</script>

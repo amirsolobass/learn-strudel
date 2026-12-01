@@ -1,0 +1,285 @@
+<!--lesson
+{
+  "lede": "A conditional transformation applies a function only on some cycles, some parts of a cycle, or some events. A stereo transformation plays a changed copy beside the original. Together they turn a two-bar loop into a part that develops.",
+  "objectives": [
+    "Apply a function on a regular cycle count with <code>firstOf</code>, <code>lastOf</code>, and <code>every</code>.",
+    "Apply a function by a binary pattern with <code>when</code>, and to a moving quarter with <code>chunk</code> and <code>chunkBack</code>.",
+    "Choose between per-event chance (<code>sometimesBy</code> and its family) and per-cycle chance (<code>someCyclesBy</code>).",
+    "Build stereo width with <code>jux</code> and <code>juxBy</code>, and add copies with <code>off</code>, <code>superimpose</code>, and <code>layer</code>.",
+    "Switch between whole patterns with <code>pick</code> and <code>inhabit</code>, and explain how they treat time differently."
+  ],
+  "builds_on": [4, 17, 18, 19],
+  "recall": "Conditional transformations decide where a function applies. firstOf(n, f) applies f on the first cycle of every n; every is the same; lastOf applies it on the last, which suits fills. when takes a binary pattern, so it can apply f to part of a cycle. chunk(n, f) applies f to one nth of the cycle and moves forward each cycle. sometimesBy(p, f) decides per event; someCyclesBy decides per cycle. jux(f) plays the original on the left and f's copy on the right; juxBy narrows the width. off adds a shifted copy; superimpose keeps the original; layer does not. pick cuts patterns at their own timing; inhabit squeezes a whole cycle into each step. Write fractions as numbers, never as \"1/8\" strings."
+}
+-->
+<section id="every-n">
+  <span class="eyebrow">1 · Cycle count</span>
+  <h2>firstOf and lastOf apply a function once every n cycles</h2>
+  <div class="col stack">
+    <p><code>firstOf(4, f)</code> applies <code>f</code> on cycles 0, 4, 8, and so on. <code>lastOf(4, f)</code> applies it on cycles 3, 7, 11. The function <code>f</code> is any transformation from lesson 19. Write it as an arrow function, such as <code>x =&gt; x.fast(2)</code>, or as a function name, such as <code>rev</code>.</p>
+  </div>
+  <div class="ops">
+    <div class="op"><div class="sym" style="font-size:.9rem">firstOf</div><div class="what"><code>.firstOf(4, x =&gt; x.fast(2))</code><span>Double speed on cycle 0 of each group of 4.</span></div><div class="scroll"><x-strip cycles="4">s("bd sd hh cp").firstOf(4, x => x.fast(2))</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">lastOf</div><div class="what"><code>.lastOf(4, x =&gt; x.fast(2))</code><span>Double speed on cycle 3 of each group of 4.</span></div><div class="scroll"><x-strip cycles="4">s("bd sd hh cp").lastOf(4, x => x.fast(2))</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">every</div><div class="what"><code>.every(4, x =&gt; x.fast(2))</code><span>The same result as <code>firstOf</code>. The name comes from Tidal.</span></div><div class="scroll"><x-strip cycles="4">s("bd sd hh cp").every(4, x => x.fast(2))</x-strip></div></div>
+  </div>
+  <div class="col stack">
+    <p class="rule">Use <code>lastOf</code> for fills. A fill belongs at the end of a phrase, just before the next phrase starts.</p>
+    <p>A phrase of 4 cycles is 4 bars when one cycle is one bar (lesson 1). <code>firstOf</code> changes the first bar of a phrase. That bar is where a listener expects the phrase to be stable.</p>
+  </div>
+  <x-play name="fill" label="a fill on bar 4 of every 4">s("bd [~ bd] sd ~, hh*8")
+  .lastOf(4, x => x.ply(2))</x-play>
+</section>
+
+<section id="when">
+  <span class="eyebrow">2 · Binary patterns</span>
+  <h2>when applies a function where a pattern is true</h2>
+  <div class="col stack">
+    <p><code>when(binary, f)</code> takes a pattern of 1 and 0. Where the pattern is 1, you hear the result of <code>f</code>. Where it is 0, you hear the original. Because the condition is a pattern, it can change per cycle or inside a cycle.</p>
+  </div>
+  <div class="ops">
+    <div class="op"><div class="sym" style="font-size:.9rem">per cycle</div><div class="what"><code>.when("&lt;1 0 0 1&gt;", x =&gt; x.ply(2))</code><span>Cycles 0 and 3 are true. Any order of cycles is possible, which <code>firstOf</code> cannot do.</span></div><div class="scroll"><x-strip cycles="4">s("bd sd hh cp").when("<1 0 0 1>", x => x.ply(2))</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">in a cycle</div><div class="what"><code>.when("1 0", rev)</code><span>The first half comes from the reversed pattern. The second half comes from the original.</span></div><div class="scroll"><x-strip cycles="1">s("bd sd hh cp").when("1 0", rev)</x-strip></div></div>
+  </div>
+  <div class="col stack">
+    <p>Look at the second row. The first half of the reversed pattern is cp, hh. The second half of the original is hh, cp. <code>when</code> does not reverse the first half by itself. It cuts two whole patterns and joins the pieces.</p>
+  </div>
+</section>
+
+<section id="chunk">
+  <span class="eyebrow">3 · Moving window</span>
+  <h2>chunk applies a function to a quarter that moves</h2>
+  <div class="col stack">
+    <p><code>chunk(4, f)</code> divides the cycle into 4 parts. On cycle 0 it applies <code>f</code> to part 1. On cycle 1 it applies <code>f</code> to part 2, and so on. <code>chunkBack</code> moves in the other direction.</p>
+  </div>
+  <div class="ops">
+    <div class="op"><div class="sym" style="font-size:.9rem">chunk</div><div class="what"><code>.chunk(4, x =&gt; x.ply(2))</code><span>The doubled step moves forward one quarter per cycle.</span></div><div class="scroll"><x-strip cycles="4">s("bd sd hh cp").chunk(4, x => x.ply(2))</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">chunkBack</div><div class="what"><code>.chunkBack(4, x =&gt; x.ply(2))</code><span>The doubled step starts at part 1, then jumps to the last part and moves backward.</span></div><div class="scroll"><x-strip cycles="4">s("bd sd hh cp").chunkBack(4, x => x.ply(2))</x-strip></div></div>
+  </div>
+  <x-play name="chunk" label="a melody with a moving octave jump">n("0 2 3 5 7 5 3 2").scale("C3:minor").s("sawtooth")
+  .lpf(1600).decay(.15).sustain(0)
+  .chunk(4, x => x.add(n(7)))</x-play>
+  <div class="col"><p class="muted">The arithmetic uses <code>n(7)</code>, as lesson 17 explains. A bare <code>x.add(7)</code> on a control pattern does nothing.</p></div>
+</section>
+
+<section id="chance">
+  <span class="eyebrow">4 · Chance</span>
+  <h2>sometimesBy decides per event. someCyclesBy decides per cycle.</h2>
+  <div class="col stack">
+    <p>Lesson 18 made random values with signals. These functions use the same random source to decide whether to apply a function. The result is deterministic: the same cycle always gives the same decision. Evaluate the code again, and you hear the same "random" variation.</p>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="eyebrow">per event</span>
+      <div class="diagram scroll"><x-strip cycles="1">s("hh*8").sometimesBy(.5, x => x.ply(2))</x-strip></div>
+      <code class="mono" style="font-size:.84rem">.sometimesBy(.5, x =&gt; x.ply(2))</code>
+      <p class="muted" style="font-size:.9rem">Each hat has its own 50% chance. Some double, some do not.</p>
+    </div>
+    <div class="panel">
+      <span class="eyebrow">per cycle</span>
+      <div class="diagram scroll"><x-strip cycles="4">s("hh*8").someCyclesBy(.5, x => x.ply(2))</x-strip></div>
+      <code class="mono" style="font-size:.84rem">.someCyclesBy(.5, x =&gt; x.ply(2))</code>
+      <p class="muted" style="font-size:.9rem">One decision per cycle. A whole cycle doubles, or none of it does.</p>
+    </div>
+  </div>
+  <div class="tablebox col">
+    <table>
+      <thead><tr><th>Short form</th><th>Equals</th></tr></thead>
+      <tbody>
+        <tr><td><code>always(f)</code></td><td><code>sometimesBy(1, f)</code></td></tr>
+        <tr><td><code>almostAlways(f)</code></td><td><code>sometimesBy(0.9, f)</code></td></tr>
+        <tr><td><code>often(f)</code></td><td><code>sometimesBy(0.75, f)</code></td></tr>
+        <tr><td><code>sometimes(f)</code></td><td><code>sometimesBy(0.5, f)</code></td></tr>
+        <tr><td><code>rarely(f)</code></td><td><code>sometimesBy(0.25, f)</code></td></tr>
+        <tr><td><code>almostNever(f)</code></td><td><code>sometimesBy(0.1, f)</code></td></tr>
+        <tr><td><code>never(f)</code></td><td>the original pattern</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <x-play name="chance" label="pitch variation on random hats">s("hh*16").gain(.6)
+  .sometimes(x => x.speed(2))
+  .rarely(x => x.speed(0.5))</x-play>
+  <div class="col stack">
+    <p class="rule">Use per-event chance for texture, such as hats and ghost notes. Use per-cycle chance for structure, such as a whole bar that changes.</p>
+    <p><code>always</code> and <code>never</code> look useless. They are switches. Replace <code>sometimes</code> with <code>never</code> to turn a variation off without deleting the code.</p>
+  </div>
+</section>
+
+<section id="stereo">
+  <span class="eyebrow">5 · Stereo</span>
+  <h2>jux plays a transformed copy on the right</h2>
+  <div class="col stack">
+    <p><code>jux(f)</code> sets <code>pan(0)</code> on the original and <code>pan(1)</code> on a copy that <code>f</code> transforms. The two channels play different rhythms at the same time. Use headphones to hear the effect clearly.</p>
+  </div>
+  <div class="ops">
+    <div class="op"><div class="sym" style="font-size:.9rem">jux rev</div><div class="what"><code>.jux(rev)</code><span>L: original. R: reversed.</span></div><div class="scroll"><x-strip cycles="1">s("bd sd hh cp").jux(rev)</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">jux fast</div><div class="what"><code>.jux(x =&gt; x.fast(2))</code><span>Any function works. Here the right side is at double speed.</span></div><div class="scroll"><x-strip cycles="1">s("bd sd hh cp").jux(x => x.fast(2))</x-strip></div></div>
+  </div>
+  <figure class="stack">
+    <div class="pair">
+      <div class="diagram scroll"><x-vlane cycles="1" key="pan" min="0" max="1">s("bd sd hh cp").jux(rev)</x-vlane></div>
+      <div class="diagram scroll"><x-vlane cycles="1" key="pan" min="0" max="1">s("bd sd hh cp").juxBy(.5, rev)</x-vlane></div>
+    </div>
+    <figcaption>Each bar is one event. Its height is the pan value. On the left, <code>jux</code> uses the full width, 0 and 1. On the right, <code>juxBy(0.5, rev)</code> uses 0.25 and 0.75. A full width can sound like two separate parts. A narrower width keeps the part together in the mix.</figcaption>
+  </figure>
+  <x-play name="jux" label="a wide arpeggio">n("0 2 4 7 9 7 4 2").scale("C4:minor").s("triangle")
+  .decay(.2).sustain(0)
+  .juxBy(.6, x => x.iter(4))</x-play>
+</section>
+
+<section id="copies">
+  <span class="eyebrow">6 · Copies</span>
+  <h2>off, superimpose, and layer add copies of a pattern</h2>
+  <div class="ops">
+    <div class="op"><div class="sym" style="font-size:.9rem">off</div><div class="what"><code>.off(0.125, x =&gt; x.add(n(7)))</code><span>A copy 1/8 cycle later, a fifth higher. The original stays.</span></div><div class="scroll"><x-strip cycles="1">n("0 2 4").off(0.125, x => x.add(n(7))).scale("C3:minor")</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">superimpose</div><div class="what"><code>.superimpose(x =&gt; x.fast(2))</code><span>The original plus one transformed copy, with no time shift.</span></div><div class="scroll"><x-strip cycles="1">s("bd sd").superimpose(x => x.fast(2))</x-strip></div></div>
+    <div class="op"><div class="sym" style="font-size:.9rem">layer</div><div class="what"><code>.layer(x =&gt; x.fast(2), rev)</code><span>Only the copies. The original is gone unless you add <code>x =&gt; x</code>.</span></div><div class="scroll"><x-strip cycles="1">s("bd sd").layer(x => x.fast(2), rev)</x-strip></div></div>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>A fraction in a string</span>
+      <x-play name="offbad" label="the copy does not move" strip="1">n("0 2 4").off("1/8", x => x.add(n(7))).scale("C3:minor")
+  .s("triangle").decay(.2).sustain(0)</x-play>
+      <p class="muted" style="font-size:.9rem">In mini-notation, <code>/</code> means "slow down", as in lesson 4. The string <code>"1/8"</code> is not one eighth. The copy starts at the same time as the original. There is no error.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>A number</span>
+      <x-play name="offgood" label="an echo a fifth up" strip="1">n("0 2 4").off(1/8, x => x.add(n(7))).scale("C3:minor")
+  .s("triangle").decay(.2).sustain(0)</x-play>
+      <p class="muted" style="font-size:.9rem">Without quotes, <code>1/8</code> is JavaScript division: 0.125. To pattern the offset, write decimals: <code>"&lt;0.125 0.25&gt;"</code>.</p>
+    </div>
+  </div>
+  <p class="rule col">Write fractions of a cycle as numbers or decimals. Never put a fraction like "1/8" in a string.</p>
+</section>
+
+<section id="switch">
+  <span class="eyebrow">7 · Switching</span>
+  <h2>pick and inhabit select whole patterns by name</h2>
+  <div class="col stack">
+    <p>Both functions take a list or an object of patterns and a pattern of names or numbers. The difference is time. <code>pick</code> keeps each pattern at its own timing. It cuts out the part that falls inside the step. <code>inhabit</code> squeezes a whole cycle of the chosen pattern into the step.</p>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="eyebrow">pick: cut</span>
+      <div class="diagram scroll"><x-strip cycles="1">pick({a: s("bd sd"), b: s("hh*3")}, "a b")</x-strip></div>
+      <code class="mono" style="font-size:.84rem">pick({a: s("bd sd"), b: s("hh*3")}, "a b")</code>
+      <p class="muted" style="font-size:.9rem">Step a shows the first half of <code>bd sd</code>: only bd. Step b shows the second half of <code>hh*3</code>: one hat that starts in that half.</p>
+    </div>
+    <div class="panel">
+      <span class="eyebrow">inhabit: squeeze</span>
+      <div class="diagram scroll"><x-strip cycles="1">inhabit({a: s("bd sd"), b: s("hh*3")}, "a b")</x-strip></div>
+      <code class="mono" style="font-size:.84rem">inhabit({a: s("bd sd"), b: s("hh*3")}, "a b")</code>
+      <p class="muted" style="font-size:.9rem">Each step plays a complete cycle of its pattern, made smaller.</p>
+    </div>
+  </div>
+  <div class="col stack">
+    <p>With one name per cycle, such as <code>"&lt;a b&gt;"</code>, the two functions give the same result. Use them to switch between song sections. Lesson 21 builds on this.</p>
+  </div>
+  <x-play name="pick" label="switch sections by name" strip="4">pick({ verse: s("bd ~ sd ~, hh*4"), chorus: s("bd*4, [~ cp]*2, hh*8") },
+  "<verse verse chorus chorus>")</x-play>
+  <div class="warn"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg><div>Use the function form: <code>pick(patterns, names)</code> and <code>inhabit(patterns, names)</code>. In the Strudel version on this page, the method form on a string, such as <code>"&lt;a b&gt;".pick({...})</code>, gives silence with no error.</div></div>
+</section>
+
+<section id="groove">
+  <span class="eyebrow">8 · Complete example</span>
+  <h2>A loop that develops over 8 bars</h2>
+  <div class="col"><p>The source material is four short patterns. The conditional and stereo functions make each bar different.</p></div>
+  <x-play name="groove" label="strudel.cc · full editor contents">setcpm(118/4)
+
+// drums: fill on bar 4 (1), a moving roll (3)
+$: s("bd [~ bd] sd ~, hh*8")
+  .lastOf(4, x => x.ply(2))
+  .chunk(4, x => x.hurry(2))
+
+// hats: random pitch texture (4), wide stereo (5)
+$: s("~ hh:2 ~ hh:3").fast(2).gain(.45)
+  .sometimes(x => x.speed(1.5))
+  .juxBy(.7, rev)
+
+// bass: echo a fifth up (6), octave jump on two bars of eight (2)
+$: n("0 ~ 0 3").scale("C2:minor").s("sawtooth")
+  .lpf(800).decay(.15).sustain(0)
+  .off(1/8, x => x.add(n(4)).gain(.5))
+  .when("<0 0 0 1 0 0 1 1>", x => x.add(n(7)))
+
+// pad: one whole bar of change in some cycles (4)
+$: n("[0,2,4]").scale("C4:minor").s("triangle")
+  .attack(.3).release(1).gain(.3)
+  .someCyclesBy(.3, x => x.add(n(-2)))</x-play>
+</section>
+
+<section id="practice">
+  <span class="eyebrow">9 · Practice</span>
+  <h2>Check yourself</h2>
+  <x-quiz answer="2" cycles="4" fb="lastOf applies the function on the last cycle of each group: cycle 3.">
+    <q>s("bd sd hh cp").lastOf(4, x => x.fast(2))</q>
+    <o>s("bd sd hh cp").firstOf(4, x => x.fast(2))</o>
+    <o>s("bd sd hh cp").chunk(4, x => x.fast(2))</o>
+    <o>s("bd sd hh cp").lastOf(4, x => x.fast(2))</o>
+  </x-quiz>
+  <x-quiz answer="0" cycles="1" fb="inhabit squeezes a whole cycle of each pattern into its step. pick cuts the patterns at their own timing.">
+    <q>inhabit({a: s("bd sd"), b: s("hh*3")}, "a b")</q>
+    <o>inhabit({a: s("bd sd"), b: s("hh*3")}, "a b")</o>
+    <o>pick({a: s("bd sd"), b: s("hh*3")}, "a b")</o>
+    <o>s("bd sd hh*3")</o>
+  </x-quiz>
+  <x-mcq answer="1" fb="someCyclesBy makes one decision per cycle, so a whole bar changes or none of it does.">
+    <q>You want a whole bar to switch to double time now and then, never half a bar. Which function do you use?</q>
+    <o why="sometimesBy decides per event, so only some events in a bar change.">sometimesBy(0.3, x =&gt; x.fast(2))</o>
+    <o>someCyclesBy(0.3, x =&gt; x.fast(2))</o>
+    <o why="firstOf is regular, not random.">firstOf(3, x =&gt; x.fast(2))</o>
+  </x-mcq>
+  <x-mcq answer="2" fb="A string goes through mini-notation, where / means slow down. Use the number 1/8 or the string 0.125.">
+    <q>Why does <code>.off("1/8", f)</code> put the copy at the same time as the original?</q>
+    <o why="off accepts strings. 0.125 as a string works.">off cannot take a string.</o>
+    <o why="Rounding is not the cause. The value is not one eighth at all.">1/8 is too small and rounds to 0.</o>
+    <o>In mini-notation, "1/8" means "1, slowed down by 8". It is not the number 0.125.</o>
+  </x-mcq>
+
+  <div class="col stack" style="margin-top:12px">
+    <h3>Write it yourself</h3>
+    <ol class="steps"><li>Reverse this beat on bar 2 and bar 3 of every 4, and play it normally on bars 1 and 4.</li></ol>
+  </div>
+  <x-play name="t1" label="your answer">s("bd sd [~ bd] sd")</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t1s" label="solution" strip="4">s("bd sd [~ bd] sd").when("<0 1 1 0>", rev)</x-play></div></details>
+  <div class="col stack"><ol class="steps" start="2"><li>Put the hats in stereo: original on the left, double speed on the right, with a width of 0.5.</li></ol></div>
+  <x-play name="t2" label="your answer">s("hh*4")</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t2s" label="solution" strip="1">s("hh*4").juxBy(.5, x => x.fast(2))</x-play></div></details>
+  <div class="col stack"><ol class="steps" start="3"><li>Add a copy of this melody one quarter cycle later and one octave higher. The original must keep playing.</li></ol></div>
+  <x-play name="t3" label="your answer">n("0 2 4 2").scale("C3:minor").s("triangle")</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t3s" label="solution" strip="1">n("0 2 4 2").off(0.25, x => x.add(n(7))).scale("C3:minor").s("triangle")</x-play><p class="muted">Add the octave (7 scale degrees) before <code>.scale</code>, while the values are still degrees.</p></div></details>
+
+  <div class="recall">
+    <h3>Explain it back</h3>
+    <p>Send your answers in the chat. I will check them.</p>
+    <ol class="steps">
+      <li>Why is <code>lastOf</code> a better choice than <code>firstOf</code> for a drum fill?</li>
+      <li>What is the difference between <code>superimpose(f)</code> and <code>layer(f)</code>?</li>
+      <li>A "random" variation sounds the same every time you evaluate the code. Why?</li>
+    </ol>
+  </div>
+</section>
+
+<section id="cheat">
+  <span class="eyebrow">Summary</span>
+  <h2>Cheat sheet</h2>
+  <div class="tablebox">
+    <table class="cheat">
+      <thead><tr><th>Function</th><th>Applies f …</th><th>Note</th></tr></thead>
+      <tbody>
+        <tr><td><code>firstOf(n, f)</code> · <code>every(n, f)</code></td><td>on cycle 0 of every n</td><td>the two are the same</td></tr>
+        <tr><td><code>lastOf(n, f)</code></td><td>on the last cycle of every n</td><td>use for fills</td></tr>
+        <tr><td><code>when(binary, f)</code></td><td>where the pattern is 1</td><td>can cut inside a cycle</td></tr>
+        <tr><td><code>chunk(n, f)</code> · <code>chunkBack(n, f)</code></td><td>to one nth of the cycle, moving forward · backward</td><td>one step per cycle</td></tr>
+        <tr><td><code>sometimesBy(p, f)</code></td><td>to each event with chance p</td><td>family: always … never</td></tr>
+        <tr><td><code>someCyclesBy(p, f)</code></td><td>to whole cycles with chance p</td><td>one decision per cycle</td></tr>
+        <tr><td><code>jux(f)</code> · <code>juxBy(w, f)</code></td><td>to a copy on the right; original on the left</td><td>w = stereo width, 0–1</td></tr>
+        <tr><td><code>off(t, f)</code></td><td>to a copy t cycles later</td><td>t as a number, not "1/8"</td></tr>
+        <tr><td><code>superimpose(f)</code></td><td>to a copy at the same time</td><td>keeps the original</td></tr>
+        <tr><td><code>layer(f, g, …)</code></td><td>to several copies</td><td>drops the original</td></tr>
+        <tr><td><code>pick(pats, names)</code></td><td>— selects a pattern, cut at its own timing</td><td>function form only</td></tr>
+        <tr><td><code>inhabit(pats, names)</code></td><td>— selects a pattern, squeezed into the step</td><td>function form only</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>

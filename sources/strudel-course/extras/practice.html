@@ -1,0 +1,125 @@
+<!--page
+{"title": "Practice", "lede": "A free editor inside the course. Start from a snippet or from nothing. Your draft stays in this browser, so you can leave and come back."}
+-->
+<style>
+.pr-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.pr-bar select { font: 0.92rem var(--f-ui); padding: 7px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); }
+#practice-editor .ed textarea { min-height: 22em; }
+.ref { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 16px; }
+.ref > * { min-width: 0; }
+.ref h3 { font-size: 1rem; margin-bottom: 6px; }
+.ref table { font-size: 0.86rem; }
+.ref td:first-child { white-space: nowrap; font-family: var(--f-mono); font-size: 0.8rem; }
+</style>
+
+<section id="editor">
+  <div class="pr-bar">
+    <label class="muted" style="font:600 .9rem var(--f-ui)" for="pr-snippet">Start from</label>
+    <select id="pr-snippet">
+      <option value="">Choose a snippet</option>
+      <option value="empty">Empty file</option>
+      <option value="beat">Four-on-the-floor beat</option>
+      <option value="break">Sliced breakbeat</option>
+      <option value="bass">Acid bass line</option>
+      <option value="chords">Chord progression</option>
+      <option value="poly">Polyrhythm study</option>
+      <option value="track">Full track (four blocks)</option>
+    </select>
+    <span class="muted" style="font-size:.85rem" id="pr-saved" aria-live="polite"></span>
+  </div>
+  <div id="practice-editor">
+<x-play name="practice" label="practice editor · Ctrl+Enter plays · Ctrl+. stops">setcpm(124/4)
+
+$: s("bd*4, [~ cp]*2, hh*8")
+
+$: n("<0 0 3 5>*8").scale("C2:minor")
+  .s("sawtooth").lpf(800).decay(.12).sustain(0)</x-play>
+  </div>
+  <p class="muted" style="font-size:.88rem">Tip: change a value while the sound plays. Then press <kbd>Ctrl</kbd>+<kbd>Enter</kbd>. The change happens on the beat. <b>Open in Strudel</b> takes your code to strudel.cc with all its features.</p>
+</section>
+
+<section id="scopes">
+    <h2>Draw a pattern before you play it</h2>
+  <div class="pair">
+    <div class="panel"><x-scope fn="s" cycles="2">bd [~ bd] &lt;sd cp&gt; hh*2</x-scope></div>
+    <div class="panel"><x-scope fn="n" scale="C3:minor" cycles="2">0 [2 4] &lt;7 5&gt; ~</x-scope></div>
+  </div>
+</section>
+
+<section id="reference">
+    <h2>Everything from the course on one page</h2>
+  <div class="ref">
+    <div class="tablebox"><table class="cheat"><thead><tr><th colspan="2">Mini-notation</th></tr></thead><tbody>
+      <tr><td>a b c</td><td>divide the cycle into steps</td></tr>
+      <tr><td>~</td><td>rest</td></tr>
+      <tr><td>[a b]</td><td>group inside one step</td></tr>
+      <tr><td>a . b c</td><td>group separator</td></tr>
+      <tr><td>a*3 · a/2</td><td>faster · slower inside the step</td></tr>
+      <tr><td>&lt;a b&gt;</td><td>one item per cycle</td></tr>
+      <tr><td>a!3 · a@3 · a _ _</td><td>copy · stretch · stretch</td></tr>
+      <tr><td>a, b</td><td>play together</td></tr>
+      <tr><td>{a b c, d e}</td><td>polymeter</td></tr>
+      <tr><td>{a b c}%4</td><td>polymeter, 4 steps per cycle</td></tr>
+      <tr><td>a(3,8,2)</td><td>Euclid: hits, steps, rotation</td></tr>
+      <tr><td>a? · a?0.3</td><td>drop at random</td></tr>
+      <tr><td>a|b|c</td><td>random choice per cycle</td></tr>
+      <tr><td>a:3</td><td>sample variant 3</td></tr>
+    </tbody></table></div>
+    <div class="tablebox"><table class="cheat"><thead><tr><th colspan="2">Sound and pitch</th></tr></thead><tbody>
+      <tr><td>s("bd sd")</td><td>sample or synth by name</td></tr>
+      <tr><td>.bank("RolandTR909")</td><td>drum-machine kit (online)</td></tr>
+      <tr><td>note("c3 eb3")</td><td>pitch by name or MIDI number</td></tr>
+      <tr><td>n("0 2").scale("C3:minor")</td><td>scale degrees</td></tr>
+      <tr><td>chord("Cm7").voicing()</td><td>voiced chord</td></tr>
+      <tr><td>.transpose(12)</td><td>semitones</td></tr>
+      <tr><td>.lpf .lpq .hpf</td><td>filter cutoff and resonance</td></tr>
+      <tr><td>.attack .decay .sustain .release</td><td>amp envelope</td></tr>
+      <tr><td>.gain .pan</td><td>level, position</td></tr>
+      <tr><td>.delay .room .shape .crush</td><td>effects</td></tr>
+      <tr><td>.chop(4) .slice(4,"0 2")</td><td>cut samples</td></tr>
+    </tbody></table></div>
+    <div class="tablebox"><table class="cheat"><thead><tr><th colspan="2">Time and structure</th></tr></thead><tbody>
+      <tr><td>setcpm(120/4)</td><td>tempo: BPM ÷ beats per cycle</td></tr>
+      <tr><td>.fast(2) .slow(2)</td><td>speed</td></tr>
+      <tr><td>.rev() .iter(4) .ply(2)</td><td>reorder, rotate, repeat</td></tr>
+      <tr><td>.early(.25) .late(.25)</td><td>shift in time</td></tr>
+      <tr><td>.lastOf(4, x =&gt; …)</td><td>change every 4th cycle</td></tr>
+      <tr><td>.sometimes(x =&gt; …)</td><td>change at random</td></tr>
+      <tr><td>.jux(rev) .off(1/8, …)</td><td>stereo copy, delayed copy</td></tr>
+      <tr><td>.struct("x ~ x x") .mask("1 0")</td><td>set or remove events</td></tr>
+      <tr><td>sine.range(a, b).slow(4)</td><td>signal as an LFO</td></tr>
+      <tr><td>$: · _$: · stack()</td><td>blocks, mute, layers</td></tr>
+      <tr><td>arrange([4, a], [4, b])</td><td>song sections</td></tr>
+    </tbody></table></div>
+  </div>
+</section>
+
+<script>
+window.addEventListener('load', function () {
+  var SNIPPETS = {
+    empty: '',
+    beat: 'setcpm(124/4)\n$: s("bd*4, [~ cp]*2, [~ hh]*4")\n  .gain("[1 .7]*4")',
+    "break": 'setcpm(170/8)\n$: s("brk").fit()\n  .slice(8, "0 1 [2 3] 4 <6 2> 5 [6 6] 7")\n  .clip(1)',
+    bass: 'setcpm(128/4)\n$: note("c2 [c2 c3] eb2 [c2 g2]")\n  .s("sawtooth")\n  .lpf(sine.range(300, 2500).slow(8)).lpq(14)\n  .decay(.15).sustain(0)',
+    chords: 'setcpm(90/4)\n$: chord("<Cm9 Fm9 Ab^7 G7>").voicing()\n  .s("triangle").attack(.05).release(.6)\n  .room(.5).gain(.5)',
+    poly: '$: s("bd*3")\n$: s("hh*4").gain(.6)\n$: s("rim*5").gain(.5)',
+    track: 'setcpm(124/4)\n\n$: s("bd*4, [~ cp]*2, hh*8")\n  .lastOf(4, x => x.ply(2))\n\n$: n("<0 0 3 5>*8").scale("C2:minor")\n  .s("sawtooth").lpf(sine.range(300, 2400).slow(8)).lpq(10)\n  .decay(.12).sustain(0)\n\n$: n("<[0,2,4] [-2,0,3] [-3,0,2] [-1,1,4]>").scale("C4:minor")\n  .s("triangle").attack(.4).release(1.2).room(.6).gain(.4)\n\n$: n("[0 2 4 7]*2").scale("C4:minor")\n  .s("square").lpf(1500).decay(.1).sustain(0).delay(.3).gain(.2)\n  .jux(rev)'
+  };
+  var ta = document.querySelector('#practice-editor textarea');
+  var saved = document.getElementById('pr-saved');
+  var KEY = 'strudel-practice-draft';
+  try { var d = localStorage.getItem(KEY); if (d !== null) { ta.value = d; ta.dispatchEvent(new Event('input')); saved.textContent = 'Your last draft is back.'; } } catch (e) {}
+  var t;
+  ta.addEventListener('input', function () {
+    clearTimeout(t);
+    t = setTimeout(function () { try { localStorage.setItem(KEY, ta.value); saved.textContent = 'Draft saved in this browser.'; } catch (e) {} }, 600);
+  });
+  document.getElementById('pr-snippet').addEventListener('change', function (e) {
+    if (!(e.target.value in SNIPPETS)) return;
+    ta.value = SNIPPETS[e.target.value];
+    ta.dispatchEvent(new Event('input'));
+    ta.focus();
+    e.target.value = '';
+  });
+});
+</script>

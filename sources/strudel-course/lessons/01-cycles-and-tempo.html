@@ -1,0 +1,275 @@
+<!--lesson
+{
+  "lede": "Strudel does not count bars or beats. It counts cycles. In this lesson you read events as fractions of a cycle, and you convert any tempo in BPM to cycles.",
+  "objectives": [
+    "Read the begin and the end of an event as a fraction of a cycle.",
+    "Convert a BPM and a meter to a <code>setcpm</code> value.",
+    "Put one bar, two bars, or an odd meter into one cycle.",
+    "Tell a global tempo change from a speed change on one pattern.",
+    "Change the tempo while the music plays."
+  ],
+  "builds_on": [],
+  "recall": "The cycle is the unit of time in Strudel. Every pattern fills one cycle. An event (a hap) has a begin and an end, written as fractions of a cycle. The tempo is a number of cycles per second (cps) or per minute (cpm). To get a BPM, divide the BPM by the number of beats in one cycle: setcpm(120/4) is 120 BPM with one 4/4 bar per cycle. The default is 0.5 cps. setcpm changes every pattern. .fast and .slow change one pattern only. The cycle count does not reset when you change code, so a new pattern stays in phase."
+}
+-->
+
+<section id="cycle-unit">
+  <span class="eyebrow">1 · The unit</span>
+  <h2>An event is a slice of a cycle</h2>
+  <div class="col stack">
+    <p>A pattern does not contain notes with durations in beats. It contains <b>events</b>. Strudel calls an event a <i>hap</i>. Each event has a begin and an end. Both are fractions of a cycle. The cycle starts at 0 and ends at 1. The next cycle goes from 1 to 2.</p>
+  </div>
+  <figure class="stack">
+    <div class="diagram scroll"><x-strip cycles="2">s("bd [sd sd] hh")</x-strip></div>
+    <figcaption>Hover a block. The tooltip shows the begin and the end of the event in cycles. The two snares share one third of the cycle, so each snare lasts one sixth.</figcaption>
+  </figure>
+  <div class="tablebox col">
+    <table>
+      <thead><tr><th>Event</th><th>Begin</th><th>End</th><th>Length</th></tr></thead>
+      <tbody>
+        <tr><td><code>bd</code></td><td>0</td><td>1/3</td><td>1/3</td></tr>
+        <tr><td><code>sd</code></td><td>1/3</td><td>1/2</td><td>1/6</td></tr>
+        <tr><td><code>sd</code></td><td>1/2</td><td>2/3</td><td>1/6</td></tr>
+        <tr><td><code>hh</code></td><td>2/3</td><td>1</td><td>1/3</td></tr>
+        <tr><td><code>bd</code> (cycle 1)</td><td>1</td><td>4/3</td><td>1/3</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="col stack">
+    <p>These numbers do not contain seconds. The tempo turns cycles into seconds later. This is why the same pattern works at any tempo without a change.</p>
+  </div>
+  <x-play name="unit" label="events as fractions" strip="1">s("bd [sd sd] hh")</x-play>
+  <div class="warn"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg><div>The end of an event is not the end of the sound. A drum sample plays until the sample ends. The end of the event matters for synth notes. It sets when the release of the envelope starts. Lesson 15 shows this in detail.</div></div>
+</section>
+
+<section id="seconds">
+  <span class="eyebrow">2 · Tempo</span>
+  <h2>From BPM to cycles</h2>
+  <div class="col stack">
+    <p>Strudel stores the tempo as <b>cycles per second</b> (cps). You can also write it as <b>cycles per minute</b> (cpm). There is no BPM setting. You decide how many beats one cycle holds. Then you divide.</p>
+  </div>
+  <figure class="stack">
+    <div class="scroll">
+      <div class="flow" style="min-width:720px">
+        <div class="node"><h4><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>BPM</h4><code>120</code><small>beats per minute</small></div>
+        <div class="wire"><svg viewBox="0 0 34 14"><path d="M0 7h26" stroke-width="2"/><path d="M26 2l8 5-8 5z" stroke="none"/></svg></div>
+        <div class="node"><h4><svg viewBox="0 0 24 24"><path d="M4 18L20 6"/></svg>÷ beats per cycle</h4><code>120 / 4</code><small>4 beats = one 4/4 bar</small></div>
+        <div class="wire"><svg viewBox="0 0 34 14"><path d="M0 7h26" stroke-width="2"/><path d="M26 2l8 5-8 5z" stroke="none"/></svg></div>
+        <div class="node"><h4><svg viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg>cpm</h4><code>setcpm(30)</code><small>cycles per minute</small></div>
+        <div class="wire"><svg viewBox="0 0 34 14"><path d="M0 7h26" stroke-width="2"/><path d="M26 2l8 5-8 5z" stroke="none"/></svg></div>
+        <div class="node"><h4><svg viewBox="0 0 24 24"><path d="M4 18L20 6"/></svg>÷ 60</h4><code>setcps(0.5)</code><small>cycles per second</small></div>
+        <div class="wire"><svg viewBox="0 0 34 14"><path d="M0 7h26" stroke-width="2"/><path d="M26 2l8 5-8 5z" stroke="none"/></svg></div>
+        <div class="node"><h4><svg viewBox="0 0 24 24"><path d="M12 3v18M7 8l5-5 5 5"/></svg>1 ÷ cps</h4><code>2 s</code><small>length of one cycle</small></div>
+      </div>
+    </div>
+    <figcaption>Write the division in the code. <code>setcpm(120/4)</code> shows the BPM and the meter. <code>setcpm(30)</code> hides both.</figcaption>
+  </figure>
+  <div class="tablebox col">
+    <table>
+      <thead><tr><th>Musical intent</th><th>Code</th><th>cps</th><th>One cycle</th></tr></thead>
+      <tbody>
+        <tr><td>Nothing set (default)</td><td><code>setcps(0.5)</code></td><td>0.5</td><td>2.00 s</td></tr>
+        <tr><td>120 BPM, 4/4, one bar per cycle</td><td><code>setcpm(120/4)</code></td><td>0.5</td><td>2.00 s</td></tr>
+        <tr><td>90 BPM, 4/4</td><td><code>setcpm(90/4)</code></td><td>0.375</td><td>2.67 s</td></tr>
+        <tr><td>140 BPM, 3/4</td><td><code>setcpm(140/3)</code></td><td>0.778</td><td>1.29 s</td></tr>
+        <tr><td>128 BPM, 4/4, two bars per cycle</td><td><code>setcpm(128/8)</code></td><td>0.267</td><td>3.75 s</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <x-play name="tempo" label="90 BPM, one bar per cycle">setcpm(90/4)
+s("bd ~ ~ bd, ~ sd, hh*8")
+// change 90 to 120, then press Ctrl+Enter</x-play>
+  <p class="rule col">Choose "beats per cycle" first. Then every tempo is <code>setcpm(BPM / beats per cycle)</code>.</p>
+</section>
+
+<section id="bars-per-cycle">
+  <span class="eyebrow">3 · Bars per cycle</span>
+  <h2>One cycle can hold more than one bar</h2>
+  <div class="col stack">
+    <p>A cycle is not a bar. It is the length that you decide to repeat. A drum and bass break often has a two-bar shape. Put both bars in one cycle. Then divide the BPM by 8, not by 4.</p>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>Two bars, divided by 4</span>
+      <x-play name="bars-wrong" label="sounds twice as fast">setcpm(174/4)
+s("[bd ~ ~ ~ sd ~ ~ bd] [~ ~ bd ~ sd ~ ~ ~], hh*16")</x-play>
+      <p class="muted" style="font-size:.9rem">The pattern has 8 beats. The tempo assumes 4. Every beat lasts half as long as you intended. The result sounds like 348 BPM.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>Two bars, divided by 8</span>
+      <x-play name="bars-right" label="174 BPM, two bars per cycle">setcpm(174/8)
+s("[bd ~ ~ ~ sd ~ ~ bd] [~ ~ bd ~ sd ~ ~ ~], hh*16")</x-play>
+      <p class="muted" style="font-size:.9rem">Each bracket group is one bar. Each bar has 8 eighth notes. The hats play 16 per cycle, so 8 per bar.</p>
+    </div>
+  </div>
+  <figure class="stack">
+    <div class="diagram scroll"><x-strip cycles="1">s("[bd ~ ~ ~ sd ~ ~ bd] [~ ~ bd ~ sd ~ ~ ~]")</x-strip></div>
+    <figcaption>Two bars in one cycle. The diagram is the same at every tempo. Only the length of the cycle in seconds changes.</figcaption>
+  </figure>
+  <p class="rule col">Count the beats in your pattern. Use that number as the divisor in <code>setcpm</code>.</p>
+</section>
+
+<section id="odd-meters">
+  <span class="eyebrow">4 · Odd meters</span>
+  <h2>7/8 is seven steps per cycle</h2>
+  <div class="col stack">
+    <p>A cycle has no meter. To play in 7/8, write 7 steps. Each step is one eighth note. To set the tempo, count in eighth notes: a quarter note at 140 BPM is 280 eighth notes per minute. One cycle holds 7 of them.</p>
+  </div>
+  <figure class="stack">
+    <div class="diagram scroll"><x-strip cycles="2">s("bd ~ hh sd ~ hh hh")</x-strip></div>
+    <figcaption>Seven equal steps, grouped 3 + 2 + 2 by the accents. The grid lines mark quarters of a cycle. They do not mark beats in 7/8. Ignore them for odd meters.</figcaption>
+  </figure>
+  <x-play name="seven" label="7/8 at 140 (quarter note)">setcpm(280/7)
+s("bd ~ hh sd ~ hh hh, hh*7")
+  .gain("1 .5 .7 1 .5 .7 .7")</x-play>
+  <div class="tablebox col">
+    <table>
+      <thead><tr><th>Meter</th><th>Steps per cycle</th><th>Code for the tempo</th></tr></thead>
+      <tbody>
+        <tr><td>5/4 at 100 BPM</td><td>5 (quarter notes)</td><td><code>setcpm(100/5)</code></td></tr>
+        <tr><td>7/8 at 140 BPM (quarter)</td><td>7 (eighth notes)</td><td><code>setcpm(280/7)</code></td></tr>
+        <tr><td>6/8 at 60 BPM (dotted quarter)</td><td>6 (eighth notes)</td><td><code>setcpm(60/2)</code> · two dotted beats</td></tr>
+        <tr><td>12/8 shuffle at 80 BPM</td><td>12 (eighth notes)</td><td><code>setcpm(80/4)</code> · four dotted beats</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <x-play name="five" label="5/4 at 100 BPM">setcpm(100/5)
+s("bd ~ sd bd sd, hh*10")</x-play>
+</section>
+
+<section id="global-vs-local">
+  <span class="eyebrow">5 · Global and local</span>
+  <h2><code>setcpm</code> moves everything; <code>.slow</code> moves one part</h2>
+  <div class="col stack">
+    <p>The tempo is global. It applies to every pattern that plays. <code>.fast</code> and <code>.slow</code> are transformations. They change one pattern only. The cycle length stays the same. Each <code>$:</code> line below is a separate part. Lesson 8 explains blocks in detail.</p>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="eyebrow">global: every part is slower</span>
+      <x-play name="global" label="setcpm(60/4)">setcpm(60/4)
+$: s("bd*4")
+$: s("hh*8")</x-play>
+    </div>
+    <div class="panel">
+      <span class="eyebrow">local: only the hats are slower</span>
+      <x-play name="local" label=".slow(2) on one part">setcpm(120/4)
+$: s("bd*4")
+$: s("hh*8").slow(2)</x-play>
+    </div>
+  </div>
+  <figure class="stack">
+    <div class="diagram scroll stack" style="gap:6px">
+      <div class="mono muted" style="font-size:.78rem">s("hh*8")</div><x-strip cycles="2">s("hh*8")</x-strip>
+      <div class="mono muted" style="font-size:.78rem">s("hh*8").slow(2)</div><x-strip cycles="2">s("hh*8").slow(2)</x-strip>
+    </div>
+    <figcaption>In cycle units, <code>.slow(2)</code> doubles every event length. A tempo change never changes this diagram. It changes only the seconds per cycle.</figcaption>
+  </figure>
+  <x-mcq answer="1" fb="setcpm sets one tempo for every pattern. A second setcpm replaces the first. To change one part, use .slow or .fast on that part.">
+    <q>You put <code>setcpm(90/4)</code> above the drums and <code>setcpm(140/4)</code> above the bass. What happens?</q>
+    <o why="There is only one global tempo.">The drums play at 90 BPM and the bass at 140 BPM.</o>
+    <o>Every part plays at the tempo of the last <code>setcpm</code> that runs.</o>
+    <o why="Strudel accepts more than one call. The last call wins.">Strudel shows an error.</o>
+  </x-mcq>
+</section>
+
+<section id="live">
+  <span class="eyebrow">6 · Live changes</span>
+  <h2>The cycle count never resets</h2>
+  <div class="col stack">
+    <p>Strudel keeps one clock. It counts cycles from the moment you press Play. When you press <kbd>Ctrl</kbd>+<kbd>Enter</kbd>, Strudel replaces the pattern. The clock continues. The new pattern starts at the current position in the current cycle. So a change stays in phase with the parts that did not change.</p>
+    <p>The scheduler asks the pattern for events a short time before they sound. It adds a fixed delay of 0.1 seconds. This delay gives the browser time to prepare each sound. You hear a change after a fraction of a second.</p>
+  </div>
+  <ol class="steps col">
+    <li>Click Play on the example below.</li>
+    <li>Change <code>setcpm(100/4)</code> to <code>setcpm(130/4)</code>.</li>
+    <li>Press <kbd>Ctrl</kbd>+<kbd>Enter</kbd>. The tempo changes. The bar does not restart.</li>
+    <li>Change <code>"&lt;0 3&gt;"</code> to <code>"&lt;0 5&gt;"</code> and press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> again.</li>
+  </ol>
+  <x-play name="live" label="edit while it plays">setcpm(100/4)
+$: s("bd*4, [~ cp]*2, hh*8")
+$: n("<0 3>").scale("C2:minor").s("sawtooth")
+  .lpf(800).decay(.3).sustain(0).ply(8)</x-play>
+  <div class="warn"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg><div>A pattern with <code>&lt; &gt;</code> uses the cycle number to choose its item. After many cycles, a fresh edit does not start at the first item. It starts at the item for the current cycle. This is correct behavior. The music stays in phase.</div></div>
+</section>
+
+<section id="groove">
+  <span class="eyebrow">7 · Put it together</span>
+  <h2>A complete groove at 96 BPM</h2>
+  <div class="col"><p>This example uses one bar per cycle for the drums. The chords use <code>.slow(2)</code>, so each chord lasts two bars. The tempo line states the BPM and the meter.</p></div>
+  <x-play name="full" label="96 BPM, 4/4">// 96 BPM, one 4/4 bar per cycle
+setcpm(96/4)
+
+$: s("bd ~ ~ bd ~ ~ bd ~, ~ sd, hh*8")
+  .gain(.9)
+
+// one chord per two bars: a local speed change
+$: n("<[0,2,4] [3,5,7]>").scale("A3:minor")
+  .s("triangle").attack(.2).release(.8)
+  .slow(2).gain(.4)</x-play>
+</section>
+
+<section id="practice">
+  <span class="eyebrow">8 · Practice</span>
+  <h2>Check yourself</h2>
+  <x-quiz answer="2" fb="The brackets hold three hats in the third quarter. Each hat lasts 1/12 of the cycle.">
+    <q>s("bd sd [hh hh hh] sd")</q>
+    <o>s("bd sd hh hh hh sd")</o>
+    <o>s("bd sd [hh hh] sd")</o>
+    <o>s("bd sd [hh hh hh] sd")</o>
+  </x-quiz>
+  <x-mcq answer="2" fb="Three beats per cycle: 150 / 3 = 50 cycles per minute.">
+    <q>You want 150 BPM in 3/4 with one bar per cycle. Which line is correct?</q>
+    <o why="This assumes 4 beats per cycle.">setcpm(150/4)</o>
+    <o why="setcps takes cycles per second, not BPM.">setcps(150)</o>
+    <o>setcpm(150/3)</o>
+  </x-mcq>
+  <x-mcq answer="0" fb="cps = 30 / 60 = 0.5. One cycle lasts 1 / 0.5 = 2 seconds.">
+    <q>How long is one cycle after <code>setcpm(30)</code>?</q>
+    <o>2 seconds</o>
+    <o why="That is the length at setcps(1).">1 second</o>
+    <o why="30 is the number of cycles per minute, not seconds per cycle.">30 seconds</o>
+  </x-mcq>
+
+  <div class="col stack" style="margin-top:12px"><h3>Write it yourself</h3>
+    <ol class="steps"><li>Write a 5/4 groove at 110 BPM. Put a kick on beat 1, a snare on beats 3 and 5, and ten hi-hats per bar.</li></ol></div>
+  <x-play name="t1" label="your answer">setcpm(120/4)
+s("bd") // replace this</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t1s" label="solution">setcpm(110/5)
+s("bd ~ sd ~ sd, hh*10")</x-play></div></details>
+
+  <div class="col stack"><ol class="steps" start="2"><li>Keep the tempo at 120 BPM. Make only the clap play at half speed.</li></ol></div>
+  <x-play name="t2" label="your answer">setcpm(120/4)
+$: s("bd*4")
+$: s("~ cp ~ cp")</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t2s" label="solution">setcpm(120/4)
+$: s("bd*4")
+$: s("~ cp ~ cp").slow(2)</x-play></div></details>
+
+  <div class="recall">
+    <h3>Explain it back</h3>
+    <p>Answer in one or two sentences each. Send your answers in the chat.</p>
+    <ol class="steps">
+      <li>Why does the same pattern work at every tempo without a change?</li>
+      <li>A two-bar pattern sounds twice too fast. What is the cause, and what is the fix?</li>
+      <li>What is the difference between <code>setcpm(60/4)</code> and <code>.slow(2)</code> on one part?</li>
+    </ol>
+  </div>
+</section>
+
+<section id="cheat">
+  <span class="eyebrow">Summary</span>
+  <h2>Cheat sheet</h2>
+  <div class="tablebox col">
+    <table class="cheat">
+      <thead><tr><th>Write</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>setcpm(bpm/beats)</code></td><td>Global tempo. <i>beats</i> is the number of beats in one cycle.</td></tr>
+        <tr><td><code>setcps(x)</code></td><td>Global tempo in cycles per second. Default 0.5.</td></tr>
+        <tr><td>1 ÷ cps</td><td>Length of one cycle in seconds.</td></tr>
+        <tr><td><code>.fast(n)</code> · <code>.slow(n)</code></td><td>Change the speed of one pattern. The tempo does not change.</td></tr>
+        <tr><td>begin · end</td><td>Position of an event in cycles. Cycle 0 is 0 to 1.</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td>Replace the pattern. The cycle count continues.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>

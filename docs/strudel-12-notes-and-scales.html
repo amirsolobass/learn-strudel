@@ -1,0 +1,1089 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Strudel 12 Notes and Scales</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Strudel Course — "drum machine front panel".
+   Light: the silver 909 panel. Dark: the charcoal 808 body. Accents are the 808 step-key colors.
+   Every event color means one sound on every diagram: kick red, snare orange, hi-hat mustard/yellow,
+   clap graphite/off-white, notes blue-grey. The course itself is a 22-step sequencer (.seq).
+   Layout: one left-aligned reading column (serif); diagrams, players, and tables break out wider. */
+:root {
+  --paper: #e3e5e1; --surface: #f7f8f5; --sunk: #d9dcd7; --screen: #eef0ec; --ink: #1f2326; --muted: #565d61; --line: #bcc2be;
+  --accent: #c9372c; --accent-ink: #ffffff; --led: #ff4a36; --led-off: #9aa19c;
+  --k1: #c9372c; --k2: #d8711f; --k3: #b38a12; --k4: #e9e7df; --k4-ink: #1f2326;
+  --c-bd: #c9372c; --c-sd: #d8711f; --c-hh: #a6810f; --c-oh: #5e7a83; --c-cp: #2f3a40; --c-tone: #33617f;
+  --ok: #2c7a3c; --bad: #b8281d; --ev-ink: #ffffff;
+  --code-str: #a3361f; --code-fn: #2f5d80; --code-num: #8a6b0a; --code-com: #7b8186;
+  --f-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif;
+  --f-ui: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --r-key: 3px; --r-panel: 6px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #2a2b2d; --surface: #333437; --sunk: #232426; --screen: #1d1e20; --ink: #ece9e2; --muted: #aaa69f; --line: #48494d;
+  --accent: #f0533f; --accent-ink: #1d1e20; --led: #ff5a44; --led-off: #55565a;
+  --k1: #f0533f; --k2: #f39a3d; --k3: #edc23b; --k4: #ece9e2; --k4-ink: #1d1e20;
+  --c-bd: #f0533f; --c-sd: #f39a3d; --c-hh: #edc23b; --c-oh: #9db7bf; --c-cp: #ece9e2; --c-tone: #7fb0d6;
+  --ok: #7fcf8a; --bad: #ff7b6b; --ev-ink: #1d1e20;
+  --code-str: #f39a3d; --code-fn: #8ec0e6; --code-num: #edc23b; --code-com: #85878c; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --paper: #2a2b2d; --surface: #333437; --sunk: #232426; --screen: #1d1e20; --ink: #ece9e2; --muted: #aaa69f; --line: #48494d;
+  --accent: #f0533f; --accent-ink: #1d1e20; --led: #ff5a44; --led-off: #55565a;
+  --k1: #f0533f; --k2: #f39a3d; --k3: #edc23b; --k4: #ece9e2; --k4-ink: #1d1e20;
+  --c-bd: #f0533f; --c-sd: #f39a3d; --c-hh: #edc23b; --c-oh: #9db7bf; --c-cp: #ece9e2; --c-tone: #7fb0d6;
+  --ok: #7fcf8a; --bad: #ff7b6b; --ev-ink: #1d1e20;
+  --code-str: #f39a3d; --code-fn: #8ec0e6; --code-num: #edc23b; --code-com: #85878c; color-scheme: dark }
+
+/* ---------- base type: serif reading text, expanded grotesk headings, mono for code only ---------- */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; } /* local pages have no host reset; component display rules must not beat hidden */
+body { background: var(--paper); color: var(--ink); font: 400 17px/1.62 var(--f-body); margin: 0; font-optical-sizing: auto; -webkit-font-smoothing: antialiased; }
+.page { max-width: 1060px; margin: 0 auto; padding-block: 0 120px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.col { max-width: 40em; }
+h1, h2, h3, h4 { font-family: var(--f-display); font-stretch: 118%; text-wrap: balance; margin: 0; color: var(--ink); }
+h1 { font-size: clamp(2.3rem, 5.6vw, 3.9rem); line-height: 1.02; font-weight: 800; letter-spacing: -0.015em; }
+h2 { font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.12; font-weight: 750; }
+h3 { font-size: 1.15rem; line-height: 1.25; font-weight: 700; }
+p { margin: 0; }
+.stack { display: flex; flex-direction: column; gap: 18px; }
+section { padding-top: 76px; display: flex; flex-direction: column; gap: 22px; }
+code, .mono { font-family: var(--f-mono); font-size: 0.84em; }
+p code, li code, td code, figcaption code { background: var(--sunk); padding: 1px 5px; border-radius: var(--r-key); }
+a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+a[data-topic]:not([href]) { color: inherit; text-decoration: underline dotted var(--muted); }
+.muted { color: var(--muted); }
+figure { margin: 0; }
+figcaption { font-size: 0.92rem; color: var(--muted); max-width: 40em; font-style: italic; }
+b, strong { font-weight: 600; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Section labels. gen.mjs turns "3 · Label" into a numbered step key plus the label:
+   the number is a real sequence (sections of the lesson), colored in 808 groups of four. */
+.eyebrow { font: 600 0.92rem/1.2 var(--f-ui); color: var(--muted); display: inline-flex; align-items: center; gap: 10px; letter-spacing: 0; }
+.eyebrow .key { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; border-radius: var(--r-key);
+  font: 700 0.8rem var(--f-ui); font-stretch: 100%; color: var(--accent-ink); background: var(--k, var(--k1)); box-shadow: inset 0 -3px 0 rgba(0,0,0,.18); }
+.eyebrow .key.g2 { --k: var(--k2); } .eyebrow .key.g3 { --k: var(--k3); color: var(--ev-ink); }
+.eyebrow .key.g4 { --k: var(--k4); color: var(--k4-ink); box-shadow: inset 0 -3px 0 rgba(0,0,0,.12), inset 0 0 0 1px var(--line); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .eyebrow .key.g3 { color: var(--accent-ink); } }
+
+/* ---------- primer hero bits (kept for the primer page) ---------- */
+.hero { padding-top: 56px; display: grid; gap: 28px; }
+.hero-lede { font-size: 1.2rem; line-height: 1.55; max-width: 36em; }
+.lineage { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font: 0.86rem var(--f-ui); color: var(--muted); }
+.lineage b { color: var(--ink); background: var(--surface); border: 1px solid var(--line); padding: 4px 10px; border-radius: var(--r-key); font-weight: 600; }
+.lineage span.arrow { color: var(--accent); }
+nav.toc { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 0.9rem var(--f-ui); }
+nav.toc a { color: var(--muted); text-decoration: none; }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--accent); }
+
+/* ---------- timing strip: the step-sequencer grid ---------- */
+.strip { position: relative; --lane: 30px; min-width: calc(var(--cycles) * 190px); }
+.strip-grid { position: absolute; inset: 0 0 22px 0; }
+.strip-grid .cyc { position: absolute; top: 0; bottom: 0; border-left: 2px solid var(--line);
+  background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), var(--line) calc(25% - 1px) 25%); opacity: .7; }
+.strip-grid .cyc:first-child { border-left-color: var(--muted); }
+.lanes { position: relative; display: flex; flex-direction: column; gap: 4px; padding-block: 6px; }
+.lane { position: relative; height: var(--lane); }
+.ev { position: absolute; top: 0; bottom: 0; padding: 0 2px; }
+.ev i { display: flex; align-items: center; height: 100%; padding: 0 6px; border-radius: var(--r-key); font: 600 0.72rem var(--f-mono); font-style: normal;
+  color: var(--ev-ink); background: var(--c); overflow: hidden; white-space: nowrap; box-shadow: inset 0 -3px 0 rgba(0,0,0,.2); }
+.ev.s-bd { --c: var(--c-bd); } .ev.s-sd { --c: var(--c-sd); } .ev.s-hh { --c: var(--c-hh); } .ev.s-oh { --c: var(--c-oh); }
+.ev.s-cp { --c: var(--c-cp); } .ev.tone, .ev.s-rim, .ev.s-lt, .ev.s-mt, .ev.s-ht, .ev.s-cr { --c: var(--c-tone); }
+.ev.pan-l i::before { content: "L·"; opacity: .75; } .ev.pan-r i::before { content: "R·"; opacity: .75; }
+.ruler { position: relative; height: 22px; font: 0.72rem var(--f-ui); color: var(--muted); }
+.ruler span { position: absolute; top: 4px; padding-left: 4px; }
+.scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.diagram { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel); padding: 14px 16px 6px; }
+
+/* ---------- operator rows ---------- */
+.ops { display: grid; gap: 0; border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--surface); overflow: hidden; }
+.op { display: grid; grid-template-columns: 74px minmax(0, 1.05fr) minmax(0, 2fr); gap: 16px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--line); }
+.op:first-child { border-top: 0; }
+.op .sym { font: 700 1.2rem var(--f-mono); color: var(--accent); text-align: center; }
+.op .what { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.op .what code { background: none; padding: 0; font-weight: 600; font-size: 0.84rem; }
+.op .what span { font-size: 0.9rem; color: var(--muted); }
+.op .scroll { min-width: 0; }
+@media (max-width: 720px) { .op { grid-template-columns: 52px minmax(0, 1fr); } .op .scroll { grid-column: 1 / -1; } }
+
+/* ---------- player: a module on the panel. Recessed screen, hardware play key with an LED ---------- */
+.ex { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel); overflow: hidden; }
+.ex-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 10px; border-bottom: 1px solid var(--line); background: var(--sunk); }
+.ex-head .path { font: 600 0.82rem var(--f-ui); color: var(--muted); margin-right: auto; display: inline-flex; align-items: center; gap: 8px; }
+.ex-head .path::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--led-off); flex: none; }
+.ex.playing .ex-head .path::before { background: var(--led); box-shadow: 0 0 0 3px color-mix(in srgb, var(--led) 25%, transparent); }
+.ex.playing { border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); }
+.btn { font: 600 0.84rem var(--f-ui); border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: var(--r-key);
+  padding: 6px 12px; cursor: pointer; display: inline-flex; gap: 7px; align-items: center; text-decoration: none; box-shadow: inset 0 -2px 0 rgba(0,0,0,.1); }
+.btn:hover { border-color: var(--muted); }
+.btn:active { box-shadow: inset 0 1px 0 rgba(0,0,0,.15); transform: translateY(1px); }
+.btn:focus-visible, textarea:focus-visible, .opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn.play { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); box-shadow: inset 0 -3px 0 rgba(0,0,0,.22); }
+.btn.play:hover { filter: brightness(1.06); }
+.btn svg { width: 11px; height: 11px; fill: currentColor; }
+select.btn { padding-right: 8px; }
+.ed { position: relative; font: 0.86rem/1.65 var(--f-mono); background: var(--screen); }
+.ed pre, .ed textarea { margin: 0; padding: 14px 16px; font: inherit; white-space: pre; overflow-wrap: normal; tab-size: 2; border: 0; }
+.ed pre { position: absolute; inset: 0; overflow: hidden; pointer-events: none; color: var(--ink); }
+.ed textarea { position: relative; display: block; width: 100%; resize: none; background: transparent; color: transparent; caret-color: var(--ink); overflow-x: auto; overflow-y: hidden; }
+.ed textarea::selection { background: color-mix(in srgb, var(--accent) 30%, transparent); color: transparent; }
+.tk-s { color: var(--code-str); } .tk-f { color: var(--code-fn); } .tk-n { color: var(--code-num); } .tk-c { color: var(--code-com); font-style: italic; } .tk-l { color: var(--accent); font-weight: 600; }
+.ex-foot { padding: 0 16px; font: 0.8rem var(--f-mono); color: var(--bad); }
+.ex-foot:empty { display: none; }
+.ex-foot:not(:empty) { padding: 8px 16px; border-top: 1px solid var(--line); }
+.ex .strip-wrap { border-top: 1px solid var(--line); padding: 10px 16px 4px; }
+
+/* ---------- engine status: one LED and a line of text ---------- */
+.engine { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--sunk); border-top: 1px solid var(--line);
+  padding: 8px max(16px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  display: flex; gap: 12px; align-items: center; font: 500 0.84rem var(--f-ui); }
+.engine .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--led-off); flex: none; }
+.engine[data-state="ready"] .dot { background: var(--ok); }
+.engine[data-state="standin"] .dot { background: var(--k2); }
+.engine[data-state="error"] .dot { background: var(--bad); }
+.engine[data-state="playing"] .dot { background: var(--led); box-shadow: 0 0 0 3px color-mix(in srgb, var(--led) 25%, transparent); animation: pulse 1s steps(2, jump-none) infinite; }
+.engine .msg { flex: 1; min-width: 0; }
+@keyframes pulse { 50% { opacity: .35; } }
+kbd { font: 600 0.76rem var(--f-ui); border: 1px solid var(--line); border-bottom-width: 3px; border-radius: var(--r-key); padding: 0 6px; background: var(--surface); }
+
+/* ---------- comparisons ---------- */
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; }
+.pair > * { min-width: 0; }
+.verdict { font: 700 0.95rem var(--f-ui); display: flex; align-items: center; gap: 8px; }
+.verdict.bad { color: var(--bad); } .verdict.ok { color: var(--ok); }
+.panel { display: flex; flex-direction: column; gap: 10px; }
+
+/* ---------- tables: set in the UI face, not the reading serif ---------- */
+table { border-collapse: collapse; width: 100%; font: 0.92rem/1.45 var(--f-ui); background: var(--surface); }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font: 700 0.84rem var(--f-ui); color: var(--ink); background: var(--sunk); }
+.tablebox { border: 1px solid var(--line); border-radius: var(--r-panel); overflow-x: auto; }
+
+/* ---------- signal flow ---------- */
+.flow { display: flex; align-items: stretch; gap: 0; min-width: 760px; }
+.flow .node { flex: 1; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel); padding: 12px; display: flex; flex-direction: column; gap: 8px; font-family: var(--f-ui); }
+.flow .node h4 { margin: 0; font: 700 0.98rem var(--f-display); display: flex; align-items: center; gap: 8px; }
+.flow .node h4 svg { width: 22px; height: 22px; stroke: var(--accent); fill: none; stroke-width: 1.8; flex: none; }
+.flow .node code { display: block; background: var(--screen); padding: 3px 7px; border-radius: var(--r-key); font-size: 0.78rem; }
+.flow .node small { color: var(--muted); font-size: 0.8rem; }
+.flow .wire { width: 34px; flex: none; display: flex; align-items: center; }
+.flow .wire svg { width: 100%; height: 14px; stroke: var(--muted); fill: var(--muted); }
+
+/* ---------- code anatomy ---------- */
+.anat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel); padding: 26px 18px 18px; }
+.anat-code { font: 600 clamp(0.9rem, 2.3vw, 1.2rem) var(--f-mono); display: flex; flex-wrap: nowrap; white-space: pre; min-width: 640px; }
+.anat-code > span { position: relative; padding-bottom: 72px; }
+.anat-code > span.lo::after, .anat-code > span.hi::after { content: ""; position: absolute; left: 0; right: 0; bottom: 62px; height: 6px; border: 2px solid var(--k); border-top: 0; border-radius: 0 0 4px 4px; }
+.anat-code > span b { position: absolute; left: 0; font: 600 0.72rem/1.25 var(--f-ui); color: var(--k); white-space: nowrap; border-left: 2px solid var(--k); padding-left: 6px; }
+.anat-code > span.lo b { bottom: 0; height: 56px; display: flex; align-items: flex-end; }
+.anat-code > span.hi b { bottom: 30px; height: 26px; display: flex; align-items: flex-end; }
+.k-fn { --k: var(--code-fn); } .k-str { --k: var(--code-str); } .k-ctl { --k: var(--c-tone); } .k-dot { --k: var(--muted); }
+
+/* ---------- value lane (one control's value per event) ---------- */
+.vlane { display: flex; align-items: flex-end; gap: 2px; height: 120px; min-width: 620px; border-bottom: 1px solid var(--line); position: relative; }
+.vlane span { flex: 1; background: var(--c-tone); border-radius: 2px 2px 0 0; min-height: 2px; }
+.vlane span.cb { box-shadow: -2px 0 0 var(--muted); }
+.vlane-axis { display: flex; justify-content: space-between; font: 0.72rem var(--f-ui); color: var(--muted); min-width: 620px; padding-top: 4px; }
+
+/* ---------- scale map ---------- */
+.keys { display: grid; grid-template-columns: repeat(8, minmax(52px, 1fr)); gap: 4px; min-width: 460px; }
+.keys div { border: 1px solid var(--line); border-radius: var(--r-key); background: var(--surface); text-align: center; padding: 8px 2px; display: flex; flex-direction: column; gap: 2px; box-shadow: inset 0 -3px 0 var(--sunk); }
+.keys .deg { font: 700 1.05rem var(--f-mono); color: var(--accent); }
+.keys .nt { font: 600 0.8rem var(--f-mono); }
+.keys .arr { color: var(--muted); font-size: 0.7rem; }
+
+/* ---------- quizzes ---------- */
+.quiz, .mcq { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.quiz > .eyebrow, .mcq > .eyebrow { color: var(--ink); font-weight: 700; }
+.quiz .qcode { font: 600 0.95rem var(--f-mono); background: var(--screen); padding: 8px 12px; border-radius: var(--r-key); overflow-x: auto; white-space: pre; }
+.opt { display: grid; grid-template-columns: 34px minmax(0,1fr); gap: 10px; align-items: center; text-align: left; width: 100%; min-width: 0; background: var(--paper);
+  border: 1px solid var(--line); border-radius: var(--r-key); padding: 8px 10px; cursor: pointer; color: var(--ink); font: 0.98rem/1.45 var(--f-body); }
+.opt > .scroll { display: block; min-width: 0; overflow-x: auto; }
+.opt .letter { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: var(--r-key); font: 700 0.82rem var(--f-ui); color: var(--muted); background: var(--surface); border: 1px solid var(--line); }
+.opt:hover { border-color: var(--muted); }
+.opt.right { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, var(--paper)); }
+.opt.right .letter { color: var(--surface); background: var(--ok); border-color: var(--ok); }
+.opt.wrong { border-color: var(--bad); opacity: .6; }
+.quiz .fb, .mcq .fb { font-size: 0.95rem; min-height: 1.4em; }
+.quiz .fb code { background: var(--sunk); padding: 1px 5px; border-radius: var(--r-key); }
+.mcq .qtext { font-weight: 600; }
+.mcq .opt { grid-template-columns: 34px minmax(0, 1fr); }
+details.sol { border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--surface); }
+details.sol summary { cursor: pointer; padding: 10px 14px; font: 600 0.9rem var(--f-ui); color: var(--accent); }
+details.sol > div { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+
+/* ---------- callouts ---------- */
+.rule { border-left: 4px solid var(--accent); padding: 4px 0 4px 14px; font: 600 1.02rem/1.5 var(--f-body); }
+.warn { display: grid; grid-template-columns: 26px 1fr; gap: 10px; background: color-mix(in srgb, var(--k2) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--k2) 45%, var(--line)); border-radius: var(--r-panel); padding: 12px 14px; font-size: 0.96rem; }
+.warn svg { width: 22px; height: 22px; stroke: var(--k2); fill: none; stroke-width: 2; }
+.recall { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--k3); border-radius: var(--r-panel); padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; max-width: 46em; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; font: 0.82rem var(--f-ui); color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 14px; border-radius: var(--r-key); display: inline-block; }
+ol.steps { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 6px; }
+.cheat td:first-child { white-space: nowrap; }
+.pscope input { width: 100%; font: 1rem var(--f-mono); padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-key); background: var(--screen); color: var(--ink); }
+html[data-banks="no"] .needs-banks::after { content: "Banks are not available on this page. Use Open in Strudel."; display: block; font: 0.8rem var(--f-ui); color: var(--bad); padding: 6px 16px 8px; }
+@media (prefers-reduced-motion: reduce) { .engine[data-state="playing"] .dot { animation: none; } .btn:active { transform: none; } }
+
+/* ================= course shell ================= */
+.course { display: grid; grid-template-columns: minmax(0, 1fr); max-width: 1400px; margin: 0 auto; }
+.course > main { width: 100%; min-width: 0; } /* grid item must not grow to its widest diagram (QA: 400px overflow) */
+@media (min-width: 1180px) { .course { grid-template-columns: 264px minmax(0, 1fr); gap: 12px; } }
+.side { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: 16px; padding-top: 18px; font-family: var(--f-ui); }
+@media (min-width: 1180px) { .side { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding-bottom: 80px; border-right: 1px solid var(--line); } }
+.side summary { font: 700 0.95rem var(--f-ui); color: var(--ink); cursor: pointer; padding: 6px 0; }
+.side ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+.side .mod { font: 700 0.8rem var(--f-ui); color: var(--muted); padding: 14px 6px 4px; display: flex; align-items: center; gap: 8px; }
+.side .mod::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: var(--k, var(--k1)); flex: none; }
+.side a { display: grid; grid-template-columns: 26px 1fr; gap: 4px; padding: 5px 6px; border-radius: var(--r-key); text-decoration: none; color: var(--ink); font-size: 0.9rem; line-height: 1.3; }
+.side a .num { font: 600 0.78rem var(--f-ui); color: var(--muted); padding-top: 1px; font-variant-numeric: tabular-nums; }
+.side a:hover { background: var(--sunk); }
+.side a.here { background: var(--surface); box-shadow: inset 3px 0 0 var(--accent); font-weight: 600; }
+.side a.done .num { color: var(--ok); }
+.side a.done .num::after { content: "✓"; margin-left: 1px; }
+.side .hub { font: 800 1.05rem var(--f-display); font-stretch: 118%; color: var(--ink); text-decoration: none; display: block; padding: 4px 6px 10px; }
+.mg1 { --k: var(--k1); } .mg2 { --k: var(--k2); } .mg3 { --k: var(--k3); } .mg4 { --k: var(--k4); }
+
+/* The course as a 22-step sequencer. One key per lesson, grouped by module, colored in 808 banks.
+   A finished lesson's LED is lit; the current lesson's key is pressed. */
+.seq { display: flex; flex-wrap: wrap; gap: 14px 10px; align-items: flex-start; }
+.seq .bank { display: flex; flex-direction: column; gap: 6px; }
+.seq .bank-keys { display: flex; gap: 4px; }
+.seq .bank-name { font: 600 0.74rem/1.2 var(--f-ui); color: var(--muted); max-width: 12em; }
+.seq a.step { --w: 44px; position: relative; width: var(--w); height: calc(var(--w) * 1.25); border-radius: var(--r-key); background: var(--k); color: var(--accent-ink);
+  display: flex; align-items: flex-end; justify-content: flex-start; padding: 5px 6px; text-decoration: none; font: 700 0.82rem var(--f-ui);
+  box-shadow: inset 0 -5px 0 rgba(0,0,0,.22); font-variant-numeric: tabular-nums; }
+.seq a.step.mg3 { color: var(--ev-ink); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .seq a.step.mg3 { color: var(--accent-ink); } }
+.seq a.step.mg4 { color: var(--k4-ink); box-shadow: inset 0 -5px 0 rgba(0,0,0,.12), inset 0 0 0 1px var(--line); }
+.seq a.step::before { content: ""; position: absolute; top: 6px; left: 6px; width: 8px; height: 8px; border-radius: 50%; background: rgba(0,0,0,.28); }
+.seq a.step.done::before { background: var(--led); box-shadow: 0 0 0 2px rgba(255,255,255,.55), 0 0 8px var(--led); }
+.seq a.step:hover { filter: brightness(1.07); }
+.seq a.step.here { transform: translateY(2px); box-shadow: inset 0 -2px 0 rgba(0,0,0,.25), 0 0 0 2px var(--paper), 0 0 0 4px var(--ink); }
+.seq.mini { gap: 8px 6px; }
+.seq.mini .bank { gap: 0; }
+.seq.mini .bank-keys { gap: 3px; }
+.seq.mini .bank-name { display: none; }
+.seq.mini a.step { --w: 18px; padding: 0; font-size: 0; }
+.seq.mini a.step::before { top: 4px; left: 5px; width: 6px; height: 6px; }
+@media (prefers-reduced-motion: no-preference) { .seq a.step { transition: transform .08s, filter .08s; } }
+
+/* lesson header */
+.lesson-head { padding-top: 34px; display: flex; flex-direction: column; gap: 18px; }
+.lesson-head .where { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; font: 600 0.9rem var(--f-ui); color: var(--muted); }
+.lesson-head h1 { font-size: clamp(2.1rem, 5vw, 3.4rem); }
+.objectives { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel); padding: 14px 18px; display: grid; grid-template-columns: minmax(0,1fr); gap: 8px; max-width: 46em; }
+.objectives h2 { font: 700 0.95rem var(--f-ui); font-stretch: 100%; color: var(--ink); }
+.objectives ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 4px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font: 600 0.86rem var(--f-ui); color: var(--muted); }
+.chips a { border: 1px solid var(--line); background: var(--surface); border-radius: var(--r-key); padding: 3px 10px; text-decoration: none; color: var(--ink); box-shadow: inset 0 -2px 0 var(--sunk); }
+.lesson-foot { margin-top: 80px; padding-top: 24px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
+.lesson-foot .nav { display: flex; gap: 10px; flex-wrap: wrap; }
+.lesson-foot .nav a { text-decoration: none; }
+
+/* hub */
+.hub-hero { padding-top: 48px; display: flex; flex-direction: column; gap: 26px; }
+.hub-hero h1 { font-size: clamp(2.8rem, 8vw, 5.6rem); font-stretch: 125%; line-height: .95; letter-spacing: -0.02em; }
+.hub-hero .rack { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel); padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.hub-hero .rack-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; font: 600 0.92rem var(--f-ui); color: var(--muted); }
+.hub-mods { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+.hub-mod { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--k, var(--line)); border-radius: var(--r-panel); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.hub-mod h2 { font-size: 1.2rem; }
+.hub-mod .modno { font: 700 0.86rem var(--f-ui); color: var(--muted); }
+.hub-mod ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.hub-mod a { display: grid; grid-template-columns: 30px 1fr; gap: 6px; text-decoration: none; color: var(--ink); font: 600 0.98rem/1.35 var(--f-ui); }
+.hub-mod a .num { font: 700 0.84rem var(--f-ui); color: var(--muted); padding-top: 2px; font-variant-numeric: tabular-nums; }
+.hub-mod a.done .num { color: var(--ok); }
+.hub-mod a.done .num::after { content: "✓"; margin-left: 2px; }
+.hub-mod a small { display: block; color: var(--muted); font: 400 0.92rem/1.45 var(--f-body); margin-top: 2px; }
+.hub-mod a:hover span:not(.num) { text-decoration: underline; text-underline-offset: 3px; }
+.hub-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 16px; }
+.hub-tool { background: var(--screen); border: 1px solid var(--line); border-radius: var(--r-panel); padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+.hub-tool h2 { font-size: 1.3rem; }
+.hub-tool .btn { align-self: flex-start; }
+
+</style>
+<div class="course">
+<aside class="side"><details><summary>Course contents</summary><a class="hub" href="index.html">Strudel Course</a><nav class="seq mini" aria-label="All 22 lessons"><div class="bank"><div class="bank-keys"><a class="step mg1" href="strudel-01-cycles-and-tempo.html" data-lesson="strudel-01-cycles-and-tempo" title="01 Cycles and Tempo" aria-label="Lesson 1: Cycles and Tempo">1</a><a class="step mg1" href="strudel-02-subdivision-and-polyrhythm.html" data-lesson="strudel-02-subdivision-and-polyrhythm" title="02 Subdivision and Polyrhythm" aria-label="Lesson 2: Subdivision and Polyrhythm">2</a></div><span class="bank-name">Time</span></div><div class="bank"><div class="bank-keys"><a class="step mg2" href="strudel-03-steps-rests-groups.html" data-lesson="strudel-03-steps-rests-groups" title="03 Steps, Rests, and Groups" aria-label="Lesson 3: Steps, Rests, and Groups">3</a><a class="step mg2" href="strudel-04-speed-and-alternation.html" data-lesson="strudel-04-speed-and-alternation" title="04 Speed and Alternation" aria-label="Lesson 4: Speed and Alternation">4</a><a class="step mg2" href="strudel-05-stacks-polymeter-euclid.html" data-lesson="strudel-05-stacks-polymeter-euclid" title="05 Stacks, Polymeter, and Euclid" aria-label="Lesson 5: Stacks, Polymeter, and Euclid">5</a><a class="step mg2" href="strudel-06-randomness-in-mini-notation.html" data-lesson="strudel-06-randomness-in-mini-notation" title="06 Randomness in Mini-notation" aria-label="Lesson 6: Randomness in Mini-notation">6</a></div><span class="bank-name">Mini-notation</span></div><div class="bank"><div class="bank-keys"><a class="step mg3" href="strudel-07-how-strudel-reads-code.html" data-lesson="strudel-07-how-strudel-reads-code" title="07 How Strudel Reads Your Code" aria-label="Lesson 7: How Strudel Reads Your Code">7</a><a class="step mg3" href="strudel-08-layers-and-blocks.html" data-lesson="strudel-08-layers-and-blocks" title="08 Layers and Blocks" aria-label="Lesson 8: Layers and Blocks">8</a></div><span class="bank-name">Code</span></div><div class="bank"><div class="bank-keys"><a class="step mg4" href="strudel-09-samples-and-banks.html" data-lesson="strudel-09-samples-and-banks" title="09 Samples and Banks" aria-label="Lesson 9: Samples and Banks">9</a><a class="step mg4" href="strudel-10-slicing-breakbeats.html" data-lesson="strudel-10-slicing-breakbeats" title="10 Slicing Breakbeats" aria-label="Lesson 10: Slicing Breakbeats">10</a><a class="step mg4" href="strudel-11-synth-voices.html" data-lesson="strudel-11-synth-voices" title="11 Synth Voices" aria-label="Lesson 11: Synth Voices">11</a></div><span class="bank-name">Sound sources</span></div><div class="bank"><div class="bank-keys"><a class="step mg1 here" href="strudel-12-notes-and-scales.html" data-lesson="strudel-12-notes-and-scales" title="12 Notes and Scales" aria-label="Lesson 12: Notes and Scales" aria-current="page">12</a><a class="step mg1" href="strudel-13-chords-and-voicings.html" data-lesson="strudel-13-chords-and-voicings" title="13 Chords and Voicings" aria-label="Lesson 13: Chords and Voicings">13</a><a class="step mg1" href="strudel-14-melodic-devices.html" data-lesson="strudel-14-melodic-devices" title="14 Melodic Devices" aria-label="Lesson 14: Melodic Devices">14</a></div><span class="bank-name">Pitch and harmony</span></div><div class="bank"><div class="bank-keys"><a class="step mg2" href="strudel-15-filters-and-envelopes.html" data-lesson="strudel-15-filters-and-envelopes" title="15 Filters and Envelopes" aria-label="Lesson 15: Filters and Envelopes">15</a><a class="step mg2" href="strudel-16-effects-and-mixing.html" data-lesson="strudel-16-effects-and-mixing" title="16 Effects and Mixing" aria-label="Lesson 16: Effects and Mixing">16</a></div><span class="bank-name">Synthesis and effects</span></div><div class="bank"><div class="bank-keys"><a class="step mg3" href="strudel-17-structure-and-arithmetic.html" data-lesson="strudel-17-structure-and-arithmetic" title="17 Structure and Arithmetic" aria-label="Lesson 17: Structure and Arithmetic">17</a><a class="step mg3" href="strudel-18-signals-and-chance.html" data-lesson="strudel-18-signals-and-chance" title="18 Signals and Chance" aria-label="Lesson 18: Signals and Chance">18</a></div><span class="bank-name">Modulation</span></div><div class="bank"><div class="bank-keys"><a class="step mg4" href="strudel-19-time-transformations.html" data-lesson="strudel-19-time-transformations" title="19 Time Transformations" aria-label="Lesson 19: Time Transformations">19</a><a class="step mg4" href="strudel-20-conditional-and-stereo.html" data-lesson="strudel-20-conditional-and-stereo" title="20 Conditional and Stereo Transformations" aria-label="Lesson 20: Conditional and Stereo Transformations">20</a></div><span class="bank-name">Transformations</span></div><div class="bank"><div class="bank-keys"><a class="step mg1" href="strudel-21-song-form.html" data-lesson="strudel-21-song-form" title="21 Song Form" aria-label="Lesson 21: Song Form">21</a></div><span class="bank-name">Composition</span></div><div class="bank"><div class="bank-keys"><a class="step mg2" href="strudel-22-live-performance.html" data-lesson="strudel-22-live-performance" title="22 Live Performance" aria-label="Lesson 22: Live Performance">22</a></div><span class="bank-name">Performance</span></div></nav><ol style="margin-top:14px"><li><a href="strudel-practice.html"><span class="num">✎</span><span>Practice</span></a></li><li><a href="strudel-training-grounds.html"><span class="num">⚑</span><span>Training Grounds</span></a></li></ol><div class="mod mg1">Module 1: Time</div><ol><li><a href="strudel-01-cycles-and-tempo.html" data-lesson="strudel-01-cycles-and-tempo"><span class="num">01</span><span>Cycles and Tempo</span></a></li><li><a href="strudel-02-subdivision-and-polyrhythm.html" data-lesson="strudel-02-subdivision-and-polyrhythm"><span class="num">02</span><span>Subdivision and Polyrhythm</span></a></li></ol><div class="mod mg2">Module 2: Mini-notation</div><ol><li><a href="strudel-03-steps-rests-groups.html" data-lesson="strudel-03-steps-rests-groups"><span class="num">03</span><span>Steps, Rests, and Groups</span></a></li><li><a href="strudel-04-speed-and-alternation.html" data-lesson="strudel-04-speed-and-alternation"><span class="num">04</span><span>Speed and Alternation</span></a></li><li><a href="strudel-05-stacks-polymeter-euclid.html" data-lesson="strudel-05-stacks-polymeter-euclid"><span class="num">05</span><span>Stacks, Polymeter, and Euclid</span></a></li><li><a href="strudel-06-randomness-in-mini-notation.html" data-lesson="strudel-06-randomness-in-mini-notation"><span class="num">06</span><span>Randomness in Mini-notation</span></a></li></ol><div class="mod mg3">Module 3: Code</div><ol><li><a href="strudel-07-how-strudel-reads-code.html" data-lesson="strudel-07-how-strudel-reads-code"><span class="num">07</span><span>How Strudel Reads Your Code</span></a></li><li><a href="strudel-08-layers-and-blocks.html" data-lesson="strudel-08-layers-and-blocks"><span class="num">08</span><span>Layers and Blocks</span></a></li></ol><div class="mod mg4">Module 4: Sound sources</div><ol><li><a href="strudel-09-samples-and-banks.html" data-lesson="strudel-09-samples-and-banks"><span class="num">09</span><span>Samples and Banks</span></a></li><li><a href="strudel-10-slicing-breakbeats.html" data-lesson="strudel-10-slicing-breakbeats"><span class="num">10</span><span>Slicing Breakbeats</span></a></li><li><a href="strudel-11-synth-voices.html" data-lesson="strudel-11-synth-voices"><span class="num">11</span><span>Synth Voices</span></a></li></ol><div class="mod mg1">Module 5: Pitch and harmony</div><ol><li><a href="strudel-12-notes-and-scales.html" data-lesson="strudel-12-notes-and-scales" class="here" aria-current="page"><span class="num">12</span><span>Notes and Scales</span></a></li><li><a href="strudel-13-chords-and-voicings.html" data-lesson="strudel-13-chords-and-voicings"><span class="num">13</span><span>Chords and Voicings</span></a></li><li><a href="strudel-14-melodic-devices.html" data-lesson="strudel-14-melodic-devices"><span class="num">14</span><span>Melodic Devices</span></a></li></ol><div class="mod mg2">Module 6: Synthesis and effects</div><ol><li><a href="strudel-15-filters-and-envelopes.html" data-lesson="strudel-15-filters-and-envelopes"><span class="num">15</span><span>Filters and Envelopes</span></a></li><li><a href="strudel-16-effects-and-mixing.html" data-lesson="strudel-16-effects-and-mixing"><span class="num">16</span><span>Effects and Mixing</span></a></li></ol><div class="mod mg3">Module 7: Modulation</div><ol><li><a href="strudel-17-structure-and-arithmetic.html" data-lesson="strudel-17-structure-and-arithmetic"><span class="num">17</span><span>Structure and Arithmetic</span></a></li><li><a href="strudel-18-signals-and-chance.html" data-lesson="strudel-18-signals-and-chance"><span class="num">18</span><span>Signals and Chance</span></a></li></ol><div class="mod mg4">Module 8: Transformations</div><ol><li><a href="strudel-19-time-transformations.html" data-lesson="strudel-19-time-transformations"><span class="num">19</span><span>Time Transformations</span></a></li><li><a href="strudel-20-conditional-and-stereo.html" data-lesson="strudel-20-conditional-and-stereo"><span class="num">20</span><span>Conditional and Stereo Transformations</span></a></li></ol><div class="mod mg1">Module 9: Composition</div><ol><li><a href="strudel-21-song-form.html" data-lesson="strudel-21-song-form"><span class="num">21</span><span>Song Form</span></a></li></ol><div class="mod mg2">Module 10: Performance</div><ol><li><a href="strudel-22-live-performance.html" data-lesson="strudel-22-live-performance"><span class="num">22</span><span>Live Performance</span></a></li></ol></details></aside>
+<main class="page">
+<header class="lesson-head">
+  <div class="where"><nav class="seq mini" aria-label="All 22 lessons"><div class="bank"><div class="bank-keys"><a class="step mg1" href="strudel-01-cycles-and-tempo.html" data-lesson="strudel-01-cycles-and-tempo" title="01 Cycles and Tempo" aria-label="Lesson 1: Cycles and Tempo">1</a><a class="step mg1" href="strudel-02-subdivision-and-polyrhythm.html" data-lesson="strudel-02-subdivision-and-polyrhythm" title="02 Subdivision and Polyrhythm" aria-label="Lesson 2: Subdivision and Polyrhythm">2</a></div><span class="bank-name">Time</span></div><div class="bank"><div class="bank-keys"><a class="step mg2" href="strudel-03-steps-rests-groups.html" data-lesson="strudel-03-steps-rests-groups" title="03 Steps, Rests, and Groups" aria-label="Lesson 3: Steps, Rests, and Groups">3</a><a class="step mg2" href="strudel-04-speed-and-alternation.html" data-lesson="strudel-04-speed-and-alternation" title="04 Speed and Alternation" aria-label="Lesson 4: Speed and Alternation">4</a><a class="step mg2" href="strudel-05-stacks-polymeter-euclid.html" data-lesson="strudel-05-stacks-polymeter-euclid" title="05 Stacks, Polymeter, and Euclid" aria-label="Lesson 5: Stacks, Polymeter, and Euclid">5</a><a class="step mg2" href="strudel-06-randomness-in-mini-notation.html" data-lesson="strudel-06-randomness-in-mini-notation" title="06 Randomness in Mini-notation" aria-label="Lesson 6: Randomness in Mini-notation">6</a></div><span class="bank-name">Mini-notation</span></div><div class="bank"><div class="bank-keys"><a class="step mg3" href="strudel-07-how-strudel-reads-code.html" data-lesson="strudel-07-how-strudel-reads-code" title="07 How Strudel Reads Your Code" aria-label="Lesson 7: How Strudel Reads Your Code">7</a><a class="step mg3" href="strudel-08-layers-and-blocks.html" data-lesson="strudel-08-layers-and-blocks" title="08 Layers and Blocks" aria-label="Lesson 8: Layers and Blocks">8</a></div><span class="bank-name">Code</span></div><div class="bank"><div class="bank-keys"><a class="step mg4" href="strudel-09-samples-and-banks.html" data-lesson="strudel-09-samples-and-banks" title="09 Samples and Banks" aria-label="Lesson 9: Samples and Banks">9</a><a class="step mg4" href="strudel-10-slicing-breakbeats.html" data-lesson="strudel-10-slicing-breakbeats" title="10 Slicing Breakbeats" aria-label="Lesson 10: Slicing Breakbeats">10</a><a class="step mg4" href="strudel-11-synth-voices.html" data-lesson="strudel-11-synth-voices" title="11 Synth Voices" aria-label="Lesson 11: Synth Voices">11</a></div><span class="bank-name">Sound sources</span></div><div class="bank"><div class="bank-keys"><a class="step mg1 here" href="strudel-12-notes-and-scales.html" data-lesson="strudel-12-notes-and-scales" title="12 Notes and Scales" aria-label="Lesson 12: Notes and Scales" aria-current="page">12</a><a class="step mg1" href="strudel-13-chords-and-voicings.html" data-lesson="strudel-13-chords-and-voicings" title="13 Chords and Voicings" aria-label="Lesson 13: Chords and Voicings">13</a><a class="step mg1" href="strudel-14-melodic-devices.html" data-lesson="strudel-14-melodic-devices" title="14 Melodic Devices" aria-label="Lesson 14: Melodic Devices">14</a></div><span class="bank-name">Pitch and harmony</span></div><div class="bank"><div class="bank-keys"><a class="step mg2" href="strudel-15-filters-and-envelopes.html" data-lesson="strudel-15-filters-and-envelopes" title="15 Filters and Envelopes" aria-label="Lesson 15: Filters and Envelopes">15</a><a class="step mg2" href="strudel-16-effects-and-mixing.html" data-lesson="strudel-16-effects-and-mixing" title="16 Effects and Mixing" aria-label="Lesson 16: Effects and Mixing">16</a></div><span class="bank-name">Synthesis and effects</span></div><div class="bank"><div class="bank-keys"><a class="step mg3" href="strudel-17-structure-and-arithmetic.html" data-lesson="strudel-17-structure-and-arithmetic" title="17 Structure and Arithmetic" aria-label="Lesson 17: Structure and Arithmetic">17</a><a class="step mg3" href="strudel-18-signals-and-chance.html" data-lesson="strudel-18-signals-and-chance" title="18 Signals and Chance" aria-label="Lesson 18: Signals and Chance">18</a></div><span class="bank-name">Modulation</span></div><div class="bank"><div class="bank-keys"><a class="step mg4" href="strudel-19-time-transformations.html" data-lesson="strudel-19-time-transformations" title="19 Time Transformations" aria-label="Lesson 19: Time Transformations">19</a><a class="step mg4" href="strudel-20-conditional-and-stereo.html" data-lesson="strudel-20-conditional-and-stereo" title="20 Conditional and Stereo Transformations" aria-label="Lesson 20: Conditional and Stereo Transformations">20</a></div><span class="bank-name">Transformations</span></div><div class="bank"><div class="bank-keys"><a class="step mg1" href="strudel-21-song-form.html" data-lesson="strudel-21-song-form" title="21 Song Form" aria-label="Lesson 21: Song Form">21</a></div><span class="bank-name">Composition</span></div><div class="bank"><div class="bank-keys"><a class="step mg2" href="strudel-22-live-performance.html" data-lesson="strudel-22-live-performance" title="22 Live Performance" aria-label="Lesson 22: Live Performance">22</a></div><span class="bank-name">Performance</span></div></nav><span>Lesson 12 of 22, module 5: Pitch and harmony</span></div>
+  <h1>Notes and Scales</h1>
+  <p class="hero-lede">Strudel has two ways to write pitch. <code>note</code> takes absolute pitches: names or MIDI numbers. <code>n</code> with <code>.scale()</code> takes positions in a scale. This lesson teaches both, and the functions that move pitch up and down.</p>
+  <div class="chips"><span>Builds on</span><a href="strudel-04-speed-and-alternation.html">04 Speed and Alternation</a><a href="strudel-07-how-strudel-reads-code.html">07 How Strudel Reads Your Code</a></div>
+  <div class="objectives"><h2>After this lesson you can</h2><ul><li>Write any pitch as a note name or a MIDI number, and convert between the two.</li><li>Move a melody by semitones with <code>transpose</code>, and by scale steps with <code>scaleTranspose</code>.</li><li>Write melodies as scale degrees with <code>n</code> and <code>.scale()</code>, including negative degrees and octave jumps.</li><li>Choose a scale by name, including multi-word names, and change the scale per cycle.</li><li>Avoid the two silent pitch traps: arithmetic on a control pattern, and arithmetic after <code>.scale()</code>.</li></ul></div>
+</header>
+<section id="names">
+  <span class="eyebrow"><span class="key g1">1</span>Note names</span>
+  <h2>A note name has three parts</h2>
+  <div class="col stack">
+    <p>A note name is a letter, an optional accidental, and an optional octave number. Strudel does not care about upper or lower case. <code>Eb3</code> and <code>eb3</code> are the same pitch.</p>
+  </div>
+  <figure class="stack">
+    <div class="anat scroll" role="img" aria-label="eb3: letter e, accidental b, octave 3">
+      <div class="anat-code" style="min-width:420px"><span class="k-fn lo" style="font-size:2.2rem">e<b>letter: a–g</b></span><span class="k-str hi" style="font-size:2.2rem">b<b>accidental: # sharp · b flat · ## or bb double</b></span><span class="k-ctl lo" style="font-size:2.2rem">3<b>octave number (default 3)</b></span></div>
+    </div>
+    <figcaption>The octave number changes at C, not at A. <code>b3</code> is directly below <code>c4</code>. A name without an octave is in octave 3, so <code>note("c")</code> plays <code>c3</code>.</figcaption>
+  </figure>
+  <div class="tablebox col">
+    <table>
+      <thead><tr><th>Name</th><th>MIDI number</th><th>Comment</th></tr></thead>
+      <tbody>
+        <tr><td><code>c</code> · <code>c3</code></td><td>48</td><td>The default octave is 3.</td></tr>
+        <tr><td><code>c4</code></td><td>60</td><td>Middle C.</td></tr>
+        <tr><td><code>a4</code></td><td>69</td><td>Concert A, 440 Hz.</td></tr>
+        <tr><td><code>cb3</code></td><td>47</td><td>Same pitch as <code>b2</code>.</td></tr>
+        <tr><td><code>b#3</code></td><td>60</td><td>Same pitch as <code>c4</code>.</td></tr>
+        <tr><td><code>c##3</code></td><td>50</td><td>Same pitch as <code>d3</code>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="ex" data-label="names with accidentals and octaves">
+  <div class="ex-head"><span class="path">names with accidentals and octaves</span>
+    <button class="btn play" type="button"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Play</button>
+    <button class="btn stop" type="button" aria-label="Stop"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg></button>
+    <a class="btn open" href="https://strudel.cc/#bm90ZSgiYzMgZWIzIGczIFtiYjMgYzRdIikucygic2F3dG9vdGgiKS5scGYoMTQwMCkKICAuZGVjYXkoLjIpLnN1c3RhaW4oLjMp" target="_blank" rel="noopener">Open in Strudel ↗</a></div>
+  <div class="ed"><pre aria-hidden="true">note(&quot;c3 eb3 g3 [bb3 c4]&quot;).s(&quot;sawtooth&quot;).lpf(1400)
+  .decay(.2).sustain(.3)
+</pre><textarea id="ex-12-names" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Strudel code: names with accidentals and octaves">note(&quot;c3 eb3 g3 [bb3 c4]&quot;).s(&quot;sawtooth&quot;).lpf(1400)
+  .decay(.2).sustain(.3)</textarea></div>
+  <div class="strip-wrap scroll"><div class="strip" style="--cycles:1" aria-label="note(&quot;c3 eb3 g3 [bb3 c4]&quot;).s(&quot;sawtooth&quot;).lpf(1400)
+  .decay(.2).sustain(.3)"><div class="strip-grid"><span class="cyc" style="left:0.000%;width:100.000%"></span></div><div class="lanes"><div class="lane"><span class="ev tone" style="left:0.000%;width:25.000%" title="c3 · 0→0.25"><i>c3</i></span><span class="ev tone" style="left:25.000%;width:25.000%" title="eb3 · 0.25→0.5"><i>eb3</i></span><span class="ev tone" style="left:50.000%;width:25.000%" title="g3 · 0.5→0.75"><i>g3</i></span><span class="ev tone" style="left:75.000%;width:12.500%" title="bb3 · 0.75→0.875"><i>bb3</i></span><span class="ev tone" style="left:87.500%;width:12.500%" title="c4 · 0.875→1"><i>c4</i></span></div></div><div class="ruler"><span style="left:0.000%;width:100.000%">cycle 0</span></div></div></div>
+  <div class="ex-foot"></div>
+</div>
+</section>
+
+<section id="midi">
+  <span class="eyebrow"><span class="key g1">2</span>MIDI numbers</span>
+  <h2>Numbers are semitones</h2>
+  <div class="col stack">
+    <p><code>note</code> also takes <a data-topic="midi">MIDI</a> numbers. One step is one semitone. Twelve steps are one octave. Numbers are easy to calculate with. Names are easy to read.</p>
+    <p>A number can have decimals. <code>60.5</code> is a quarter tone above middle C. This gives you microtones without a special tuning system.</p>
+  </div>
+  <div class="pair">
+    <div class="panel"><span class="eyebrow">names</span><div class="diagram scroll"><div class="strip" style="--cycles:1" aria-label="note(&quot;c3 eb3 g3 c4&quot;)"><div class="strip-grid"><span class="cyc" style="left:0.000%;width:100.000%"></span></div><div class="lanes"><div class="lane"><span class="ev tone" style="left:0.000%;width:25.000%" title="c3 · 0→0.25"><i>c3</i></span><span class="ev tone" style="left:25.000%;width:25.000%" title="eb3 · 0.25→0.5"><i>eb3</i></span><span class="ev tone" style="left:50.000%;width:25.000%" title="g3 · 0.5→0.75"><i>g3</i></span><span class="ev tone" style="left:75.000%;width:25.000%" title="c4 · 0.75→1"><i>c4</i></span></div></div><div class="ruler"><span style="left:0.000%;width:100.000%">cycle 0</span></div></div></div></div>
+    <div class="panel"><span class="eyebrow">the same pitches as numbers</span><div class="diagram scroll"><div class="strip" style="--cycles:1" aria-label="note(&quot;48 51 55 60&quot;)"><div class="strip-grid"><span class="cyc" style="left:0.000%;width:100.000%"></span></div><div class="lanes"><div class="lane"><span class="ev tone" style="left:0.000%;width:25.000%" title="48 · 0→0.25"><i>48</i></span><span class="ev tone" style="left:25.000%;width:25.000%" title="51 · 0.25→0.5"><i>51</i></span><span class="ev tone" style="left:50.000%;width:25.000%" title="55 · 0.5→0.75"><i>55</i></span><span class="ev tone" style="left:75.000%;width:25.000%" title="60 · 0.75→1"><i>60</i></span></div></div><div class="ruler"><span style="left:0.000%;width:100.000%">cycle 0</span></div></div></div></div>
+  </div>
+  <div class="ex" data-label="a quarter-tone bend">
+  <div class="ex-head"><span class="path">a quarter-tone bend</span>
+    <button class="btn play" type="button"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Play</button>
+    <button class="btn stop" type="button" aria-label="Stop"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg></button>
+    <a class="btn open" href="https://strudel.cc/#bm90ZSgiNjAgNjAuNSA2MSA2MC41Iikucygic2luZSIpLmRlY2F5KC4zKS5zdXN0YWluKC40KQogIC8vIDYwLjUgc2l0cyBiZXR3ZWVuIEM0IGFuZCBDIzQ%3D" target="_blank" rel="noopener">Open in Strudel ↗</a></div>
+  <div class="ed"><pre aria-hidden="true">note(&quot;60 60.5 61 60.5&quot;).s(&quot;sine&quot;).decay(.3).sustain(.4)
+  // 60.5 sits between C4 and C#4
+</pre><textarea id="ex-12-micro" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Strudel code: a quarter-tone bend">note(&quot;60 60.5 61 60.5&quot;).s(&quot;sine&quot;).decay(.3).sustain(.4)
+  // 60.5 sits between C4 and C#4</textarea></div>
+  
+  <div class="ex-foot"></div>
+</div>
+</section>
+
+<section id="transpose">
+  <span class="eyebrow"><span class="key g1">3</span>Transpose</span>
+  <h2>Move every note by semitones</h2>
+  <div class="col stack">
+    <p><code>.transpose(n)</code> adds <code>n</code> semitones to every note. The argument can be a number, an interval name, or a pattern. A pattern argument changes the shift per cycle. This is the fastest way to move a riff through a chord progression.</p>
+  </div>
+  <div class="tablebox col">
+    <table class="cheat">
+      <thead><tr><th>Write</th><th>Result for <code>c3</code></th></tr></thead>
+      <tbody>
+        <tr><td><code>.transpose(12)</code></td><td>C4: one octave up</td></tr>
+        <tr><td><code>.transpose(-5)</code></td><td>G2: a fourth down</td></tr>
+        <tr><td><code>.transpose("3M")</code></td><td>E3: a major third up (interval names: 2m 2M 3m 3M 4P 5P 6m 6M 7m 7M 8P)</td></tr>
+        <tr><td><code>.transpose("&lt;0 5 7 0&gt;")</code></td><td>C3, then F3, then G3, then C3: one shift per cycle</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figure class="stack">
+    <div class="diagram scroll"><div class="strip" style="--cycles:4" aria-label="note(&quot;c3 eb3 g3 eb3&quot;).transpose(&quot;&lt;0 5 7 0&gt;&quot;)"><div class="strip-grid"><span class="cyc" style="left:0.000%;width:25.000%"></span><span class="cyc" style="left:25.000%;width:25.000%"></span><span class="cyc" style="left:50.000%;width:25.000%"></span><span class="cyc" style="left:75.000%;width:25.000%"></span></div><div class="lanes"><div class="lane"><span class="ev tone" style="left:0.000%;width:6.250%" title="C3 · 0→0.25"><i>C3</i></span><span class="ev tone" style="left:6.250%;width:6.250%" title="Eb3 · 0.25→0.5"><i>Eb3</i></span><span class="ev tone" style="left:12.500%;width:6.250%" title="G3 · 0.5→0.75"><i>G3</i></span><span class="ev tone" style="left:18.750%;width:6.250%" title="Eb3 · 0.75→1"><i>Eb3</i></span><span class="ev tone" style="left:25.000%;width:6.250%" title="F3 · 1→1.25"><i>F3</i></span><span class="ev tone" style="left:31.250%;width:6.250%" title="Ab3 · 1.25→1.5"><i>Ab3</i></span><span class="ev tone" style="left:37.500%;width:6.250%" title="C4 · 1.5→1.75"><i>C4</i></span><span class="ev tone" style="left:43.750%;width:6.250%" title="Ab3 · 1.75→2"><i>Ab3</i></span><span class="ev tone" style="left:50.000%;width:6.250%" title="G3 · 2→2.25"><i>G3</i></span><span class="ev tone" style="left:56.250%;width:6.250%" title="Bb3 · 2.25→2.5"><i>Bb3</i></span><span class="ev tone" style="left:62.500%;width:6.250%" title="D4 · 2.5→2.75"><i>D4</i></span><span class="ev tone" style="left:68.750%;width:6.250%" title="Bb3 · 2.75→3"><i>Bb3</i></span><span class="ev tone" style="left:75.000%;width:6.250%" title="C3 · 3→3.25"><i>C3</i></span><span class="ev tone" style="left:81.250%;width:6.250%" title="Eb3 · 3.25→3.5"><i>Eb3</i></span><span class="ev tone" style="left:87.500%;width:6.250%" title="G3 · 3.5→3.75"><i>G3</i></span><span class="ev tone" style="left:93.750%;width:6.250%" title="Eb3 · 3.75→4"><i>Eb3</i></span></div></div><div class="ruler"><span style="left:0.000%;width:25.000%">cycle 0</span><span style="left:25.000%;width:25.000%">cycle 1</span><span style="left:50.000%;width:25.000%">cycle 2</span><span style="left:75.000%;width:25.000%">cycle 3</span></div></div></div>
+    <figcaption>One riff, four cycles, a I–IV–V–I movement. The riff keeps its shape because every note moves by the same number of semitones.</figcaption>
+  </figure>
+  <div class="ex" data-label="riff through a progression">
+  <div class="ex-head"><span class="path">riff through a progression</span>
+    <button class="btn play" type="button"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Play</button>
+    <button class="btn stop" type="button" aria-label="Stop"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg></button>
+    <a class="btn open" href="https://strudel.cc/#bm90ZSgiYzIgYzMgZWIyIFtnMiBjM10iKS50cmFuc3Bvc2UoIjwwIDUgNyAwPiIpCiAgLnMoInNhd3Rvb3RoIikubHBmKDkwMCkubHBxKDYpLmRlY2F5KC4xNSkuc3VzdGFpbiguMik%3D" target="_blank" rel="noopener">Open in Strudel ↗</a></div>
+  <div class="ed"><pre aria-hidden="true">note(&quot;c2 c3 eb2 [g2 c3]&quot;).transpose(&quot;&lt;0 5 7 0&gt;&quot;)
+  .s(&quot;sawtooth&quot;).lpf(900).lpq(6).decay(.15).sustain(.2)
+</pre><textarea id="ex-12-riff" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Strudel code: riff through a progression">note(&quot;c2 c3 eb2 [g2 c3]&quot;).transpose(&quot;&lt;0 5 7 0&gt;&quot;)
+  .s(&quot;sawtooth&quot;).lpf(900).lpq(6).decay(.15).sustain(.2)</textarea></div>
+  
+  <div class="ex-foot"></div>
+</div>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>Plain number added to a control</span>
+      <div class="ex" data-label="nothing changes">
+  <div class="ex-head"><span class="path">nothing changes</span>
+    <button class="btn play" type="button"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Play</button>
+    <button class="btn stop" type="button" aria-label="Stop"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg></button>
+    <a class="btn open" href="https://strudel.cc/#bm90ZSgiYzMgZTMgZzMiKS5hZGQoMTIpLnMoInNhd3Rvb3RoIik%3D" target="_blank" rel="noopener">Open in Strudel ↗</a></div>
+  <div class="ed"><pre aria-hidden="true">note(&quot;c3 e3 g3&quot;).add(12).s(&quot;sawtooth&quot;)
+</pre><textarea id="ex-12-addwrong" rows="1" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Strudel code: nothing changes">note(&quot;c3 e3 g3&quot;).add(12).s(&quot;sawtooth&quot;)</textarea></div>
+  
+  <div class="ex-foot"></div>
+</div>
+      <p class="muted" style="font-size:.9rem"><code>note(…)</code> is a control pattern. Its values are objects like <code>{note: "c3"}</code>. Strudel cannot add 12 to an object. It writes a warning to the browser console and plays the notes unchanged. You hear no error.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>Add a control, or transpose</span>
+      <div class="ex" data-label="one octave up">
+  <div class="ex-head"><span class="path">one octave up</span>
+    <button class="btn play" type="button"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Play</button>
+    <button class="btn stop" type="button" aria-label="Stop"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg></button>
+    <a class="btn open" href="https://strudel.cc/#bm90ZSgiYzMgZTMgZzMiKS5hZGQobm90ZSgxMikpLnMoInNhd3Rvb3RoIik%3D" target="_blank" rel="noopener">Open in Strudel ↗</a></div>
+  <div class="ed"><pre aria-hidden="true">note(&quot;c3 e3 g3&quot;).add(note(12)).s(&quot;sawtooth&quot;)
+</pre><textarea id="ex-12-addright" rows="1" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Strudel code: one octave up">note(&quot;c3 e3 g3&quot;).add(note(12)).s(&quot;sawtooth&quot;)</textarea></div>
+  <div class="strip-wrap scroll"><div class="strip" style="--cycles:1" aria-label="note(&quot;c3 e3 g3&quot;).add(note(12)).s(&quot;sawtooth&quot;)"><div class="strip-grid"><span class="cyc" style="left:0.000%;width:100.000%"></span></div><div class="lanes"><div class="lane"><span class="ev tone" style="left:0.000%;width:33.333%" title="60 · 0→0.333"><i>60</i></span><span class="ev tone" style="left:33.333%;width:33.333%" title="64 · 0.333→0.667"><i>64</i></span><span class="ev tone" style="left:66.667%;width:33.333%" title="67 · 0.667→1"><i>67</i></span></div></div><div class="ruler"><span style="left:0.000%;width:100.000%">cycle 0</span></div></div></div>
+  <div class="ex-foot"></div>
+</div>
+      <p class="muted" style="font-size:.9rem"><code>.add(note(12))</code> adds to the <code>note</code> field. The names become MIDI numbers (c3 becomes 60). <code>.transpose(12)</code> gives the same pitches and keeps the names.</p>
+    </div>
+  </div>
+</section>
+
+<section id="degrees">
+  <span class="eyebrow"><span class="key g1">4</span>Scale degrees</span>
+  <h2>Write positions, not pitches</h2>
+  <div class="col stack">
+    <p><code>n</code> gives each event a number. <code>.scale("C3:minor")</code> turns each number into a note of that scale. Degree 0 is the root. You write the melody once. The scale decides the pitches.</p>
+  </div>
+  <figure class="stack">
+    <div class="scroll"><div class="keys" style="grid-template-columns:repeat(12, minmax(52px, 1fr))" role="img" aria-label="n(&quot;-2 -1 0 1 2 3 4 5 6 7 8 9&quot;).scale(&quot;C3:minor&quot;)"><div><span class="deg">-2</span><span class="arr">↓</span><span class="nt">Ab2</span></div><div><span class="deg">-1</span><span class="arr">↓</span><span class="nt">Bb2</span></div><div><span class="deg">0</span><span class="arr">↓</span><span class="nt">C3</span></div><div><span class="deg">1</span><span class="arr">↓</span><span class="nt">D3</span></div><div><span class="deg">2</span><span class="arr">↓</span><span class="nt">Eb3</span></div><div><span class="deg">3</span><span class="arr">↓</span><span class="nt">F3</span></div><div><span class="deg">4</span><span class="arr">↓</span><span class="nt">G3</span></div><div><span class="deg">5</span><span class="arr">↓</span><span class="nt">Ab3</span></div><div><span class="deg">6</span><span class="arr">↓</span><span class="nt">Bb3</span></div><div><span class="deg">7</span><span class="arr">↓</span><span class="nt">C4</span></div><div><span class="deg">8</span><span class="arr">↓</span><span class="nt">D4</span></div><div><span class="deg">9</span><span class="arr">↓</span><span class="nt">Eb4</span></div></div></div>
+    <figcaption>The degrees continue past both ends of the scale. Degree 7 is the root one octave up. Degree −1 is the note below the root. Nothing wraps around inside one octave.</figcaption>
+  </figure>
+  <div class="col stack">
+    <p>The octave step depends on the scale length. A seven-note scale repeats every 7 degrees. A pentatonic scale repeats every 5 degrees. To jump one octave, add the scale length.</p>
+  </div>
+  <figure class="stack">
+    <div class="scroll"><div class="keys" style="grid-template-columns:repeat(8, minmax(52px, 1fr))" role="img" aria-label="n(&quot;0 1 2 3 4 5 6 7&quot;).scale(&quot;C3:minor:pentatonic&quot;)"><div><span class="deg">0</span><span class="arr">↓</span><span class="nt">C3</span></div><div><span class="deg">1</span><span class="arr">↓</span><span class="nt">Eb3</span></div><div><span class="deg">2</span><span class="arr">↓</span><span class="nt">F3</span></div><div><span class="deg">3</span><span class="arr">↓</span><span class="nt">G3</span></div><div><span class="deg">4</span><span class="arr">↓</span><span class="nt">Bb3</span></div><div><span class="deg">5</span><span class="arr">↓</span><span class="nt">C4</span></div><div><span class="deg">6</span><span class="arr">↓</span><span class="nt">Eb4</span></div><div><span class="deg">7</span><span class="arr">↓</span><span class="nt">F4</span></div></div></div>
+    <figcaption>In <code>C3:minor:pentatonic</code>, degree 5 is already C4. A melody that you wrote for a seven-note scale goes higher when you switch it to a pentatonic scale.</figcaption>
+  </figure>
+  <div class="ex pscope" data-fn="n" data-scale="C3:minor">
+  <div class="ex-head"><span class="path">Pattern scope: n("…").scale("C3:minor")</span>
+    <label class="mono" style="font-size:.76rem;color:var(--muted)" for="scope-12-1-c">cycles</label>
+    <select id="scope-12-1-c" class="btn"><option>1</option><option selected>2</option><option>4</option></select>
+    <button class="btn play" type="button"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Play</button></div>
+  <div style="padding:12px 16px"><input id="scope-12-1" value="0 2 4 &lt;7 [6 5]&gt; -1 -3" spellcheck="false" autocomplete="off" aria-label="Mini-notation for the pattern scope"></div>
+  <div class="strip-wrap scroll"><div class="strip" style="--cycles:2" aria-label="n(&quot;0 2 4 &lt;7 [6 5]&gt; -1 -3&quot;).scale(&quot;C3:minor&quot;)"><div class="strip-grid"><span class="cyc" style="left:0.000%;width:50.000%"></span><span class="cyc" style="left:50.000%;width:50.000%"></span></div><div class="lanes"><div class="lane"><span class="ev tone" style="left:0.000%;width:8.333%" title="C3 · 0→0.167"><i>C3</i></span><span class="ev tone" style="left:8.333%;width:8.333%" title="Eb3 · 0.167→0.333"><i>Eb3</i></span><span class="ev tone" style="left:16.667%;width:8.333%" title="G3 · 0.333→0.5"><i>G3</i></span><span class="ev tone" style="left:25.000%;width:8.333%" title="C4 · 0.5→0.667"><i>C4</i></span><span class="ev tone" style="left:33.333%;width:8.333%" title="Bb2 · 0.667→0.833"><i>Bb2</i></span><span class="ev tone" style="left:41.667%;width:8.333%" title="G2 · 0.833→1"><i>G2</i></span><span class="ev tone" style="left:50.000%;width:8.333%" title="C3 · 1→1.167"><i>C3</i></span><span class="ev tone" style="left:58.333%;width:8.333%" title="Eb3 · 1.167→1.333"><i>Eb3</i></span><span class="ev tone" style="left:66.667%;width:8.333%" title="G3 · 1.333→1.5"><i>G3</i></span><span class="ev tone" style="left:75.000%;width:4.167%" title="Bb3 · 1.5→1.583"><i>Bb3</i></span><span class="ev tone" style="left:79.167%;width:4.167%" title="Ab3 · 1.583→1.667"><i>Ab3</i></span><span class="ev tone" style="left:83.333%;width:8.333%" title="Bb2 · 1.667→1.833"><i>Bb2</i></span><span class="ev tone" style="left:91.667%;width:8.333%" title="G2 · 1.833→2"><i>G2</i></span></div></div><div class="ruler"><span style="left:0.000%;width:50.000%">cycle 0</span><span style="left:50.000%;width:50.000%">cycle 1</span></div></div></div>
+  <div class="ex-foot"></div>
+</div>
+  <div class="col"><p class="muted">Edit the degrees in the scope above. The diagram shows the note names that the scale produces.</p></div>
+</section>
+
+<section id="scales">
+  <span class="eyebrow"><span class="key g2">5</span>Scale names</span>
+  <h2>Root, octave, and scale type</h2>
+  <div class="col stack">
+    <p>The scale string is <code>root octave : type</code>. The root can have an accidental: <code>Bb2:dorian</code>, <code>C#3:minor</code>. Without an octave, the root is in octave 3.</p>
+  </div>
+  <div class="tablebox col">
+    <table class="cheat">
+      <thead><tr><th>Scale string</th><th>Notes from C3</th><th>Character</th></tr></thead>
+      <tbody>
+        <tr><td><code>C3:major</code></td><td>C D E F G A B</td><td>bright, resolved</td></tr>
+        <tr><td><code>C3:minor</code></td><td>C D Eb F G Ab Bb</td><td>natural minor</td></tr>
+        <tr><td><code>C3:dorian</code></td><td>C D Eb F G A Bb</td><td>minor with a raised 6th</td></tr>
+        <tr><td><code>C3:phrygian</code></td><td>C Db Eb F G Ab Bb</td><td>dark, flat 2nd</td></tr>
+        <tr><td><code>C3:lydian</code></td><td>C D E F# G A B</td><td>major with a raised 4th</td></tr>
+        <tr><td><code>C3:mixolydian</code></td><td>C D E F G A Bb</td><td>major with a flat 7th</td></tr>
+        <tr><td><code>C3:locrian</code></td><td>C Db Eb F Gb Ab Bb</td><td>unstable, flat 5th</td></tr>
+        <tr><td><code>C3:harmonic:minor</code></td><td>C D Eb F G Ab B</td><td>minor with a leading tone</td></tr>
+        <tr><td><code>C3:melodic:minor</code></td><td>C D Eb F G A B</td><td>jazz minor</td></tr>
+        <tr><td><code>C3:major:pentatonic</code></td><td>C D E G A</td><td>5 notes, no half steps</td></tr>
+        <tr><td><code>C3:minor:pentatonic</code></td><td>C Eb F G Bb</td><td>5 notes, blues and rock</td></tr>
+        <tr><td><code>C3:blues</code></td><td>C Eb F Gb G Bb</td><td>minor pentatonic plus the flat 5th</td></tr>
+        <tr><td><code>C3:whole:tone</code></td><td>C D E F# G# A#</td><td>6 notes, all whole steps</td></tr>
+        <tr><td><code>C3:chromatic</code></td><td>all 12 semitones</td><td>degree = semitone</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>A space in the scale name</span>
+      <div class="diagram scroll"><div class="strip" style="--cycles:1" aria-label="n(&quot;0 1 2 3 4&quot;).scale(&quot;C3:minor pentatonic&quot;)"><div class="strip-grid"><span class="cyc" style="left:0.000%;width:100.000%"></span></div><div class="lanes"><div class="lane"><span class="ev tone" style="left:0.000%;width:20.000%" title="C3 · 0→0.2"><i>C3</i></span><span class="ev tone" style="left:20.000%;width:20.000%" title="D3 · 0.2→0.4"><i>D3</i></span><span class="ev tone" style="left:40.000%;width:20.000%" title="Eb3 · 0.4→0.6"><i>Eb3</i></span><span class="ev tone" style="left:60.000%;width:20.000%" title="G3 · 0.6→0.8"><i>G3</i></span><span class="ev tone" style="left:80.000%;width:20.000%" title="A3 · 0.8→1"><i>A3</i></span></div></div><div class="ruler"><span style="left:0.000%;width:100.000%">cycle 0</span></div></div></div>
+      <code class="mono" style="font-size:.84rem">.scale("C3:minor pentatonic")</code>
+      <p class="muted" style="font-size:.9rem">The scale string is mini-notation. A space splits it into two steps: <code>C3:minor</code> and <code>pentatonic</code>. The first half of the cycle uses C minor. The second half has no valid scale. You get wrong notes and no clear error.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>Colons between words</span>
+      <div class="diagram scroll"><div class="strip" style="--cycles:1" aria-label="n(&quot;0 1 2 3 4&quot;).scale(&quot;C3:minor:pentatonic&quot;)"><div class="strip-grid"><span class="cyc" style="left:0.000%;width:100.000%"></span></div><div class="lanes"><div class="lane"><span class="ev tone" style="left:0.000%;width:20.000%" title="C3 · 0→0.2"><i>C3</i></span><span class="ev tone" style="left:20.000%;width:20.000%" title="Eb3 · 0.2→0.4"><i>Eb3</i></span><span class="ev tone" style="left:40.000%;width:20.000%" title="F3 · 0.4→0.6"><i>F3</i></span><span class="ev tone" style="left:60.000%;width:20.000%" title="G3 · 0.6→0.8"><i>G3</i></span><span class="ev tone" style="left:80.000%;width:20.000%" title="Bb3 · 0.8→1"><i>Bb3</i></span></div></div><div class="ruler"><span style="left:0.000%;width:100.000%">cycle 0</span></div></div></div>
+      <code class="mono" style="font-size:.84rem">.scale("C3:minor:pentatonic")</code>
+      <p class="muted" style="font-size:.9rem">Replace every space in a scale name with a colon: <code>harmonic:minor</code>, <code>whole:tone</code>, <code>major:pentatonic</code>.</p>
+    </div>
+  </div>
+  <div class="ex" data-label="one melody, change the mode">
+  <div class="ex-head"><span class="path">one melody, change the mode</span>
+    <button class="btn play" type="button"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Play</button>
+    <button class="btn stop" type="button" aria-label="Stop"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg></button>
+    <a class="btn open" href="https://strudel.cc/#bigiMCAyIDQgWzYgNV0gNCAyIFsxIDJdIH4iKS5zY2FsZSgiRDM6ZG9yaWFuIikKICAucygic3F1YXJlIikubHBmKDE2MDApLmRlY2F5KC4xNSkuc3VzdGFpbiguMykKICAvLyB0cnkgQzM6cGhyeWdpYW4sIEMzOmx5ZGlhbiwgQzM6Ymx1ZXM%3D" target="_blank" rel="noopener">Open in Strudel ↗</a></div>
+  <div class="ed"><pre aria-hidden="true">n(&quot;0 2 4 [6 5] 4 2 [1 2] ~&quot;).scale(&quot;D3:dorian&quot;)
+  .s(&quot;square&quot;).lpf(1600).decay(.15).sustain(.3)
+  // try C3:phrygian, C3:lydian, C3:blues
+</pre><textarea id="ex-12-modes" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Strudel code: one melody, change the mode">n(&quot;0 2 4 [6 5] 4 2 [1 2] ~&quot;).scale(&quot;D3:dorian&quot;)
+  .s(&quot;square&quot;).lpf(1600).decay(.15).sustain(.3)
+  // try C3:phrygian, C3:lydian, C3:blues</textarea></div>
+  
+  <div class="ex-foot"></div>
+</div>
+</section>
+
+<section id="patterned">
+  <span class="eyebrow"><span class="key g2">6</span>Changing scales</span>
+  <h2>The scale is a pattern too</h2>
+  <div class="col stack">
+    <p>The argument of <code>.scale()</code> is mini-notation. Use <code>&lt; &gt;</code> to change the key or the mode per cycle. The degrees stay the same. The notes follow the new scale.</p>
+  </div>
+  <figure class="stack">
+    <div class="diagram scroll"><div class="strip" style="--cycles:2" aria-label="n(&quot;0 1 2&quot;).scale(&quot;&lt;C3:minor F3:dorian&gt;&quot;)"><div class="strip-grid"><span class="cyc" style="left:0.000%;width:50.000%"></span><span class="cyc" style="left:50.000%;width:50.000%"></span></div><div class="lanes"><div class="lane"><span class="ev tone" style="left:0.000%;width:16.667%" title="C3 · 0→0.333"><i>C3</i></span><span class="ev tone" style="left:16.667%;width:16.667%" title="D3 · 0.333→0.667"><i>D3</i></span><span class="ev tone" style="left:33.333%;width:16.667%" title="Eb3 · 0.667→1"><i>Eb3</i></span><span class="ev tone" style="left:50.000%;width:16.667%" title="F3 · 1→1.333"><i>F3</i></span><span class="ev tone" style="left:66.667%;width:16.667%" title="G3 · 1.333→1.667"><i>G3</i></span><span class="ev tone" style="left:83.333%;width:16.667%" title="Ab3 · 1.667→2"><i>Ab3</i></span></div></div><div class="ruler"><span style="left:0.000%;width:50.000%">cycle 0</span><span style="left:50.000%;width:50.000%">cycle 1</span></div></div></div>
+    <figcaption>Cycle 0 reads the degrees in C minor. Cycle 1 reads the same degrees in F dorian. The melody shape is the same. The intervals change because the two scales differ.</figcaption>
+  </figure>
+  <div class="ex" data-label="a key change every two cycles">
+  <div class="ex-head"><span class="path">a key change every two cycles</span>
+    <button class="btn play" type="button"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Play</button>
+    <button class="btn stop" type="button" aria-label="Stop"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg></button>
+    <a class="btn open" href="https://strudel.cc/#bigiMCAyIDQgNyA0IDIiKS5zY2FsZSgiPEMzOm1pbm9yIEFiMjptYWpvcj4vMiIpCiAgLnMoInNhd3Rvb3RoIikubHBmKDEyMDApLmRlY2F5KC4yKS5zdXN0YWluKC4yKQ%3D%3D" target="_blank" rel="noopener">Open in Strudel ↗</a></div>
+  <div class="ed"><pre aria-hidden="true">n(&quot;0 2 4 7 4 2&quot;).scale(&quot;&lt;C3:minor Ab2:major&gt;/2&quot;)
+  .s(&quot;sawtooth&quot;).lpf(1200).decay(.2).sustain(.2)
+</pre><textarea id="ex-12-keychange" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Strudel code: a key change every two cycles">n(&quot;0 2 4 7 4 2&quot;).scale(&quot;&lt;C3:minor Ab2:major&gt;/2&quot;)
+  .s(&quot;sawtooth&quot;).lpf(1200).decay(.2).sustain(.2)</textarea></div>
+  
+  <div class="ex-foot"></div>
+</div>
+  <div class="col stack">
+    <h3>Two ways to shift a melody inside a scale</h3>
+    <p><code>.transpose</code> moves by semitones. The result can leave the scale. <code>.scaleTranspose</code> moves by scale degrees. The result stays inside the scale. Use <code>.scaleTranspose</code> for parallel thirds and sixths that sound correct in the key.</p>
+  </div>
+  <div class="pair">
+    <div class="panel"><span class="eyebrow">transpose(3): 3 semitones</span><div class="diagram scroll"><div class="strip" style="--cycles:1" aria-label="n(&quot;0 2 4&quot;).scale(&quot;C3:major&quot;).transpose(3)"><div class="strip-grid"><span class="cyc" style="left:0.000%;width:100.000%"></span></div><div class="lanes"><div class="lane"><span class="ev tone" style="left:0.000%;width:33.333%" title="Eb3 · 0→0.333"><i>Eb3</i></span><span class="ev tone" style="left:33.333%;width:33.333%" title="G3 · 0.333→0.667"><i>G3</i></span><span class="ev tone" style="left:66.667%;width:33.333%" title="Bb3 · 0.667→1"><i>Bb3</i></span></div></div><div class="ruler"><span style="left:0.000%;width:100.000%">cycle 0</span></div></div></div><p class="muted" style="font-size:.9rem">Eb, G, Bb. Two of the three notes are not in C major.</p></div>
+    <div class="panel"><span class="eyebrow">scaleTranspose(2): 2 degrees</span><div class="diagram scroll"><div class="strip" style="--cycles:1" aria-label="n(&quot;0 2 4&quot;).scale(&quot;C3:major&quot;).scaleTranspose(2)"><div class="strip-grid"><span class="cyc" style="left:0.000%;width:100.000%"></span></div><div class="lanes"><div class="lane"><span class="ev tone" style="left:0.000%;width:33.333%" title="E3 · 0→0.333"><i>E3</i></span><span class="ev tone" style="left:33.333%;width:33.333%" title="G3 · 0.333→0.667"><i>G3</i></span><span class="ev tone" style="left:66.667%;width:33.333%" title="B3 · 0.667→1"><i>B3</i></span></div></div><div class="ruler"><span style="left:0.000%;width:100.000%">cycle 0</span></div></div></div><p class="muted" style="font-size:.9rem">E, G, B. Every note stays in C major.</p></div>
+  </div>
+</section>
+
+<section id="order">
+  <span class="eyebrow"><span class="key g2">7</span>Order</span>
+  <h2>Do the arithmetic before <code>.scale()</code></h2>
+  <div class="col stack">
+    <p><code>.scale()</code> reads the <code>n</code> value and writes a <code>note</code> value. After that point, a change to <code>n</code> has no effect on the pitch. Strudel shows no warning for this mistake.</p>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>add(n(…)) after scale</span>
+      <div class="ex" data-label="the melody does not move">
+  <div class="ex-head"><span class="path">the melody does not move</span>
+    <button class="btn play" type="button"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Play</button>
+    <button class="btn stop" type="button" aria-label="Stop"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg></button>
+    <a class="btn open" href="https://strudel.cc/#bigiMCAyIDQiKS5zY2FsZSgiQzM6bWlub3IiKS5hZGQobig3KSkucygidHJpYW5nbGUiKQ%3D%3D" target="_blank" rel="noopener">Open in Strudel ↗</a></div>
+  <div class="ed"><pre aria-hidden="true">n(&quot;0 2 4&quot;).scale(&quot;C3:minor&quot;).add(n(7)).s(&quot;triangle&quot;)
+</pre><textarea id="ex-12-orderwrong" rows="1" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Strudel code: the melody does not move">n(&quot;0 2 4&quot;).scale(&quot;C3:minor&quot;).add(n(7)).s(&quot;triangle&quot;)</textarea></div>
+  <div class="strip-wrap scroll"><div class="strip" style="--cycles:1" aria-label="n(&quot;0 2 4&quot;).scale(&quot;C3:minor&quot;).add(n(7)).s(&quot;triangle&quot;)"><div class="strip-grid"><span class="cyc" style="left:0.000%;width:100.000%"></span></div><div class="lanes"><div class="lane"><span class="ev tone" style="left:0.000%;width:33.333%" title="C3 · 0→0.333"><i>C3</i></span><span class="ev tone" style="left:33.333%;width:33.333%" title="Eb3 · 0.333→0.667"><i>Eb3</i></span><span class="ev tone" style="left:66.667%;width:33.333%" title="G3 · 0.667→1"><i>G3</i></span></div></div><div class="ruler"><span style="left:0.000%;width:100.000%">cycle 0</span></div></div></div>
+  <div class="ex-foot"></div>
+</div>
+      <p class="muted" style="font-size:.9rem">The events get <code>n: 7</code>, but the <code>note</code> field is still C3, Eb3, G3. You hear the original melody.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>add(n(…)) before scale</span>
+      <div class="ex" data-label="one octave up">
+  <div class="ex-head"><span class="path">one octave up</span>
+    <button class="btn play" type="button"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Play</button>
+    <button class="btn stop" type="button" aria-label="Stop"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg></button>
+    <a class="btn open" href="https://strudel.cc/#bigiMCAyIDQiKS5hZGQobig3KSkuc2NhbGUoIkMzOm1pbm9yIikucygidHJpYW5nbGUiKQ%3D%3D" target="_blank" rel="noopener">Open in Strudel ↗</a></div>
+  <div class="ed"><pre aria-hidden="true">n(&quot;0 2 4&quot;).add(n(7)).scale(&quot;C3:minor&quot;).s(&quot;triangle&quot;)
+</pre><textarea id="ex-12-orderright" rows="1" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Strudel code: one octave up">n(&quot;0 2 4&quot;).add(n(7)).scale(&quot;C3:minor&quot;).s(&quot;triangle&quot;)</textarea></div>
+  <div class="strip-wrap scroll"><div class="strip" style="--cycles:1" aria-label="n(&quot;0 2 4&quot;).add(n(7)).scale(&quot;C3:minor&quot;).s(&quot;triangle&quot;)"><div class="strip-grid"><span class="cyc" style="left:0.000%;width:100.000%"></span></div><div class="lanes"><div class="lane"><span class="ev tone" style="left:0.000%;width:33.333%" title="C4 · 0→0.333"><i>C4</i></span><span class="ev tone" style="left:33.333%;width:33.333%" title="Eb4 · 0.333→0.667"><i>Eb4</i></span><span class="ev tone" style="left:66.667%;width:33.333%" title="G4 · 0.667→1"><i>G4</i></span></div></div><div class="ruler"><span style="left:0.000%;width:100.000%">cycle 0</span></div></div></div>
+  <div class="ex-foot"></div>
+</div>
+      <p class="muted" style="font-size:.9rem">The degrees become 7, 9, 11 first. Then the scale turns them into C4, Eb4, G4. After <code>.scale()</code>, use <code>.scaleTranspose(7)</code> or <code>.transpose(12)</code> instead.</p>
+    </div>
+  </div>
+  <p class="rule col">Change degrees before <code>.scale()</code>. Change pitches after <code>.scale()</code>.</p>
+  <div class="col"><p class="muted">You can also add inside the string: <code>n("0 2 4".add("&lt;0 3&gt;"))</code>. The string is a plain pattern of numbers, so arithmetic works on it directly.</p></div>
+</section>
+
+<section id="groove">
+  <span class="eyebrow"><span class="key g2">8</span>Complete example</span>
+  <h2>Bass and lead from one scale</h2>
+  <div class="col"><p>Both parts use degrees in one scale string. Change <code>C2:minor</code> to <code>D2:dorian</code> in the bass, and <code>C4:minor</code> to <code>D4:dorian</code> in the lead. Both parts then move from C minor to D dorian together. The Ab major cycles stay the same.</p></div>
+  <div class="ex" data-label="strudel.cc · full editor contents">
+  <div class="ex-head"><span class="path">strudel.cc · full editor contents</span>
+    <button class="btn play" type="button"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Play</button>
+    <button class="btn stop" type="button" aria-label="Stop"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg></button>
+    <a class="btn open" href="https://strudel.cc/#c2V0Y3BtKDExOC80KQoKLy8gbGVhZCBsaW5lLCBzdG9yZWQgb25jZSAoYSBjb25zdCwgbGVzc29uIDcpOyBvbmUgb2N0YXZlIGFib3ZlIHRoZSBiYXNzCmNvbnN0IGxlYWQgPSBuKCI8WzQgfiAyIH5dIFt%2BIDQgNiA0XT4iKS5zY2FsZSgiPEM0Om1pbm9yIEFiMzptYWpvcj4vMiIpCgokOiBzKCJiZCo0LCBbfiBjcF0qMiwgaGgqOCIpLmdhaW4oLjgpCgovLyBiYXNzOiBkZWdyZWVzLCBhIGtleSBjaGFuZ2UgZXZlcnkgMiBjeWNsZXMKJDogbigiMCAwIFt%2BIDBdIDcgMCBbfiA0XSAzIDIiKS5zY2FsZSgiPEMyOm1pbm9yIEFiMTptYWpvcj4vMiIpCiAgLnMoInNhd3Rvb3RoIikubHBmKDcwMCkubHBxKDgpLmRlY2F5KC4xMikuc3VzdGFpbigwKQoKLy8gbGVhZDogdGhlIHN0b3JlZCBsaW5lIHBsdXMgcGFyYWxsZWwgM3JkcwokOiBzdGFjayhsZWFkLCBsZWFkLnNjYWxlVHJhbnNwb3NlKDIpKQogIC5zKCJzcXVhcmUiKS5scGYoMTgwMCkuZGVjYXkoLjIpLnN1c3RhaW4oLjEpLmdhaW4oLjQp" target="_blank" rel="noopener">Open in Strudel ↗</a></div>
+  <div class="ed"><pre aria-hidden="true">setcpm(118/4)
+
+// lead line, stored once (a const, lesson 7); one octave above the bass
+const lead = n(&quot;&lt;[4 ~ 2 ~] [~ 4 6 4]&gt;&quot;).scale(&quot;&lt;C4:minor Ab3:major&gt;/2&quot;)
+
+$: s(&quot;bd*4, [~ cp]*2, hh*8&quot;).gain(.8)
+
+// bass: degrees, a key change every 2 cycles
+$: n(&quot;0 0 [~ 0] 7 0 [~ 4] 3 2&quot;).scale(&quot;&lt;C2:minor Ab1:major&gt;/2&quot;)
+  .s(&quot;sawtooth&quot;).lpf(700).lpq(8).decay(.12).sustain(0)
+
+// lead: the stored line plus parallel 3rds
+$: stack(lead, lead.scaleTranspose(2))
+  .s(&quot;square&quot;).lpf(1800).decay(.2).sustain(.1).gain(.4)
+</pre><textarea id="ex-12-groove" rows="14" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Strudel code: strudel.cc · full editor contents">setcpm(118/4)
+
+// lead line, stored once (a const, lesson 7); one octave above the bass
+const lead = n(&quot;&lt;[4 ~ 2 ~] [~ 4 6 4]&gt;&quot;).scale(&quot;&lt;C4:minor Ab3:major&gt;/2&quot;)
+
+$: s(&quot;bd*4, [~ cp]*2, hh*8&quot;).gain(.8)
+
+// bass: degrees, a key change every 2 cycles
+$: n(&quot;0 0 [~ 0] 7 0 [~ 4] 3 2&quot;).scale(&quot;&lt;C2:minor Ab1:major&gt;/2&quot;)
+  .s(&quot;sawtooth&quot;).lpf(700).lpq(8).decay(.12).sustain(0)
+
+// lead: the stored line plus parallel 3rds
+$: stack(lead, lead.scaleTranspose(2))
+  .s(&quot;square&quot;).lpf(1800).decay(.2).sustain(.1).gain(.4)</textarea></div>
+  
+  <div class="ex-foot"></div>
+</div>
+  <div class="col"><p class="muted"><code>stack(lead, lead.scaleTranspose(2))</code> plays the line and a copy two degrees higher. <a href="strudel-14-melodic-devices.html">Lesson 14</a> shows a shorter form with <code>superimpose</code>.</p></div>
+</section>
+
+<section id="practice">
+  <span class="eyebrow">Practice</span>
+  <h2>Check yourself</h2>
+  <div class="quiz" data-fb="Degree 7 in a seven-note scale is the root one octave up: C4.">
+  <div class="eyebrow">Which diagram matches this code?</div>
+  <div class="qcode">n(&quot;0 4 7&quot;).scale(&quot;C3:major&quot;)</div>
+  <button type="button" class="opt" data-right="0" data-code="note(&quot;c3 g3 b3&quot;)"><span class="letter">A</span><span class="scroll"><div class="strip" style="--cycles:1" aria-label="note(&quot;c3 g3 b3&quot;)"><div class="strip-grid"><span class="cyc" style="left:0.000%;width:100.000%"></span></div><div class="lanes"><div class="lane"><span class="ev tone" style="left:0.000%;width:33.333%" title="c3 · 0→0.333"><i>c3</i></span><span class="ev tone" style="left:33.333%;width:33.333%" title="g3 · 0.333→0.667"><i>g3</i></span><span class="ev tone" style="left:66.667%;width:33.333%" title="b3 · 0.667→1"><i>b3</i></span></div></div><div class="ruler"><span style="left:0.000%;width:100.000%">cycle 0</span></div></div></span></button>
+  <button type="button" class="opt" data-right="0" data-code="note(&quot;c3 e3 g3&quot;)"><span class="letter">B</span><span class="scroll"><div class="strip" style="--cycles:1" aria-label="note(&quot;c3 e3 g3&quot;)"><div class="strip-grid"><span class="cyc" style="left:0.000%;width:100.000%"></span></div><div class="lanes"><div class="lane"><span class="ev tone" style="left:0.000%;width:33.333%" title="c3 · 0→0.333"><i>c3</i></span><span class="ev tone" style="left:33.333%;width:33.333%" title="e3 · 0.333→0.667"><i>e3</i></span><span class="ev tone" style="left:66.667%;width:33.333%" title="g3 · 0.667→1"><i>g3</i></span></div></div><div class="ruler"><span style="left:0.000%;width:100.000%">cycle 0</span></div></div></span></button>
+  <button type="button" class="opt" data-right="1" data-code="note(&quot;c3 g3 c4&quot;)"><span class="letter">C</span><span class="scroll"><div class="strip" style="--cycles:1" aria-label="note(&quot;c3 g3 c4&quot;)"><div class="strip-grid"><span class="cyc" style="left:0.000%;width:100.000%"></span></div><div class="lanes"><div class="lane"><span class="ev tone" style="left:0.000%;width:33.333%" title="c3 · 0→0.333"><i>c3</i></span><span class="ev tone" style="left:33.333%;width:33.333%" title="g3 · 0.333→0.667"><i>g3</i></span><span class="ev tone" style="left:66.667%;width:33.333%" title="c4 · 0.667→1"><i>c4</i></span></div></div><div class="ruler"><span style="left:0.000%;width:100.000%">cycle 0</span></div></div></span></button>
+  <div class="fb" aria-live="polite"></div>
+</div>
+  <div class="mcq" data-fb="The space splits the string into two mini-notation steps. Write the name with colons.">
+  <div class="eyebrow">Check yourself</div>
+  <div class="qtext">You write <code>.scale("C3:harmonic minor")</code> and hear wrong notes in the second half of each cycle. Why?</div>
+  <button type="button" class="opt" data-right="0" data-why="Strudel knows harmonic minor. The problem is the space."><span class="letter">A</span><span>Strudel has no harmonic minor scale.</span></button>
+  <button type="button" class="opt" data-right="1"><span class="letter">B</span><span><code>.scale()</code> takes mini-notation, so the space makes two steps.</span></button>
+  <button type="button" class="opt" data-right="0" data-why="The octave number is optional, and C3 is valid."><span class="letter">C</span><span>The octave number must come after the scale type.</span></button>
+  <div class="fb" aria-live="polite"></div>
+</div>
+  <div class="mcq" data-fb="add after .scale() changes only the n field. Move the add before .scale(), or use scaleTranspose(2).">
+  <div class="eyebrow">Check yourself</div>
+  <div class="qtext">What do you hear from <code>n("0 1 2").scale("C3:major").add(n(2))</code>?</div>
+  <button type="button" class="opt" data-right="1"><span class="letter">A</span><span>C3 D3 E3, unchanged.</span></button>
+  <button type="button" class="opt" data-right="0" data-why="That is the result of add(n(2)) before .scale()."><span class="letter">B</span><span>E3 F3 G3.</span></button>
+  <button type="button" class="opt" data-right="0" data-why="No error is thrown for this mistake."><span class="letter">C</span><span>An error message.</span></button>
+  <div class="fb" aria-live="polite"></div>
+</div>
+  <div class="mcq" data-fb="A pentatonic scale has 5 notes, so degree 5 is the root one octave up.">
+  <div class="eyebrow">Check yourself</div>
+  <div class="qtext">Which degree is one octave above the root in <code>"C3:minor:pentatonic"</code>?</div>
+  <button type="button" class="opt" data-right="0" data-why="7 is the octave in a seven-note scale."><span class="letter">A</span><span>7</span></button>
+  <button type="button" class="opt" data-right="0" data-why="12 is the octave in semitones, not in degrees."><span class="letter">B</span><span>12</span></button>
+  <button type="button" class="opt" data-right="1"><span class="letter">C</span><span>5</span></button>
+  <div class="fb" aria-live="polite"></div>
+</div>
+
+  <div class="col stack" style="margin-top:12px"><h3>Write it yourself</h3><ol class="steps"><li>Write the melody C3 Eb3 G3 Bb3 as MIDI numbers. Then move it up a fourth with one function.</li></ol></div>
+  <div class="ex" data-label="your answer">
+  <div class="ex-head"><span class="path">your answer</span>
+    <button class="btn play" type="button"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Play</button>
+    <button class="btn stop" type="button" aria-label="Stop"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg></button>
+    <a class="btn open" href="https://strudel.cc/#bm90ZSgiNDgiKS5zKCJ0cmlhbmdsZSIpIC8vIHJlcGxhY2UgdGhpcw%3D%3D" target="_blank" rel="noopener">Open in Strudel ↗</a></div>
+  <div class="ed"><pre aria-hidden="true">note(&quot;48&quot;).s(&quot;triangle&quot;) // replace this
+</pre><textarea id="ex-12-t1" rows="1" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Strudel code: your answer">note(&quot;48&quot;).s(&quot;triangle&quot;) // replace this</textarea></div>
+  
+  <div class="ex-foot"></div>
+</div>
+  <details class="sol"><summary>Show a solution</summary><div><div class="ex" data-label="solution">
+  <div class="ex-head"><span class="path">solution</span>
+    <button class="btn play" type="button"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Play</button>
+    <button class="btn stop" type="button" aria-label="Stop"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg></button>
+    <a class="btn open" href="https://strudel.cc/#bm90ZSgiNDggNTEgNTUgNTgiKS50cmFuc3Bvc2UoNSkucygidHJpYW5nbGUiKQ%3D%3D" target="_blank" rel="noopener">Open in Strudel ↗</a></div>
+  <div class="ed"><pre aria-hidden="true">note(&quot;48 51 55 58&quot;).transpose(5).s(&quot;triangle&quot;)
+</pre><textarea id="ex-12-t1s" rows="1" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Strudel code: solution">note(&quot;48 51 55 58&quot;).transpose(5).s(&quot;triangle&quot;)</textarea></div>
+  <div class="strip-wrap scroll"><div class="strip" style="--cycles:1" aria-label="note(&quot;48 51 55 58&quot;).transpose(5).s(&quot;triangle&quot;)"><div class="strip-grid"><span class="cyc" style="left:0.000%;width:100.000%"></span></div><div class="lanes"><div class="lane"><span class="ev tone" style="left:0.000%;width:25.000%" title="53 · 0→0.25"><i>53</i></span><span class="ev tone" style="left:25.000%;width:25.000%" title="56 · 0.25→0.5"><i>56</i></span><span class="ev tone" style="left:50.000%;width:25.000%" title="60 · 0.5→0.75"><i>60</i></span><span class="ev tone" style="left:75.000%;width:25.000%" title="63 · 0.75→1"><i>63</i></span></div></div><div class="ruler"><span style="left:0.000%;width:100.000%">cycle 0</span></div></div></div>
+  <div class="ex-foot"></div>
+</div></div></details>
+  <div class="col stack"><ol class="steps" start="2"><li>Write degrees 0 2 4 2 in D3 dorian. Play the scale in D3 dorian for one cycle and in G3 mixolydian for the next cycle.</li></ol></div>
+  <div class="ex" data-label="your answer">
+  <div class="ex-head"><span class="path">your answer</span>
+    <button class="btn play" type="button"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Play</button>
+    <button class="btn stop" type="button" aria-label="Stop"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg></button>
+    <a class="btn open" href="https://strudel.cc/#bigiMCIpLnNjYWxlKCJEMzpkb3JpYW4iKS5zKCJ0cmlhbmdsZSIpIC8vIHJlcGxhY2UgdGhpcw%3D%3D" target="_blank" rel="noopener">Open in Strudel ↗</a></div>
+  <div class="ed"><pre aria-hidden="true">n(&quot;0&quot;).scale(&quot;D3:dorian&quot;).s(&quot;triangle&quot;) // replace this
+</pre><textarea id="ex-12-t2" rows="1" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Strudel code: your answer">n(&quot;0&quot;).scale(&quot;D3:dorian&quot;).s(&quot;triangle&quot;) // replace this</textarea></div>
+  
+  <div class="ex-foot"></div>
+</div>
+  <details class="sol"><summary>Show a solution</summary><div><div class="ex" data-label="solution">
+  <div class="ex-head"><span class="path">solution</span>
+    <button class="btn play" type="button"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Play</button>
+    <button class="btn stop" type="button" aria-label="Stop"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg></button>
+    <a class="btn open" href="https://strudel.cc/#bigiMCAyIDQgMiIpLnNjYWxlKCI8RDM6ZG9yaWFuIEczOm1peG9seWRpYW4%2BIikucygidHJpYW5nbGUiKQ%3D%3D" target="_blank" rel="noopener">Open in Strudel ↗</a></div>
+  <div class="ed"><pre aria-hidden="true">n(&quot;0 2 4 2&quot;).scale(&quot;&lt;D3:dorian G3:mixolydian&gt;&quot;).s(&quot;triangle&quot;)
+</pre><textarea id="ex-12-t2s" rows="1" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Strudel code: solution">n(&quot;0 2 4 2&quot;).scale(&quot;&lt;D3:dorian G3:mixolydian&gt;&quot;).s(&quot;triangle&quot;)</textarea></div>
+  <div class="strip-wrap scroll"><div class="strip" style="--cycles:2" aria-label="n(&quot;0 2 4 2&quot;).scale(&quot;&lt;D3:dorian G3:mixolydian&gt;&quot;).s(&quot;triangle&quot;)"><div class="strip-grid"><span class="cyc" style="left:0.000%;width:50.000%"></span><span class="cyc" style="left:50.000%;width:50.000%"></span></div><div class="lanes"><div class="lane"><span class="ev tone" style="left:0.000%;width:12.500%" title="D3 · 0→0.25"><i>D3</i></span><span class="ev tone" style="left:12.500%;width:12.500%" title="F3 · 0.25→0.5"><i>F3</i></span><span class="ev tone" style="left:25.000%;width:12.500%" title="A3 · 0.5→0.75"><i>A3</i></span><span class="ev tone" style="left:37.500%;width:12.500%" title="F3 · 0.75→1"><i>F3</i></span><span class="ev tone" style="left:50.000%;width:12.500%" title="G3 · 1→1.25"><i>G3</i></span><span class="ev tone" style="left:62.500%;width:12.500%" title="B3 · 1.25→1.5"><i>B3</i></span><span class="ev tone" style="left:75.000%;width:12.500%" title="D4 · 1.5→1.75"><i>D4</i></span><span class="ev tone" style="left:87.500%;width:12.500%" title="B3 · 1.75→2"><i>B3</i></span></div></div><div class="ruler"><span style="left:0.000%;width:50.000%">cycle 0</span><span style="left:50.000%;width:50.000%">cycle 1</span></div></div></div>
+  <div class="ex-foot"></div>
+</div></div></details>
+  <div class="col stack"><ol class="steps" start="3"><li>Take <code>n("0 1 2 3")</code> in C3 minor. Add a second voice that is always two scale degrees higher. Both voices must play together.</li></ol></div>
+  <div class="ex" data-label="your answer">
+  <div class="ex-head"><span class="path">your answer</span>
+    <button class="btn play" type="button"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Play</button>
+    <button class="btn stop" type="button" aria-label="Stop"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg></button>
+    <a class="btn open" href="https://strudel.cc/#bigiMCAxIDIgMyIpLnNjYWxlKCJDMzptaW5vciIpLnMoInRyaWFuZ2xlIik%3D" target="_blank" rel="noopener">Open in Strudel ↗</a></div>
+  <div class="ed"><pre aria-hidden="true">n(&quot;0 1 2 3&quot;).scale(&quot;C3:minor&quot;).s(&quot;triangle&quot;)
+</pre><textarea id="ex-12-t3" rows="1" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Strudel code: your answer">n(&quot;0 1 2 3&quot;).scale(&quot;C3:minor&quot;).s(&quot;triangle&quot;)</textarea></div>
+  
+  <div class="ex-foot"></div>
+</div>
+  <details class="sol"><summary>Show a solution</summary><div><div class="ex" data-label="solution">
+  <div class="ex-head"><span class="path">solution</span>
+    <button class="btn play" type="button"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Play</button>
+    <button class="btn stop" type="button" aria-label="Stop"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg></button>
+    <a class="btn open" href="https://strudel.cc/#c3RhY2soCiAgbigiMCAxIDIgMyIpLnNjYWxlKCJDMzptaW5vciIpLAogIG4oIjAgMSAyIDMiKS5zY2FsZSgiQzM6bWlub3IiKS5zY2FsZVRyYW5zcG9zZSgyKQopLnMoInRyaWFuZ2xlIik%3D" target="_blank" rel="noopener">Open in Strudel ↗</a></div>
+  <div class="ed"><pre aria-hidden="true">stack(
+  n(&quot;0 1 2 3&quot;).scale(&quot;C3:minor&quot;),
+  n(&quot;0 1 2 3&quot;).scale(&quot;C3:minor&quot;).scaleTranspose(2)
+).s(&quot;triangle&quot;)
+</pre><textarea id="ex-12-t3s" rows="4" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Strudel code: solution">stack(
+  n(&quot;0 1 2 3&quot;).scale(&quot;C3:minor&quot;),
+  n(&quot;0 1 2 3&quot;).scale(&quot;C3:minor&quot;).scaleTranspose(2)
+).s(&quot;triangle&quot;)</textarea></div>
+  <div class="strip-wrap scroll"><div class="strip" style="--cycles:1" aria-label="stack(
+  n(&quot;0 1 2 3&quot;).scale(&quot;C3:minor&quot;),
+  n(&quot;0 1 2 3&quot;).scale(&quot;C3:minor&quot;).scaleTranspose(2)
+).s(&quot;triangle&quot;)"><div class="strip-grid"><span class="cyc" style="left:0.000%;width:100.000%"></span></div><div class="lanes"><div class="lane"><span class="ev tone" style="left:0.000%;width:25.000%" title="C3 · 0→0.25"><i>C3</i></span><span class="ev tone" style="left:25.000%;width:25.000%" title="D3 · 0.25→0.5"><i>D3</i></span><span class="ev tone" style="left:50.000%;width:25.000%" title="Eb3 · 0.5→0.75"><i>Eb3</i></span><span class="ev tone" style="left:75.000%;width:25.000%" title="F3 · 0.75→1"><i>F3</i></span></div><div class="lane"><span class="ev tone" style="left:0.000%;width:25.000%" title="Eb3 · 0→0.25"><i>Eb3</i></span><span class="ev tone" style="left:25.000%;width:25.000%" title="F3 · 0.25→0.5"><i>F3</i></span><span class="ev tone" style="left:50.000%;width:25.000%" title="G3 · 0.5→0.75"><i>G3</i></span><span class="ev tone" style="left:75.000%;width:25.000%" title="Ab3 · 0.75→1"><i>Ab3</i></span></div></div><div class="ruler"><span style="left:0.000%;width:100.000%">cycle 0</span></div></div></div>
+  <div class="ex-foot"></div>
+</div></div></details>
+
+  <div class="recall">
+    <h3>Explain it back</h3>
+    <p>Answer in one or two sentences each. Send your answers in the chat.</p>
+    <ol class="steps">
+      <li>Why does <code>note("c3").add(12)</code> not change the pitch, and what are two fixes?</li>
+      <li>What is the difference between <code>.transpose(2)</code> and <code>.scaleTranspose(2)</code> in C major?</li>
+      <li>Why must <code>.add(n(…))</code> come before <code>.scale()</code>?</li>
+    </ol>
+  </div>
+</section>
+
+<section id="cheat">
+  <span class="eyebrow">Summary</span>
+  <h2>Cheat sheet</h2>
+  <div class="tablebox col">
+    <table class="cheat">
+      <thead><tr><th>Write</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>note("eb3")</code></td><td>Absolute pitch by name. No octave means octave 3.</td></tr>
+        <tr><td><code>note("51")</code> · <code>note("60.5")</code></td><td>Absolute pitch as a MIDI number. Decimals give microtones.</td></tr>
+        <tr><td><code>.transpose(n)</code></td><td>Move by n semitones. Also takes intervals ("3M") and patterns.</td></tr>
+        <tr><td><code>.add(note(12))</code></td><td>Add to the note field. Names become numbers.</td></tr>
+        <tr><td><code>n("0 2 4").scale("C3:minor")</code></td><td>Degrees from 0 in a scale. Negative degrees go below the root.</td></tr>
+        <tr><td><code>"C3:minor:pentatonic"</code></td><td>Multi-word scale names use colons, never spaces.</td></tr>
+        <tr><td><code>.scale("&lt;C3:minor F3:dorian&gt;")</code></td><td>Change the scale per cycle.</td></tr>
+        <tr><td><code>.scaleTranspose(n)</code></td><td>Move by n scale degrees. Stays in the scale.</td></tr>
+        <tr><td><code>n("0 2".add(7))</code></td><td>Arithmetic on the plain number pattern, before the control.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer class="lesson-foot">
+  <button class="btn" type="button" id="mark-done" data-lesson="strudel-12-notes-and-scales">Mark this lesson as done</button>
+  <div class="nav"><a class="btn" href="strudel-11-synth-voices.html">Previous: Synth Voices</a><a class="btn play" href="strudel-13-chords-and-voicings.html">Next: Chords and Voicings</a></div>
+</footer>
+</main>
+</div>
+<div class="engine" id="engine" data-state="idle" role="status" aria-live="polite"><span class="dot"></span><span class="msg" id="engine-msg">Loading the Strudel engine…</span><button class="btn" type="button" id="stop-all"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8"/></svg>Stop</button></div>
+<script>window.COURSE_KIT = "kit/";
+window.addEventListener('message', function (e) { var d = e.data; if (e.origin !== location.origin && (d === 'strudel-stop' || (d && typeof d === 'object' && 'dough' in d))) e.stopImmediatePropagation(); }, true);
+(function () {
+  var W = window.AudioWorklet; if (!W || !W.prototype || !W.prototype.addModule) return;
+  var orig = W.prototype.addModule, MAP = {"21508:bmVyYXRvciIsVHQpfSkoKTsK":"w0.js","1436:ZWNvcmRlciIsbil9KSgpOwo=":"w1.js","56148:TW9kdWxlIn0pLFJ9KHt9KTsK":"w2.js","20144:b2Nlc3NvciIsYXQpfSkoKTsK":"w3.js"}, BASE = "worklets/", P = 'data:text/javascript;base64,';
+  W.prototype.addModule = function (url, opts) {
+    var self = this, s = String(url);
+    if (s.indexOf(P) !== 0) return orig.call(this, url, opts);
+    var b64 = s.slice(P.length), tries = [], f = Object.prototype.hasOwnProperty.call(MAP, b64.length + ':' + b64.slice(-24)) ? MAP[b64.length + ':' + b64.slice(-24)] : null;
+    if (f) tries.push(function () { return orig.call(self, new URL(BASE + f, location.href).href, opts); });
+    tries.push(function () { var bin = atob(b64), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return orig.call(self, URL.createObjectURL(new Blob([u], { type: 'text/javascript' })), opts); });
+    tries.push(function () { return orig.call(self, url, opts); });
+    var k = 0;
+    return (function next(err) { if (k >= tries.length) return Promise.reject(err); var t = tries[k++]; var r; try { r = t(); } catch (e) { return next(e); } return Promise.resolve(r).catch(next); })();
+  };
+})();</script>
+<script src="https://unpkg.com/@strudel/web@1.3.0/dist/index.js" integrity="sha384-Be7toEZy01lox8utUZEOBM2nCd1jVX8R9A3YwfZ7j5kBTv/MKy+LlCbTWqE97W8x" crossorigin="anonymous"></script>
+<script>
+// Shared by gen.mjs (Node, static diagrams) and the page (live pattern scope).
+// Keep it dependency-free: the page inlines this source verbatim.
+const DRUMS = ['bd', 'sd', 'hh', 'oh', 'cp', 'rim', 'lt', 'mt', 'ht', 'cr'];
+function esc(t) {
+  return String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+}
+function hapLabel(v) {
+  if (v === null || typeof v !== 'object') return { label: String(v), cls: 'tone' };
+  let label;
+  if (v.note !== undefined) label = String(v.note);
+  else if (v.s !== undefined && v.n !== undefined) label = v.s + ':' + v.n;
+  else if (v.s !== undefined) label = String(v.s);
+  else if (v.n !== undefined) label = String(v.n);
+  else label = Object.values(v).join(' ');
+  const cls = v.s !== undefined && DRUMS.includes(v.s) ? 's-' + v.s : 'tone';
+  return { label, cls, pan: v.pan };
+}
+function hapsToEvents(haps) {
+  return haps
+    .filter((h) => h.whole && (!h.hasOnset || h.hasOnset()))
+    .map((h) => ({ b: h.whole.begin.valueOf(), e: h.whole.end.valueOf(), ...hapLabel(h.value) }))
+    .sort((x, y) => x.b - y.b || x.e - y.e);
+}
+function renderStrip(events, cycles, opts = {}) {
+  const lanes = [];
+  for (const ev of events) {
+    let lane = lanes.find((l) => l[l.length - 1].e <= ev.b + 1e-9);
+    if (!lane) lanes.push((lane = []));
+    lane.push(ev);
+  }
+  const pct = (x) => ((x / cycles) * 100).toFixed(3) + '%';
+  let html = `<div class="strip" style="--cycles:${cycles}"${opts.label ? ` aria-label="${esc(opts.label)}"` : ''}>`;
+  html += '<div class="strip-grid">';
+  for (let c = 0; c < cycles; c++) html += `<span class="cyc" style="left:${pct(c)};width:${pct(1)}"></span>`;
+  html += '</div><div class="lanes">';
+  for (const lane of lanes.length ? lanes : [[]]) {
+    html += '<div class="lane">';
+    for (const ev of lane) {
+      const pan = ev.pan === 0 ? ' pan-l' : ev.pan === 1 ? ' pan-r' : '';
+      html += `<span class="ev ${ev.cls}${pan}" style="left:${pct(ev.b)};width:${pct(ev.e - ev.b)}" title="${esc(ev.label)} · ${+ev.b.toFixed(3)}→${+ev.e.toFixed(3)}"><i>${esc(ev.label)}</i></span>`;
+    }
+    html += '</div>';
+  }
+  html += '</div><div class="ruler">';
+  for (let c = 0; c < cycles; c++) html += `<span style="left:${pct(c)};width:${pct(1)}">cycle ${c}</span>`;
+  html += '</div></div>';
+  return html;
+}
+
+
+(function () {
+  // window.COURSE_KIT is set by the page: the bundled public-domain uzu-drumkit folder.
+  const KIT = new URL(window.COURSE_KIT || 'kit/', location.href).href;
+  const MACHINES = 'https://raw.githubusercontent.com/felixroos/dough-samples/main/tidal-drum-machines.json';
+  const engineEl = document.getElementById('engine');
+  const msgEl = document.getElementById('engine-msg');
+  let mode = 'loading';
+  let banks = false;
+  let current = null;
+  let initP = null;
+  function status(state, msg) { engineEl.dataset.state = state; msgEl.textContent = msg; }
+  function idleMsg() {
+    const b = banks ? ' Drum-machine banks are loaded.' : ' Drum-machine banks (.bank) are not available here. Use Open in Strudel for them.';
+    if (mode === 'samples') status('ready', 'Ready. The drum kit is loaded.' + b);
+    else if (mode === 'standin') status('standin', 'Ready. The drum kit did not load. You hear synth stand-ins. Use Open in Strudel for the real kit.');
+    document.documentElement.dataset.banks = banks ? 'yes' : 'no';
+  }
+  function withTimeout(p, ms) { return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]); }
+
+  // Synth stand-ins: same names as the samples, built from Strudel's own synth voices.
+  function registerStandIns() {
+    const S = window.strudel;
+    const wrap = (src, extra) => (t, v, onended) => S.getSound(src).onTrigger(t, Object.assign({}, v, extra(v)), onended);
+    const kit = {
+      bd: wrap('sbd', () => ({})),
+      sd: wrap('pink', (v) => ({ attack: .001, decay: v.decay ?? .14, sustain: 0, gain: (v.gain ?? 1) * 1.6 })),
+      cp: wrap('white', (v) => ({ attack: .001, decay: v.decay ?? .07, sustain: 0, hpf: 900, gain: (v.gain ?? 1) * 1.2 })),
+      hh: wrap('white', (v) => ({ attack: .001, decay: v.decay ?? .035, sustain: 0, hpf: 6000, gain: (v.gain ?? 1) * .8 })),
+      oh: wrap('white', (v) => ({ attack: .001, decay: v.decay ?? .25, sustain: 0, hpf: 5000, gain: (v.gain ?? 1) * .7 })),
+    };
+    for (const [name, fn] of Object.entries(kit)) {
+      for (const prefix of ['']) {
+        S.registerSound((prefix + name).toLowerCase(), fn, { type: 'synth' });
+        S.registerSound(prefix + name, fn, { type: 'synth' });
+      }
+    }
+  }
+
+  function boot() {
+    if (initP) return initP;
+    if (!window.initStrudel || !window.strudel) {
+      status('error', 'The Strudel engine did not load. Use Open in Strudel on any example.');
+      initP = Promise.reject(new Error('no engine'));
+      initP.catch(() => {});
+      return initP;
+    }
+    status('loading', 'Loading the engine and the drum samples…');
+    initP = window.initStrudel({
+      prebake: async () => {
+        // Banks are optional and online only. They must not block the kit.
+        const bankP = withTimeout(window.strudel.samples(MACHINES), 8000).then(() => { banks = true; }, () => { banks = false; });
+        try {
+          const json = await withTimeout(fetch(KIT + 'strudel.json').then((r) => r.json()), 8000);
+          delete json._base;
+          await window.strudel.samples(json, KIT);
+          if (!window.strudel.getSound('bd')) throw new Error('kit missing');
+          mode = 'samples';
+        } catch (e) {
+          registerStandIns();
+          mode = 'standin';
+        }
+        await bankP;
+      },
+      onEvalError: (err) => { if (current) current.foot.textContent = String(err && err.message || err); },
+    }).then((r) => { idleMsg(); return r; });
+    return initP;
+  }
+
+  async function play(ex) {
+    try { window.strudel && window.strudel.getAudioContext().resume(); } catch (e) {}
+    try { await boot(); } catch (e) { return; }
+    // Wait for the effect worklets (distort, crush, …). They load after the first mouse press.
+    // Without this, the first event of a worklet effect fails. The timeout covers keyboard-only use.
+    try { await withTimeout(window.strudel.initAudioOnFirstClick(), 2000); } catch (e) {}
+    if (current && current !== ex) current.el.classList.remove('playing');
+    current = ex;
+    ex.foot.textContent = '';
+    try {
+      await window.strudel.evaluate(ex.ta.value);
+      if (ex.foot.textContent) { const err = ex.foot.textContent; stop(); ex.foot.textContent = err; return; }
+      ex.el.classList.add('playing');
+      status('playing', 'Playing: ' + ex.label + '. Press Ctrl+. or Stop to stop.');
+    } catch (e) { ex.foot.textContent = String(e && e.message || e); }
+  }
+  function stop() {
+    try { window.strudel && window.strudel.hush(); } catch (e) {}
+    if (current) current.el.classList.remove('playing');
+    current = null;
+    idleMsg();
+  }
+  document.getElementById('stop-all').addEventListener('click', stop);
+
+  // Tiny highlighter: strings, labels, functions, numbers, comments.
+  function hl(src) {
+    const esc = (t) => t.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+    const re = /(\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?|`[^`]*`?)|(^\s*_?\$:|^\s*\w+:(?=\s))|(\b\d*\.?\d+\b)|(\b[a-zA-Z_]\w*(?=\())/gm;
+    let out = '', last = 0, m;
+    while ((m = re.exec(src))) {
+      out += esc(src.slice(last, m.index));
+      const cls = m[1] ? 'tk-c' : m[2] ? 'tk-s' : m[3] ? 'tk-l' : m[4] ? 'tk-n' : 'tk-f';
+      out += '<span class="' + cls + '">' + esc(m[0]) + '</span>';
+      last = re.lastIndex;
+    }
+    return out + esc(src.slice(last)) + '\n';
+  }
+  function b64(code) { const bytes = new TextEncoder().encode(code); let s = ''; bytes.forEach((b) => (s += String.fromCharCode(b))); return encodeURIComponent(btoa(s)); }
+
+  document.querySelectorAll('.ex[data-label]').forEach((el) => {
+    const ta = el.querySelector('textarea');
+    const pre = el.querySelector('pre');
+    const open = el.querySelector('a.open');
+    const ex = { el, ta, label: el.dataset.label, foot: el.querySelector('.ex-foot') };
+    const sync = () => {
+      pre.innerHTML = hl(ta.value);
+      ta.style.height = 'auto';
+      ta.style.height = ta.scrollHeight + 'px';
+      open.href = 'https://strudel.cc/#' + b64(ta.value);
+    };
+    ta.addEventListener('input', sync);
+    ta.addEventListener('scroll', () => { pre.scrollLeft = ta.scrollLeft; });
+    ta.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); play(ex); }
+      else if ((e.ctrlKey || e.metaKey) && e.key === '.') { e.preventDefault(); stop(); }
+      else if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); document.execCommand('insertText', false, '  '); }
+    });
+    el.querySelector('.play').addEventListener('click', () => play(ex));
+    el.querySelector('.stop').addEventListener('click', stop);
+    sync();
+  });
+  document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === '.') { e.preventDefault(); stop(); } });
+
+  // Quizzes: a right answer locks the card. A wrong answer stays marked.
+  document.querySelectorAll('.quiz').forEach((q) => {
+    const fb = q.querySelector('.fb');
+    q.querySelectorAll('.opt').forEach((o) => o.addEventListener('click', () => {
+      if (q.dataset.done) return;
+      if (o.dataset.right === '1') {
+        o.classList.add('right'); q.dataset.done = '1';
+        fb.innerHTML = '<b style="color:var(--ok)">Correct.</b> ' + q.dataset.fb;
+        q.querySelectorAll('.opt').forEach((x) => (x.disabled = true));
+      } else {
+        o.classList.add('wrong');
+        fb.innerHTML = '<b style="color:var(--bad)">No.</b> That strip is <code>' + o.dataset.code.replace(/</g, '&lt;') + '</code>.';
+      }
+    }));
+  });
+
+  // Pattern scopes: live diagrams from the real parser. Markup comes from <x-scope> in gen.mjs.
+  // data-fn is the control that wraps the input: s, note, or n.
+  const scopes = [];
+  document.querySelectorAll('.pscope').forEach((el) => {
+    const inp = el.querySelector('input'), out = el.querySelector('.strip-wrap'), err = el.querySelector('.ex-foot'), cyc = el.querySelector('select');
+    const fn = el.dataset.fn || 's';
+    const scale = el.dataset.scale; // optional, e.g. C3:minor (only for fn = n)
+    const code = () => fn + '("' + inp.value.replace(/"/g, '') + '")' + (scale ? '.scale("' + scale + '")' : '') + (fn === 's' ? '' : '.s("triangle")');
+    const draw = () => {
+      if (!window.strudel || !window.strudel.evaluate) return;
+      try {
+        const n = +cyc.value;
+        let pat = window.strudel[fn](window.strudel.mini(inp.value));
+        if (scale) pat = pat.scale(scale);
+        out.innerHTML = renderStrip(hapsToEvents(pat.queryArc(0, n)), n);
+        err.textContent = '';
+      } catch (e) { err.textContent = 'Parse error: ' + (e.message || e); }
+    };
+    const ex = { el, ta: { get value() { return code(); } }, label: 'pattern scope', foot: err };
+    inp.addEventListener('input', draw);
+    cyc.addEventListener('change', draw);
+    el.querySelector('.play').addEventListener('click', () => play(ex));
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); play(ex); } });
+    scopes.push(draw);
+  });
+
+  // Text quizzes (x-mcq): same lock-in rule as the diagram quizzes.
+  document.querySelectorAll('.mcq').forEach((q) => {
+    const fb = q.querySelector('.fb');
+    q.querySelectorAll('.opt').forEach((o) => o.addEventListener('click', () => {
+      if (q.dataset.done) return;
+      if (o.dataset.right === '1') {
+        o.classList.add('right'); q.dataset.done = '1';
+        fb.innerHTML = '<b style="color:var(--ok)">Correct.</b> ' + q.dataset.fb;
+        q.querySelectorAll('.opt').forEach((x) => (x.disabled = true));
+      } else {
+        o.classList.add('wrong');
+        fb.innerHTML = '<b style="color:var(--bad)">No.</b> ' + (o.dataset.why || 'Try again.');
+      }
+    }));
+  });
+
+  // Per-viewer progress (browser storage only; a convenience, never required).
+  const doneBtn = document.getElementById('mark-done');
+  const KEY = 'strudel-course-done';
+  const readDone = () => {
+    try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []; } catch (e) { return []; }
+  };
+  const writeDone = (a) => { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} };
+  function paintDone() {
+    const done = readDone();
+    document.querySelectorAll('[data-lesson]').forEach((a) => a.classList.toggle('done', done.includes(a.dataset.lesson)));
+    if (doneBtn) doneBtn.textContent = done.includes(doneBtn.dataset.lesson) ? 'Done ✓ (click to undo)' : 'Mark this lesson as done';
+  }
+  if (doneBtn) doneBtn.addEventListener('click', () => {
+    const d = readDone(), id = doneBtn.dataset.lesson;
+    writeDone(d.includes(id) ? d.filter((x) => x !== id) : d.concat(id));
+    paintDone();
+  });
+  paintDone();
+  const side = document.querySelector('.side details');
+  if (side && matchMedia('(min-width: 1180px)').matches) side.open = true;
+
+  // Shared with page scripts (Training Grounds, Practice).
+  window.course = { play, stop, boot, onReady: (fn) => boot().then(fn, () => {}) };
+  boot().then(() => scopes.forEach((d) => d())).catch(() => {});
+})();
+
+</script>

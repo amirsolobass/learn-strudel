@@ -1,0 +1,284 @@
+<!--lesson
+{
+  "lede": "Every time two patterns meet, Strudel must decide whose events survive. This lesson makes that decision visible. Then you control it with <code>struct</code>, <code>mask</code>, <code>set</code>, and arithmetic.",
+  "objectives": [
+    "Predict which pattern gives the events when two patterns combine.",
+    "Give a value pattern a new rhythm with <code>struct</code>, and remove events with <code>mask</code>.",
+    "Merge controls with <code>set</code> and <code>keep</code>.",
+    "Add, subtract, multiply, and divide patterns with <code>.in</code>, <code>.out</code>, <code>.mix</code>, and <code>.squeeze</code>.",
+    "Find and fix the two silent arithmetic traps: arithmetic on the wrong control, and arithmetic after <code>.scale</code>."
+  ],
+  "builds_on": [7, 12],
+  "recall": "When two patterns combine, the result takes its events from one side. The default (.in) is the left side. .out takes the events of the right side, .mix keeps the events of both where they overlap, and .squeeze fits the whole right pattern into each left event. struct gives values a new rhythm (x or 1 = event, ~ or 0 = no event). mask removes events but keeps the original rhythm. set overwrites controls; keep adds only new controls. Do arithmetic on raw values inside the control, n(\"0 2\".add(\"<0 7>\")), or with a matching control, .add(n(7)). Arithmetic on a different control does nothing. Arithmetic on n after .scale does nothing too."
+}
+-->
+
+<section id="who-wins">
+  <span class="eyebrow">1 · The rule</span>
+  <h2>Two patterns meet, and one of them gives the events</h2>
+  <div class="col stack">
+    <p>The primer showed one case of this rule. <code>note("c3 e3").s("&lt;sawtooth square&gt;")</code> takes its events from <code>note</code>. Now look at the rule in general.</p>
+    <p>Each operation that combines two patterns has a structure. The structure says which side gives the events. The other side only gives values. Strudel reads each value at the start of an event.</p>
+  </div>
+  <figure class="stack">
+    <div class="ops">
+      <div class="op"><div class="sym" style="font-size:.9rem">left</div><div class="what"><code>n("0 2 4")</code><span>3 events per cycle.</span></div><div class="scroll"><x-strip cycles="1">n("0 2 4")</x-strip></div></div>
+      <div class="op"><div class="sym" style="font-size:.9rem">right</div><div class="what"><code>"0 7"</code><span>2 events per cycle.</span></div><div class="scroll"><x-strip cycles="1">n("0 7")</x-strip></div></div>
+      <div class="op"><div class="sym" style="font-size:.9rem">.in</div><div class="what"><code>"0 2 4".add.in("0 7")</code><span>Events from the left. This is the default: <code>.add</code> is <code>.add.in</code>.</span></div><div class="scroll"><x-strip cycles="1">n("0 2 4".add.in("0 7"))</x-strip></div></div>
+      <div class="op"><div class="sym" style="font-size:.9rem">.out</div><div class="what"><code>"0 2 4".add.out("0 7")</code><span>Events from the right. Each one reads the left value at its start.</span></div><div class="scroll"><x-strip cycles="1">n("0 2 4".add.out("0 7"))</x-strip></div></div>
+      <div class="op"><div class="sym" style="font-size:.9rem">.mix</div><div class="what"><code>"0 2 4".add.mix("0 7")</code><span>Events from both sides. An event starts wherever either side starts an event.</span></div><div class="scroll"><x-strip cycles="1">n("0 2 4".add.mix("0 7"))</x-strip></div></div>
+      <div class="op"><div class="sym" style="font-size:.9rem">.squeeze</div><div class="what"><code>"0 2 4".add.squeeze("0 7")</code><span>The whole right pattern plays inside each left event.</span></div><div class="scroll"><x-strip cycles="1">n("0 2 4".add.squeeze("0 7"))</x-strip></div></div>
+    </div>
+    <figcaption>Look at the third event of the <code>.in</code> row. Its value is 11, not 4. At 0.667 the right pattern is in its second half, so Strudel adds 7. The left side keeps its rhythm but takes whatever value is active on the right.</figcaption>
+  </figure>
+  <div class="tablebox col">
+    <table class="cheat">
+      <thead><tr><th>Variant</th><th>Events come from</th><th>Use it to</th></tr></thead>
+      <tbody>
+        <tr><td><code>.in</code> (default)</td><td>the left pattern</td><td>change values but keep your rhythm</td></tr>
+        <tr><td><code>.out</code></td><td>the right pattern</td><td>let the argument pattern set the rhythm</td></tr>
+        <tr><td><code>.mix</code></td><td>both patterns</td><td>combine two rhythms into one</td></tr>
+        <tr><td><code>.squeeze</code></td><td>each left event, divided by the right pattern</td><td>play a short motif on every note</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <x-play name="variants" label="change .in to .out, .mix, .squeeze" strip="1">n("0 2 4".add.in("0 7")).scale("C3:minor")
+  .s("sawtooth").lpf(1400).decay(.2).sustain(0)</x-play>
+</section>
+
+<section id="struct">
+  <span class="eyebrow">2 · struct</span>
+  <h2>Give values a new rhythm</h2>
+  <div class="col stack">
+    <p><code>.struct(pattern)</code> throws away the old rhythm. The new rhythm comes from the argument. In the argument, <code>x</code> or <code>1</code> makes an event, and <code>~</code> or <code>0</code> makes a gap. Each new event reads the old value that is active at its start.</p>
+  </div>
+  <figure class="stack">
+    <div class="ops">
+      <div class="op"><div class="sym" style="font-size:.9rem">values</div><div class="what"><code>note("c3 e3 g3")</code><span>Three values, three equal events.</span></div><div class="scroll"><x-strip cycles="1">note("c3 e3 g3")</x-strip></div></div>
+      <div class="op"><div class="sym" style="font-size:.9rem">x*8</div><div class="what"><code>.struct("x*8")</code><span>Eight events. Each reads the note that is active at its start.</span></div><div class="scroll"><x-strip cycles="1">note("c3 e3 g3").struct("x*8")</x-strip></div></div>
+      <div class="op"><div class="sym" style="font-size:.9rem">x(3,8)</div><div class="what"><code>.struct("x(3,8)")</code><span>Any mini-notation works, Euclid too.</span></div><div class="scroll"><x-strip cycles="1">note("c3 e3 g3").struct("x(3,8)")</x-strip></div></div>
+      <div class="op"><div class="sym" style="font-size:.9rem">1 0 1 1</div><div class="what"><code>.struct("1 0 1 1")</code><span>Numbers work as on and off. The steps are quarters now, so the events are longer.</span></div><div class="scroll"><x-strip cycles="1">note("c3 e3 g3").struct("1 0 1 1")</x-strip></div></div>
+    </div>
+    <figcaption>The values do not repeat in order. With <code>x(3,8)</code> the hits land on c3, e3, and g3 only because each hit falls in a different third of the cycle.</figcaption>
+  </figure>
+  <div class="warn"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg><div>Do not write <code>true</code> and <code>false</code> as words in a <code>struct</code> string. The word <code>false</code> is a non-empty string, so Strudel treats it as on. Use <code>1</code> and <code>0</code>, or <code>x</code> and <code>~</code>.</div></div>
+  <x-play name="struct" label="a riff with a borrowed rhythm" strip="2">n("0 3 5 7").scale("C2:minor")
+  .struct("x(5,8,<0 2>)")
+  .s("sawtooth").lpf(900).decay(.15).sustain(0)</x-play>
+  <div class="col"><p class="muted">The rotation <code>&lt;0 2&gt;</code> changes each cycle. The values stay the same, so the riff seems to move against the bar.</p></div>
+</section>
+
+<section id="mask">
+  <span class="eyebrow">3 · mask</span>
+  <h2>Remove events, keep the rhythm</h2>
+  <div class="col stack">
+    <p><code>.mask(pattern)</code> keeps the events of the original pattern. It removes each event that starts in a <code>0</code> or <code>~</code> section of the mask. It never makes new events. Compare it with <code>struct</code>, which makes new events from the argument.</p>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="eyebrow">struct("1 0")</span>
+      <div class="diagram scroll"><x-strip cycles="1">s("hh*4").struct("1 0")</x-strip></div>
+      <p class="muted" style="font-size:.9rem">One new event, half a cycle long. The four hats are gone.</p>
+    </div>
+    <div class="panel">
+      <span class="eyebrow">mask("1 0")</span>
+      <div class="diagram scroll"><x-strip cycles="1">s("hh*4").mask("1 0")</x-strip></div>
+      <p class="muted" style="font-size:.9rem">The first two hats stay. The rhythm inside the kept half does not change.</p>
+    </div>
+  </div>
+  <div class="col"><p>A mask is a pattern too. Use alternation to build breaks. This mask removes the second half of every second cycle:</p></div>
+  <div class="diagram scroll"><x-strip cycles="2">s("hh*8").mask("<1 [1 0]>")</x-strip></div>
+  <x-play name="mask" label="a break every fourth bar" strip="4">s("hh*8, bd*2").mask("<1 1 1 [1 0]>")</x-play>
+  <p class="rule col">Use mask to switch parts of a pattern on and off. Use struct to give a pattern a different rhythm.</p>
+</section>
+
+<section id="set-keep">
+  <span class="eyebrow">4 · set and keep</span>
+  <h2>Merge controls from another pattern</h2>
+  <div class="col stack">
+    <p>A chained control such as <code>.s("bd sd")</code> merges one control into the events. <code>.set(pattern)</code> does the same with any control pattern. If both sides have the same control, <code>set</code> takes the new value. <code>keep</code> keeps the old value and adds only controls that are new.</p>
+  </div>
+  <div class="tablebox col">
+    <table>
+      <thead><tr><th>Code</th><th>Result for each event</th></tr></thead>
+      <tbody>
+        <tr><td><code>s("bd sd").gain(.8).set(gain(.2))</code></td><td><code>gain</code> is 0.2 (overwritten)</td></tr>
+        <tr><td><code>s("bd sd").gain(.8).keep(gain(.2))</code></td><td><code>gain</code> stays 0.8</td></tr>
+        <tr><td><code>s("bd sd").gain(.8).keep(n(3))</code></td><td><code>gain</code> 0.8, and <code>n</code> 3 is added</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="col"><p><code>set</code> has the same structure variants as arithmetic. <code>.set.squeeze</code> plays the whole control pattern inside each event:</p></div>
+  <div class="pair">
+    <div class="panel"><span class="eyebrow">set (in)</span><div class="diagram scroll"><x-strip cycles="1">note("c2 eb2").set(s("sawtooth square"))</x-strip></div></div>
+    <div class="panel"><span class="eyebrow">set.squeeze</span><div class="diagram scroll"><x-strip cycles="1">note("c2 eb2").set.squeeze(s("sawtooth square"))</x-strip></div></div>
+  </div>
+  <x-play name="set" label="squeeze two timbres into each note">note("c2 eb2").set.squeeze(s("sawtooth square"))
+  .lpf(1200).decay(.12).sustain(0)</x-play>
+  <div class="col"><p class="muted">The structure variants exist for arithmetic, <code>set</code>, and <code>keep</code>. They do not exist for single controls. <code>.s.out("bd sd")</code> is an error. Write <code>.set.out(s("bd sd"))</code>.</p></div>
+</section>
+
+<section id="arithmetic">
+  <span class="eyebrow">5 · Arithmetic</span>
+  <h2>add, sub, mul, div, and where to put them</h2>
+  <div class="col stack">
+    <p>The four functions <code>add</code>, <code>sub</code>, <code>mul</code>, and <code>div</code> work on numbers and on note names. You can apply them in two places:</p>
+    <ol class="steps">
+      <li>On a raw value pattern, inside the control: <code>n("0 2".add("&lt;0 7&gt;"))</code>.</li>
+      <li>On a control pattern, with the same control as the argument: <code>n("0 2").add(n("&lt;0 7&gt;"))</code>.</li>
+    </ol>
+    <p>Both forms give the same events. The mistakes happen when you mix the two forms. <a href="strudel-07-how-strudel-reads-code.html">Lesson 7</a> showed the first trap. This section explains why it happens and adds a second one.</p>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>Raw number on a control</span>
+      <x-play name="trap1" label="no transposition, no error">note("c3 e3 g3").add(12)
+  .s("sawtooth").decay(.2).sustain(0)</x-play>
+      <p class="muted" style="font-size:.9rem">The pattern holds objects like <code>{note: "c3"}</code>. Strudel cannot add 12 to an object. It writes a warning to the browser console and plays the notes unchanged.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>Inside, or with a matching control</span>
+      <x-play name="fix1" label="one octave up">note("c3 e3 g3".add(12))
+  .s("sawtooth").decay(.2).sustain(0)
+// also correct: note("c3 e3 g3").add(note(12))</x-play>
+      <p class="muted" style="font-size:.9rem">Inside the control, the values are plain notes. Strudel converts the note names to MIDI numbers and adds 12.</p>
+    </div>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>Degrees after scale</span>
+      <x-play name="trap2" label="no change, no warning">n("0 2 4").scale("C3:minor").add(n(7))
+  .s("triangle")</x-play>
+      <p class="muted" style="font-size:.9rem"><code>.scale</code> already turned each degree into a <code>note</code>. Adding to <code>n</code> now changes a value that nothing reads. There is not even a warning.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>Degrees before scale</span>
+      <x-play name="fix2" label="up seven degrees" strip="1">n("0 2 4").add(n(7)).scale("C3:minor")
+  .s("triangle")</x-play>
+      <p class="muted" style="font-size:.9rem">Do degree arithmetic before <code>.scale</code>. After <code>.scale</code>, use semitones: <code>.add(note(12))</code> or <code>.transpose(12)</code>.</p>
+    </div>
+  </div>
+  <p class="rule col">Arithmetic on n goes before .scale. Arithmetic on a control needs the same control as the argument.</p>
+  <div class="col stack">
+    <h3>mul and div on controls</h3>
+    <p><code>mul</code> scales a value that already exists. Use it to shape gain without losing the base level:</p>
+  </div>
+  <div class="diagram scroll"><x-vlane cycles="1" key="gain" min="0" max="1">s("hh*16").gain(.8).mul(gain(sine))</x-vlane></div>
+  <x-play name="mul" label="gain shaped by a sine">s("hh*16").gain(.8).mul(gain(sine))</x-play>
+</section>
+
+<section id="signal-structure">
+  <span class="eyebrow">6 · Structure and signals</span>
+  <h2>The order of the operands matters</h2>
+  <div class="col stack">
+    <p>A signal such as <code>sine</code> has no events. Lesson 18 covers signals in full. Here, only one point matters: arithmetic with a signal also follows the structure rule.</p>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="eyebrow">".8".mul(sine)</span>
+      <div class="diagram scroll"><x-vlane cycles="1" key="gain" min="0" max="1">s("hh*8").gain(".8".mul(sine))</x-vlane></div>
+      <p class="muted" style="font-size:.9rem">The left side <code>".8"</code> has one event per cycle. The sine is read once, at the start of the cycle. All hats get 0.4.</p>
+    </div>
+    <div class="panel">
+      <span class="eyebrow">sine.mul(.8)</span>
+      <div class="diagram scroll"><x-vlane cycles="1" key="gain" min="0" max="1">s("hh*8").gain(sine.mul(.8))</x-vlane></div>
+      <p class="muted" style="font-size:.9rem">The left side is the signal. The result stays continuous. Each hat reads its own value.</p>
+    </div>
+  </div>
+</section>
+
+<section id="groove">
+  <span class="eyebrow">7 · Complete example</span>
+  <h2>A groove built from borrowed structure</h2>
+  <div class="col"><p>Every part uses one idea from this lesson. The comments name the section.</p></div>
+  <x-play name="groove" label="strudel.cc · full editor contents">setcpm(118/4)
+
+// kick: rhythm from struct, rotation changes each cycle (2)
+$: s("bd").struct("x(3,8,<0 2>)")
+// hats: a break in every fourth cycle (3)
+$: s("hh*16").mask("<1 1 1 [1 0]>").gain(.6).mul(gain(sine.range(.4, 1)))
+$: s("cp").struct("~ x ~ x")
+
+// bass: degree arithmetic before .scale (5)
+$: n("0 0 [3 0] 5".add("<0 0 -2 -3>")).scale("C2:minor")
+  .s("sawtooth").lpf(700).lpq(6).decay(.14).sustain(0)
+
+// lead: a motif squeezed into each note (1)
+$: n("<0 2 4 3>".add.squeeze("0 [2 4]")).scale("C4:minor")
+  .s("triangle").gain(.35).delay(.3)</x-play>
+</section>
+
+<section id="practice">
+  <span class="eyebrow">Practice</span>
+  <h2>Check yourself</h2>
+  <x-quiz answer="2" fb="squeeze plays all three right values inside each left event: 0+0, 0+1, 0+2, then 2+0, 2+1, 2+2.">
+    <q>n("0 2".add.squeeze("0 1 2"))</q>
+    <o>n("0 2".add.in("0 1 2"))</o>
+    <o>n("0 2".add.out("0 1 2"))</o>
+    <o>n("0 2".add.squeeze("0 1 2"))</o>
+  </x-quiz>
+  <x-quiz answer="1" fb="struct makes one new event from the 1. The 0 makes a gap. The four original hats are gone.">
+    <q>s("hh*4").struct("1 0")</q>
+    <o>s("hh*4").mask("1 0")</o>
+    <o>s("hh*4").struct("1 0")</o>
+    <o>s("hh*2")</o>
+  </x-quiz>
+  <x-mcq answer="2" fb="The pattern holds note objects. A raw 12 cannot be added to an object, so Strudel warns in the console and changes nothing.">
+    <q>You write <code>note("c3 e3").add(12)</code>. What do you hear?</q>
+    <o why="Only a matching control or arithmetic inside note() transposes.">The notes, one octave higher.</o>
+    <o why="A warning is not an error. The pattern still plays.">Nothing. The editor shows an error.</o>
+    <o>The original notes. A warning appears in the browser console.</o>
+  </x-mcq>
+  <x-mcq answer="0" fb="After .scale the events have a note value. Changing n afterwards has no effect. Add degrees before .scale.">
+    <q>Why does <code>n("0 2").scale("C3:minor").add(n(7))</code> play the original notes?</q>
+    <o><code>.scale</code> already converted n to a note, so the change to n is never read.</o>
+    <o why="add(n(7)) is the correct control-to-control form.">You must write <code>.add(7)</code> instead.</o>
+    <o why="Scales accept any integer degree.">Degree 7 is outside the scale.</o>
+  </x-mcq>
+
+  <div class="col stack" style="margin-top:12px"><h3>Write it yourself</h3><ol class="steps"><li>Play these four notes in the rhythm <code>x(5,8)</code>. Do not change the note string.</li></ol></div>
+  <x-play name="t1" label="your answer">note("c3 eb3 g3 bb3").s("sawtooth").decay(.15).sustain(0)</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t1s" label="solution" strip="1">note("c3 eb3 g3 bb3").struct("x(5,8)")
+  .s("sawtooth").decay(.15).sustain(0)</x-play></div></details>
+  <div class="col stack"><ol class="steps" start="2"><li>Move this bass line up one octave (7 degrees) on every second cycle. Use arithmetic before <code>.scale</code>.</li></ol></div>
+  <x-play name="t2" label="your answer">n("0 3 5 3").scale("C2:minor").s("sawtooth").lpf(800)</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t2s" label="solution" strip="2">n("0 3 5 3".add("<0 7>")).scale("C2:minor").s("sawtooth").lpf(800)</x-play></div></details>
+  <div class="col stack"><ol class="steps" start="3"><li>Remove the second half of the hats on every fourth cycle. Keep the kick.</li></ol></div>
+  <x-play name="t3" label="your answer">$: s("bd*4")
+$: s("hh*8")</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t3s" label="solution">$: s("bd*4")
+$: s("hh*8").mask("<1 1 1 [1 0]>")</x-play></div></details>
+
+  <div class="recall">
+    <h3>Explain it back</h3>
+    <p>Answer in one or two sentences each. Send your answers in the chat.</p>
+    <ol class="steps">
+      <li>What is the difference between <code>.add.out</code> and <code>.add.squeeze</code>?</li>
+      <li>When do you use <code>mask</code> instead of <code>struct</code>?</li>
+      <li>Name the two silent arithmetic traps and the fix for each.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="cheat">
+  <span class="eyebrow">Summary</span>
+  <h2>Cheat sheet</h2>
+  <div class="tablebox">
+    <table class="cheat">
+      <thead><tr><th>Write</th><th>Effect</th></tr></thead>
+      <tbody>
+        <tr><td><code>a.add(b)</code> = <code>a.add.in(b)</code></td><td>events from a, values a + b</td></tr>
+        <tr><td><code>a.add.out(b)</code></td><td>events from b</td></tr>
+        <tr><td><code>a.add.mix(b)</code></td><td>events from both</td></tr>
+        <tr><td><code>a.add.squeeze(b)</code></td><td>all of b inside each event of a</td></tr>
+        <tr><td><code>sub</code> · <code>mul</code> · <code>div</code></td><td>same structure variants as <code>add</code></td></tr>
+        <tr><td><code>.struct("x ~ x(3,8)")</code></td><td>new rhythm from the argument; values are read at each start</td></tr>
+        <tr><td><code>.mask("1 0")</code></td><td>remove events in the 0 parts; rhythm unchanged</td></tr>
+        <tr><td><code>.set(ctrl)</code> · <code>.set.out</code> · <code>.set.squeeze</code></td><td>merge controls; the new value wins</td></tr>
+        <tr><td><code>.keep(ctrl)</code></td><td>merge controls; the old value wins</td></tr>
+        <tr><td><code>n("0 2".add(7))</code> · <code>.add(n(7))</code></td><td>correct arithmetic forms</td></tr>
+        <tr><td><code>.scale(…).add(note(12))</code> · <code>.transpose(12)</code></td><td>semitone change after <code>.scale</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>

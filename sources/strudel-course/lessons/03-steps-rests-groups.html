@@ -1,0 +1,303 @@
+<!--lesson
+{
+  "lede": "Every mini-notation string is a tree of steps. In this lesson you learn to read that tree and to calculate the length of any step by hand.",
+  "objectives": [
+    "Divide a cycle into equal steps with spaces, and leave a step silent with <code>~</code>.",
+    "Nest groups with <code>[ ]</code> and calculate the length of any step in the tree.",
+    "Write long bars with the <code>.</code> separator instead of many brackets.",
+    "Choose correctly between <code>!</code> (copy), <code>@</code> (weight), and <code>_</code> (hold)."
+  ],
+  "builds_on": [1, 2],
+  "recall": "A mini-notation string is a tree. Each level divides the length of its parent equally among its steps. Brackets make a group that fills one step. A dot separator splits a level into groups without brackets. A tilde is a rest: the step stays, the sound does not. An at sign gives a step a weight, so the step gets weight divided by the total weight of its level. An underscore adds one unit of weight to the step before it. An exclamation mark copies a step, and each copy is a full step. To calculate a step length, multiply the fractions from the cycle down to the step."
+}
+-->
+<style>
+.l03-tree { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; min-width: 560px; font: 600 0.74rem var(--f-mono); }
+.l03-tree > div { border-radius: 6px; padding: 7px 8px; display: flex; justify-content: space-between; gap: 6px; align-items: center; white-space: nowrap; overflow: hidden; }
+.l03-tree .grp { border: 1.5px dashed var(--muted); color: var(--muted); background: transparent; }
+.l03-tree .cyc { border: 1.5px solid var(--ink); color: var(--ink); }
+.l03-tree .leaf { color: var(--ev-ink); }
+.l03-tree .gap { visibility: hidden; }
+.l03-tree small { font-weight: 400; opacity: .85; }
+.l03-lvl { font: 0.7rem var(--f-mono); color: var(--muted); grid-column: 1 / -1; padding: 6px 0 0; background: none !important; }
+.l03-calc { font: 0.86rem/1.7 var(--f-mono); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; max-width: 760px; overflow-x: auto; white-space: pre; }
+.l03-calc b { color: var(--accent); }
+</style>
+
+<section id="steps">
+  <span class="eyebrow">1 · Steps</span>
+  <h2>A space divides the cycle into equal steps</h2>
+  <div class="col stack">
+    <p>A mini-notation string is a list of steps. The spaces separate the steps. Strudel divides the cycle into as many equal parts as there are steps. The number of spaces does not matter. Two spaces or a line break count as one separator.</p>
+    <p>A step can hold a sound name, a number, or a note name. The control around the string decides what the value means. <code>s("bd sd")</code> plays sounds. <code>n("0 2")</code> and <code>note("c3 e3")</code> play pitches. The rhythm rules in this lesson are the same for every control.</p>
+  </div>
+  <div class="ops">
+    <div class="op"><div class="sym">2</div><div class="what"><code>s("bd sd")</code><span>2 steps. Each step is 1/2 cycle.</span></div><div class="scroll"><x-strip cycles="1">s("bd sd")</x-strip></div></div>
+    <div class="op"><div class="sym">3</div><div class="what"><code>s("bd sd hh")</code><span>3 steps. Each step is 1/3 cycle.</span></div><div class="scroll"><x-strip cycles="1">s("bd sd hh")</x-strip></div></div>
+    <div class="op"><div class="sym">6</div><div class="what"><code>s("bd hh sd hh hh cp")</code><span>6 steps. Each step is 1/6 cycle.</span></div><div class="scroll"><x-strip cycles="1">s("bd hh sd hh hh cp")</x-strip></div></div>
+  </div>
+  <div class="col"><p class="muted">The cycle length stays the same in all three rows. Only the step length changes. Lesson 1 explained why: the <a data-topic="strudel-01-cycles-and-tempo">cycle</a> is the fixed unit of time.</p></div>
+  <x-play name="steps" label="change the step count" strip="1">s("bd hh sd hh")
+  // add or remove words and listen: the bar length stays the same</x-play>
+</section>
+
+<section id="rests">
+  <span class="eyebrow">2 · Rests</span>
+  <h2>A rest keeps the step and removes the sound</h2>
+  <div class="col stack">
+    <p>The tilde <code>~</code> is a rest. A rest is a full step. It takes time, but it makes no event. Use rests to put a sound on an offbeat or to leave space in a bar.</p>
+    <p>A rest is not the same as a missing word. If you delete a word, the other steps get longer. If you replace the word with <code>~</code>, the other steps stay where they are.</p>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>Word deleted</span>
+      <div class="diagram scroll"><x-strip cycles="1">s("bd sd hh")</x-strip></div>
+      <p class="muted" style="font-size:.9rem">You wanted to silence the 4th step of <code>bd sd hh cp</code>. Now there are 3 steps. The snare and the hat moved earlier.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>Rest in its place</span>
+      <div class="diagram scroll"><x-strip cycles="1">s("bd sd hh ~")</x-strip></div>
+      <p class="muted" style="font-size:.9rem">There are still 4 steps. The snare and the hat stay on their beats.</p>
+    </div>
+  </div>
+  <div class="ops">
+    <div class="op"><div class="sym">~</div><div class="what"><code>s("~ hh ~ hh")</code><span>Hats on the offbeats of a 4-step bar.</span></div><div class="scroll"><x-strip cycles="1">s("~ hh ~ hh")</x-strip></div></div>
+    <div class="op"><div class="sym">~</div><div class="what"><code>s("bd ~ ~ bd ~ ~ bd ~")</code><span>A 3-3-2 pattern on an 8-step grid.</span></div><div class="scroll"><x-strip cycles="1">s("bd ~ ~ bd ~ ~ bd ~")</x-strip></div></div>
+    <div class="op"><div class="sym">~ ~</div><div class="what"><code>s("~ ~ ~ ~")</code><span>Only rests. The pattern is silent but valid.</span></div><div class="scroll"><x-strip cycles="1">s("~ ~ ~ ~")</x-strip></div></div>
+  </div>
+  <x-play name="rests" label="rests hold the grid">s("bd ~ ~ bd ~ ~ bd ~, ~ hh ~ hh ~ hh ~ hh")</x-play>
+</section>
+
+<section id="groups">
+  <span class="eyebrow">3 · Groups and nesting</span>
+  <h2>Brackets put a smaller sequence inside one step</h2>
+  <div class="col stack">
+    <p>Square brackets make a group. The group counts as one step on its own level. Inside the group, the same rule applies again: the spaces divide the length of the group into equal steps. Groups can contain groups. There is no depth limit.</p>
+    <p>Read a nested string as a tree. The diagram below shows the tree for <code>bd [sd [hh hh]] cp</code>. Each row is one level. Each box is as wide as its length.</p>
+  </div>
+  <figure class="stack">
+    <div class="diagram scroll">
+      <div class="l03-tree" role="img" aria-label="Tree of bd [sd [hh hh]] cp: level 1 has three steps of 1/3; the middle step splits into sd and a group of 1/6 each; that group splits into two hh of 1/12">
+        <div class="l03-lvl">level 0 · the cycle</div>
+        <div class="cyc" style="grid-column: span 12">cycle<small>1</small></div>
+        <div class="l03-lvl">level 1 · 3 steps → each 1/3</div>
+        <div class="leaf" style="grid-column: span 4; background: var(--c-bd)">bd<small>1/3</small></div>
+        <div class="grp" style="grid-column: span 4">[sd [hh hh]]<small>1/3</small></div>
+        <div class="leaf" style="grid-column: span 4; background: var(--c-cp)">cp<small>1/3</small></div>
+        <div class="l03-lvl">level 2 · 2 steps inside 1/3 → each 1/6</div>
+        <div class="gap" style="grid-column: span 4"></div>
+        <div class="leaf" style="grid-column: span 2; background: var(--c-sd)">sd<small>1/6</small></div>
+        <div class="grp" style="grid-column: span 2">[hh hh]<small>1/6</small></div>
+        <div class="gap" style="grid-column: span 4"></div>
+        <div class="l03-lvl">level 3 · 2 steps inside 1/6 → each 1/12</div>
+        <div class="gap" style="grid-column: span 6"></div>
+        <div class="leaf" style="grid-column: span 1; background: var(--c-hh)">hh</div>
+        <div class="leaf" style="grid-column: span 1; background: var(--c-hh)">hh</div>
+        <div class="gap" style="grid-column: span 4"></div>
+      </div>
+    </div>
+    <div class="diagram scroll"><x-strip cycles="1">s("bd [sd [hh hh]] cp")</x-strip></div>
+    <figcaption>The tree and the timing diagram show the same pattern. The dashed boxes are groups. A group makes no sound. Only the leaves make events.</figcaption>
+  </figure>
+
+  <div class="col stack">
+    <h3>Calculate any step length by hand</h3>
+    <p>Use this method for any string, at any depth:</p>
+    <ol class="steps">
+      <li>Start at the cycle. Its length is 1.</li>
+      <li>Count the steps on the current level. Divide the current length by that count.</li>
+      <li>If your step is a group, go into the group. Repeat step 2.</li>
+      <li>Stop at the step that you want. The result is its length in cycles.</li>
+    </ol>
+  </div>
+  <div class="l03-calc">bd [sd [<b>hh</b> hh]] cp
+
+level 1: 3 steps     1   ÷ 3 = 1/3    (the step "[sd [hh hh]]")
+level 2: 2 steps     1/3 ÷ 2 = 1/6    (the step "[hh hh]")
+level 3: 2 steps     1/6 ÷ 2 = <b>1/12</b>   ← the length of one hh
+
+at setcpm(120/4) one cycle is 2 s, so one hh lasts 2 s × 1/12 ≈ 0.17 s</div>
+  <div class="col"><p class="muted">The start of a step is the sum of the lengths before it. The first <code>hh</code> starts at 1/3 + 1/6 = 1/2. Hover the block in the diagram to compare.</p></div>
+
+  <div class="ops">
+    <div class="op"><div class="sym">[ ]</div><div class="what"><code>s("bd [hh hh] sd [hh hh]")</code><span>Two eighth notes inside a quarter step.</span></div><div class="scroll"><x-strip cycles="1">s("bd [hh hh] sd [hh hh]")</x-strip></div></div>
+    <div class="op"><div class="sym">[ ]</div><div class="what"><code>s("bd [~ bd] sd [~ sd]")</code><span>A rest inside a group puts the sound on the second half of the step.</span></div><div class="scroll"><x-strip cycles="1">s("bd [~ bd] sd [~ sd]")</x-strip></div></div>
+    <div class="op"><div class="sym">[[ ]]</div><div class="what"><code>s("bd [sd [hh [hh hh]]]")</code><span>Each level halves again: 1/2, 1/4, 1/8, 1/16.</span></div><div class="scroll"><x-strip cycles="1">s("bd [sd [hh [hh hh]]]")</x-strip></div></div>
+    <div class="op"><div class="sym">[3]</div><div class="what"><code>s("bd sd [hh hh hh] sd")</code><span>A triplet inside one beat. Lesson 2 calls this a tuplet.</span></div><div class="scroll"><x-strip cycles="1">s("bd sd [hh hh hh] sd")</x-strip></div></div>
+  </div>
+  <div class="col"><p>Type your own nested strings below. Predict the lengths first. Then hover the blocks to check.</p></div>
+  <x-scope fn="s" cycles="1">bd [sd [hh hh]] [~ cp] [hh hh hh]</x-scope>
+</section>
+
+<section id="dot">
+  <span class="eyebrow">4 · The dot separator</span>
+  <h2>A dot makes groups without brackets</h2>
+  <div class="col stack">
+    <p>Recap from <a href="strudel-02-subdivision-and-polyrhythm.html">lesson 2</a>: a dot with a space on each side splits a sequence into groups, and each group becomes one step. This section adds the two rules that decide where a dot works.</p>
+    <p>Use the dot when you think in beats. Write one beat between two dots. A long bar then reads like music, and you do not need to count brackets. The two players below make the same bar.</p>
+  </div>
+  <div class="pair">
+    <div class="panel">
+      <span class="eyebrow">brackets</span>
+      <x-play name="dot1" label="brackets" strip="1">s("[bd ~ bd ~] [sd ~] [~ hh hh hh] [sd cp]")</x-play>
+    </div>
+    <div class="panel">
+      <span class="eyebrow">dots: the same pattern</span>
+      <x-play name="dot2" label="dots" strip="1">s("bd ~ bd ~ . sd ~ . ~ hh hh hh . sd cp")</x-play>
+    </div>
+  </div>
+  <div class="warn"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg><div>The dot must stand alone between spaces. In <code>bd.sd</code> the dot is not a separator. Also, a dot works on one level only. Inside brackets, it splits the group, not the whole cycle: <code>bd [sd . hh hh]</code> splits the second half into <code>sd</code> and <code>[hh hh]</code>.</div></div>
+  <div class="diagram scroll"><x-strip cycles="1">s("bd [sd . hh hh]")</x-strip></div>
+</section>
+
+<section id="length">
+  <span class="eyebrow">5 · Copy, weight, hold</span>
+  <h2><code>!</code>, <code>@</code>, and <code>_</code> do three different things</h2>
+  <div class="col stack">
+    <p>All three symbols change how much space a sound gets. Beginners mix them up. Compare them on the same four-unit bar:</p>
+  </div>
+  <figure class="stack">
+    <div class="diagram scroll">
+      <div class="stack" style="gap:6px">
+        <div class="mono muted" style="font-size:.78rem">s("bd!3 sd") · copy: three separate kicks</div><x-strip cycles="1">s("bd!3 sd")</x-strip>
+        <div class="mono muted" style="font-size:.78rem">s("bd@3 sd") · weight: one kick that takes 3 units</div><x-strip cycles="1">s("bd@3 sd")</x-strip>
+        <div class="mono muted" style="font-size:.78rem">s("bd _ _ sd") · hold: the same as bd@3</div><x-strip cycles="1">s("bd _ _ sd")</x-strip>
+        <div class="mono muted" style="font-size:.78rem">s("bd ~ ~ sd") · rests: one short kick, then silence</div><x-strip cycles="1">s("bd ~ ~ sd")</x-strip>
+      </div>
+    </div>
+    <figcaption>Rows 2, 3, and 4 have the same onset times. The difference is the length of the event. A long event matters for synths and for <code>.clip</code>: a held note sounds for the whole length. A drum sample sounds the same in all three rows.</figcaption>
+  </figure>
+
+  <div class="tablebox col">
+    <table class="cheat">
+      <thead><tr><th>Symbol</th><th>Events</th><th>Space</th><th>Think of it as</th></tr></thead>
+      <tbody>
+        <tr><td><code>bd!3</code></td><td>3</td><td>3 steps</td><td>copy and paste the step</td></tr>
+        <tr><td><code>bd!</code></td><td>2</td><td>2 steps</td><td>repeat the step before (bare <code>!</code>)</td></tr>
+        <tr><td><code>bd@3</code></td><td>1</td><td>weight 3</td><td>a note value three times as long</td></tr>
+        <tr><td><code>bd _ _</code></td><td>1</td><td>weight 3</td><td>a tie in sheet music</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="col stack">
+    <h3>How weights divide a level</h3>
+    <p>Every step has a weight. The default weight is 1. A level gives each step its weight divided by the total weight of the level. In <code>bd@3 sd</code> the total weight is 4. The kick gets 3/4. The snare gets 1/4.</p>
+    <p>Weights can be fractions. In <code>bd@0.5 sd</code> the total weight is 1.5. The kick gets 0.5 ÷ 1.5 = 1/3. A weight on a group scales the whole group. In <code>[bd sd]@3 hh</code> the group gets 3/4, so each of its two steps gets 3/8.</p>
+  </div>
+  <div class="ops">
+    <div class="op"><div class="sym">@0.5</div><div class="what"><code>s("bd@0.5 sd")</code><span>Total 1.5. bd = 1/3, sd = 2/3.</span></div><div class="scroll"><x-strip cycles="1">s("bd@0.5 sd")</x-strip></div></div>
+    <div class="op"><div class="sym">@1.5</div><div class="what"><code>s("bd@1.5 sd")</code><span>Total 2.5. bd = 3/5, sd = 2/5.</span></div><div class="scroll"><x-strip cycles="1">s("bd@1.5 sd")</x-strip></div></div>
+    <div class="op"><div class="sym">[ ]@3</div><div class="what"><code>s("[bd sd]@3 hh")</code><span>The group takes 3/4. Its steps share that space.</span></div><div class="scroll"><x-strip cycles="1">s("[bd sd]@3 hh")</x-strip></div></div>
+    <div class="op"><div class="sym">!</div><div class="what"><code>s("bd! ! sd")</code><span>Each bare <code>!</code> repeats the step before it. Here: 3 kicks.</span></div><div class="scroll"><x-strip cycles="1">s("bd! ! sd")</x-strip></div></div>
+    <div class="op"><div class="sym">_</div><div class="what"><code>s("bd [sd _ _ cp]")</code><span>Holds work inside groups too. sd takes 3/4 of the group.</span></div><div class="scroll"><x-strip cycles="1">s("bd [sd _ _ cp]")</x-strip></div></div>
+  </div>
+
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>Weight where you want copies</span>
+      <x-play name="w1" label="one long note" strip="1">note("c3@3 g3").s("sawtooth").lpf(900)</x-play>
+      <p class="muted" style="font-size:.9rem">You wanted three repeated bass notes. <code>@3</code> gives one note that drones for 3/4 of the bar.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>Copy for repeated hits</span>
+      <x-play name="w2" label="three notes" strip="1">note("c3!3 g3").s("sawtooth").lpf(900)</x-play>
+      <p class="muted" style="font-size:.9rem"><code>!3</code> gives three separate notes. Each note starts a new envelope.</p>
+    </div>
+  </div>
+  <p class="rule col">Use <code>!</code> for more hits. Use <code>@</code> or <code>_</code> for longer notes.</p>
+</section>
+
+<section id="groove">
+  <span class="eyebrow">6 · All together</span>
+  <h2>A complete groove from steps, rests, and groups</h2>
+  <div class="col"><p>This example uses every symbol from this lesson. Each block has one job. Mute a block with <code>_$:</code> to hear the others alone.</p></div>
+  <x-play name="groove" label="groove: lesson 3 tools only">setcpm(96/4)
+
+// kick: rests place the kicks on a 3-3-2 grid
+$: s("bd ~ ~ bd ~ ~ bd ~")
+
+// snare: dots split the bar into 4 beats; a group adds a ghost note
+$: s("~ . sd . ~ . sd [~ sd:2]").gain(.8)
+
+// hats: copies, then a nested roll at the end of the bar
+$: s("hh!6 [hh hh] [hh [hh hh]]").gain(.45)
+
+// bass: weights make long and short notes
+$: note("c2@3 c2 eb2@2 g1 bb1").s("sawtooth")
+  .lpf(700).decay(.3).sustain(.4)</x-play>
+</section>
+
+<section id="practice">
+  <span class="eyebrow">7 · Practice</span>
+  <h2>Check yourself</h2>
+  <x-quiz answer="1" fb="The group [sd sd] fills one of three steps, so each snare is 1/6 of the cycle.">
+    <q>s("bd [sd sd] hh")</q>
+    <o>s("bd sd sd hh")</o>
+    <o>s("bd [sd sd] hh")</o>
+    <o>s("bd sd [sd hh]")</o>
+  </x-quiz>
+  <x-quiz answer="2" fb="@3 gives one long kick. ! would give three kicks, and ~ leaves the kick short.">
+    <q>s("bd@3 sd")</q>
+    <o>s("bd!3 sd")</o>
+    <o>s("bd ~ ~ sd")</o>
+    <o>s("bd@3 sd")</o>
+  </x-quiz>
+  <x-mcq answer="2" fb="Level 1 has 2 steps (1/2). The group has 2 steps (1/4). The inner group has 4 steps (1/16).">
+    <q>How long is one <code>hh</code> in <code>bd [sd [hh hh hh hh]]</code>?</q>
+    <o why="1/4 is the length of the inner group, not of one hat.">1/4 cycle</o>
+    <o why="1/8 assumes the inner group has 2 steps. It has 4.">1/8 cycle</o>
+    <o>1/16 cycle</o>
+    <o why="1/6 assumes 6 steps on one level. The string has three levels.">1/6 cycle</o>
+  </x-mcq>
+  <x-mcq answer="0" fb="The weights are 2 and 1 and 1, so the total is 4 and bd gets 2/4.">
+    <q>What part of the cycle does <code>bd</code> get in <code>bd _ sd hh</code>?</q>
+    <o>1/2</o>
+    <o why="That ignores the hold. _ adds one unit of weight to bd.">1/4</o>
+    <o why="That counts _ as its own step with a sound.">1/3</o>
+  </x-mcq>
+
+  <div class="col stack" style="margin-top:12px">
+    <h3>Write it yourself</h3>
+    <ol class="steps"><li>Write an 8-step bar: kick on steps 1 and 6, snare on steps 3 and 7, and rests everywhere else. Use only spaces and <code>~</code>.</li></ol>
+  </div>
+  <x-play name="t1" label="your answer" strip="1">s("bd ~ ~ ~ ~ ~ ~ ~")</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t1s" label="solution" strip="1">s("bd ~ sd ~ ~ bd sd ~")</x-play></div></details>
+  <div class="col stack"><ol class="steps" start="2"><li>Rewrite this string with dots and without any brackets: <code>[bd bd] [sd] [~ hh hh] [cp]</code>.</li></ol></div>
+  <x-play name="t2" label="your answer" strip="1">s("[bd bd] [sd] [~ hh hh] [cp]")</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t2s" label="solution" strip="1">s("bd bd . sd . ~ hh hh . cp")</x-play></div></details>
+  <div class="col stack"><ol class="steps" start="3"><li>Write a bass line in one cycle: a long <code>c2</code> for half the bar, then three short notes <code>eb2 f2 g2</code> that share the other half. Use a weight, not brackets.</li></ol></div>
+  <x-play name="t3" label="your answer" strip="1">note("c2 eb2 f2 g2").s("sawtooth").lpf(800)</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t3s" label="solution" strip="1">note("c2@3 eb2 f2 g2").s("sawtooth").lpf(800)</x-play><p class="muted">The total weight is 3 + 1 + 1 + 1 = 6. The long note gets 3/6 = 1/2. <code>c2 _ _ eb2 f2 g2</code> gives the same result.</p></div></details>
+
+  <div class="recall">
+    <h3>Explain it back</h3>
+    <p>Answer in one or two sentences each. Send your answers in the chat.</p>
+    <ol class="steps">
+      <li>Why does replacing a word with <code>~</code> keep the other sounds in place, while deleting the word moves them?</li>
+      <li>Describe your method to find the length of a step that is three groups deep.</li>
+      <li>A synth line sounds like one drone where you expected three notes. Which symbol did you probably use, and which symbol fixes it?</li>
+    </ol>
+  </div>
+</section>
+
+<section id="cheat">
+  <span class="eyebrow">Summary</span>
+  <h2>Cheat sheet</h2>
+  <div class="tablebox col">
+    <table class="cheat">
+      <thead><tr><th>Write</th><th>Meaning</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td><code>a b c</code></td><td>Divide the parent into equal steps.</td><td><code>s("bd sd hh")</code></td></tr>
+        <tr><td><code>~</code></td><td>Rest: a step with no event.</td><td><code>s("bd ~ sd ~")</code></td></tr>
+        <tr><td><code>[a b]</code></td><td>Group: a smaller sequence inside one step.</td><td><code>s("bd [sd sd]")</code></td></tr>
+        <tr><td><code>a . b c</code></td><td>Split a level into groups without brackets.</td><td><code>s("bd . sd sd")</code></td></tr>
+        <tr><td><code>a@n</code></td><td>Give a step weight n (fractions are valid).</td><td><code>s("bd@3 sd")</code></td></tr>
+        <tr><td><code>a _ _</code></td><td>Hold: add one unit of weight per <code>_</code>.</td><td><code>s("bd _ _ sd")</code></td></tr>
+        <tr><td><code>a!n</code></td><td>Copy a step n times; each copy is a full step.</td><td><code>s("bd!3 sd")</code></td></tr>
+        <tr><td><code>a!</code></td><td>Bare copy: repeat the step before once more.</td><td><code>s("bd! sd")</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="col"><p class="muted">Step length = the product of 1/(steps on each level), from the cycle down to the step. With weights, use weight/total weight instead of 1/steps.</p></div>
+</section>

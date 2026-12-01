@@ -1,0 +1,424 @@
+<!--lesson
+{
+  "lede": "A set is one file that you change while it plays. This lesson teaches the controls of that loop: evaluate, mute, solo, stop, change the tempo, and change sound slowly. It ends with a plan and a starter file for a five-minute set.",
+  "objectives": [
+    "Update a playing pattern with Ctrl+Enter and predict where in the cycle the new pattern starts.",
+    "Mute and solo blocks with _ and S, and avoid block names that solo by accident.",
+    "Stop sound with Ctrl+., hush(), and silence, and choose the right one.",
+    "Change tempo and timbre gradually with small steps and slow signals.",
+    "Set a safe gain level for the whole mix with all() and postgain.",
+    "Prepare a starter file and a run order for a five-minute set."
+  ],
+  "builds_on": [8, 18, 21],
+  "recall": "In a live set you edit one file while it plays. Ctrl+Enter replaces the pattern but the clock keeps running, so the new pattern enters at the current cycle number, not at cycle 0. Blocks are mixer channels: a leading or trailing _ mutes a block, a name that starts with S solos it, so never start a normal block name with a capital S. Ctrl+. stops the clock. setcpm takes a plain number, so change tempo in small steps. Signals give slow change but they repeat. Keep each block gain below 1 and trim the whole mix with all(x => x.postgain(.8))."
+}
+-->
+
+<section id="loop">
+  <span class="eyebrow">1 · The loop</span>
+  <h2>Ctrl+Enter swaps the pattern, the clock keeps running</h2>
+  <div class="col stack">
+    <p>When you press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> during playback, the editor evaluates the new code. It replaces the old pattern with the new pattern. It does not stop the clock and it does not go back to cycle 0. The new pattern plays from the cycle that the clock is in now.</p>
+  </div>
+  <figure class="stack">
+    <div class="diagram scroll">
+      <div style="min-width:640px;display:flex;flex-direction:column;gap:6px">
+        <div class="mono muted" style="font-size:.74rem">clock (cycles) →</div>
+        <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px;font:600 .74rem var(--f-mono)">
+          <div style="background:var(--sunk);padding:8px;border-radius:5px">cycle 0 · A</div>
+          <div style="background:var(--sunk);padding:8px;border-radius:5px">cycle 1 · A</div>
+          <div style="background:var(--sunk);padding:8px;border-radius:5px;box-shadow:inset -3px 0 0 var(--c-sd)">cycle 2 · A</div>
+          <div style="background:color-mix(in srgb,var(--accent) 22%,var(--surface));padding:8px;border-radius:5px">cycle 3 · B</div>
+          <div style="background:color-mix(in srgb,var(--accent) 22%,var(--surface));padding:8px;border-radius:5px">cycle 4 · B</div>
+          <div style="background:color-mix(in srgb,var(--accent) 22%,var(--surface));padding:8px;border-radius:5px">cycle 5 · B</div>
+        </div>
+        <div class="mono" style="font-size:.74rem;color:var(--c-sd)">▲ you press Ctrl+Enter near the end of cycle 2 · pattern B takes over · the cycle count does not reset</div>
+      </div>
+    </div>
+    <figcaption>The swap is quick, but it is not on the next bar line. Strudel replaces the pattern a short time after you press the keys. Events that are already scheduled still play. To land a change on a cycle boundary, press the keys just before the downbeat.</figcaption>
+  </figure>
+  <x-play name="loop" label="edit me while it plays">setcpm(124/4)
+$: s("bd*4")
+$: s("[~ hh]*4").gain(.6)
+$: s("~ cp ~ cp")
+// change [~ hh]*4 to hh*16, then press Ctrl+Enter</x-play>
+  <div class="warn"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg><div>Angle brackets pick by the absolute cycle number. After an edit, <code>"&lt;c2 eb2 f2 g2&gt;"</code> continues from the cycle that the clock is in. It does not start again at <code>c2</code>. If cycle 6 is playing, you hear <code>f2</code> first.</div></div>
+  <div class="diagram scroll"><x-strip cycles="4">note("<c2 eb2 f2 g2>")</x-strip></div>
+</section>
+
+<section id="blocks">
+  <span class="eyebrow">2 · Blocks as channels</span>
+  <h2>Mute with _, solo with S</h2>
+  <div class="col stack">
+    <p>In lesson 8 you used <code>$:</code> blocks. In a set, treat each block as a mixer channel. Give each block a name. The name is a label before the colon. Then you can mute or solo a channel with one character.</p>
+  </div>
+  <div class="tablebox col">
+    <table class="cheat">
+      <thead><tr><th>You write</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td><code>drums: s("bd*4")</code></td><td>A named block. It plays.</td></tr>
+        <tr><td><code>_drums: s("bd*4")</code></td><td>Muted. A leading <code>_</code> mutes.</td></tr>
+        <tr><td><code>drums_: s("bd*4")</code></td><td>Muted. A trailing <code>_</code> also mutes.</td></tr>
+        <tr><td><code>_$: s("bd*4")</code></td><td>A muted anonymous block.</td></tr>
+        <tr><td><code>Sdrums: s("bd*4")</code></td><td>Solo. Only blocks whose names start with <code>S</code> play.</td></tr>
+        <tr><td><code>S$: s("bd*4")</code></td><td>A soloed anonymous block.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <x-play name="mixer" label="a four-channel mixer">setcpm(124/4)
+drums: s("bd*4, ~ cp ~ cp")
+hats: s("hh*8").gain(.5)
+bass: n("<0 0 3 5>*8").scale("C2:minor").s("sawtooth")
+  .lpf(900).decay(.12).sustain(0)
+_pad: n("[0,2,4]").scale("C4:minor").s("triangle")
+  .attack(.3).release(1).gain(.3)
+// unmute pad: delete its _ · solo the bass: rename it Sbass</x-play>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>A name that starts with S</span>
+      <x-play name="badsolo" label="Synth solos itself">drums: s("bd*4, ~ cp ~ cp")
+Synth: note("c3 eb3 g3 bb3").s("square").lpf(1200).gain(.4)</x-play>
+      <p class="muted" style="font-size:.9rem">You hear only the synth. Strudel reads every name that starts with a capital <code>S</code> as a solo. The drums go silent and there is no error.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>Lowercase names</span>
+      <x-play name="goodsolo" label="both play">drums: s("bd*4, ~ cp ~ cp")
+synth: note("c3 eb3 g3 bb3").s("square").lpf(1200).gain(.4)</x-play>
+      <p class="muted" style="font-size:.9rem">Start every block name with a lowercase letter. Keep the capital <code>S</code> for a solo that you add on purpose.</p>
+    </div>
+  </div>
+  <p class="rule col">Mute and solo with one character. Do not delete a block to silence it. You need it again later.</p>
+</section>
+
+<section id="stop">
+  <span class="eyebrow">3 · Stopping</span>
+  <h2>Three ways to get silence</h2>
+  <div class="tablebox col">
+    <table>
+      <thead><tr><th>Action</th><th>What it does</th><th>Use it when</th></tr></thead>
+      <tbody>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>.</kbd></td><td>Stops the clock. All sound stops after the scheduled events end.</td><td>The set ends, or something goes wrong.</td></tr>
+        <tr><td><code>hush()</code> then <kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td>Removes all blocks and plays silence. The clock keeps running.</td><td>You want a hard break and then a new start on the beat.</td></tr>
+        <tr><td><code>_</code> on each block</td><td>Mutes the blocks that you mark.</td><td>You remove parts one by one at the end of a section.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="col stack">
+    <p>The editor clears the old blocks on every evaluation. <code>hush()</code> clears the blocks that come before it in the file and returns silence. So a file that contains only <code>hush()</code> plays nothing, and the clock stays in time. When you evaluate a new pattern after that, it enters on the running clock.</p>
+  </div>
+</section>
+
+<section id="tempo">
+  <span class="eyebrow">4 · Tempo</span>
+  <h2>Change tempo in small steps</h2>
+  <div class="col stack">
+    <p><code>setcpm</code> takes one plain number. It does not take a pattern or a signal, so you cannot write a tempo ramp. To change tempo during a set, change the number in small steps. Evaluate after each step.</p>
+  </div>
+  <div class="tablebox col">
+    <table>
+      <thead><tr><th>Step</th><th>You write</th><th>BPM in 4/4</th></tr></thead>
+      <tbody>
+        <tr><td>start</td><td><code>setcpm(120/4)</code></td><td>120</td></tr>
+        <tr><td>after 8 cycles</td><td><code>setcpm(122/4)</code></td><td>122</td></tr>
+        <tr><td>after 16 cycles</td><td><code>setcpm(124/4)</code></td><td>124</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <x-play name="tempo" label="change 120 to 122, then 124">setcpm(120/4)
+$: s("bd*4, [~ hh]*4, ~ cp ~ cp").gain(.8)
+$: n("0 [~ 0] 3 [~ 5]").scale("C2:minor").s("sawtooth")
+  .lpf(800).decay(.15).sustain(0)</x-play>
+  <div class="warn"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg><div>Small steps, such as 2 BPM, are hard to notice. Large steps, such as 10 BPM, sound like a jump. By default, <code>.delay</code> repeats after 3/16 of a cycle, so it follows the tempo. A <code>.delaytime(.25)</code> is in seconds. It does not follow the tempo, so it drifts off the beat after a tempo change. Use <code>.delaysync(3/16)</code> to give a delay time in cycles.</div></div>
+</section>
+
+<section id="gradual">
+  <span class="eyebrow">5 · Gradual change</span>
+  <h2>Slow signals instead of sudden edits</h2>
+  <div class="col stack">
+    <p>A sudden edit is a jump. The audience hears a cut. A slow signal on a control gives a smooth change that runs by itself. You learned signals in lesson 18. In a set, give them long periods: 8, 16, or 32 cycles.</p>
+  </div>
+  <x-play name="sweep" label="a 16-cycle filter sweep">setcpm(124/4)
+$: s("bd*4, ~ cp ~ cp")
+$: n("<0 0 3 5>*8").scale("C2:minor").s("sawtooth")
+  .lpf(sine.range(300, 3000).slow(16)).lpq(8)
+  .decay(.12).sustain(0)</x-play>
+  <div class="col stack">
+    <p>Every pattern repeats, and a signal is a pattern. A <code>saw</code> fade rises for its full period. Then it drops to the start value at once.</p>
+  </div>
+  <figure class="stack">
+    <div class="diagram scroll"><x-vlane cycles="8" key="gain" min="0" max="0.8">s("hh*4").gain(saw.slow(4).range(0, .8))</x-vlane></div>
+    <figcaption>Each bar is one event of <code>s("hh*4")</code>. The gain rises for 4 cycles. At cycle 4 it falls back to 0. A fade that you write with a signal is a loop, not a one-way move. Before the period ends, replace the signal with a fixed number.</figcaption>
+  </figure>
+  <div class="pair">
+    <div class="panel">
+      <span class="verdict bad"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="2"/></svg>Fade-in that you forget</span>
+      <x-play name="fadebad" label="drops to silence every 8 cycles">$: s("hh*8").gain(saw.slow(8).range(0, .7))</x-play>
+      <p class="muted" style="font-size:.9rem">The hats fade in. After 8 cycles they disappear and fade in again.</p>
+    </div>
+    <div class="panel">
+      <span class="verdict ok"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7l3.5 3.5L12 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>Fade-in, then fix the level</span>
+      <x-play name="fadegood" label="step 2: after the fade, evaluate this">$: s("hh*8").gain(.7)</x-play>
+      <p class="muted" style="font-size:.9rem">Start with the signal. Before cycle 8, change the signal to the number <code>.7</code> and evaluate.</p>
+    </div>
+  </div>
+  <div class="col stack">
+    <p>Steps in angle brackets give a change that you can count. <code>.lpf("&lt;400 800 1600 3200&gt;/4")</code> holds each cutoff for 4 cycles. It also repeats, after 16 cycles.</p>
+  </div>
+</section>
+
+<section id="gain">
+  <span class="eyebrow">6 · Gain staging</span>
+  <h2>Leave headroom for the whole mix</h2>
+  <div class="col stack">
+    <p>Strudel adds the output of all blocks together. Four blocks at <code>gain(1)</code> are much louder than one. A loud sum distorts, and the speakers of a venue make the problem worse. Keep each block below 1. Then trim the whole mix in one place.</p>
+  </div>
+  <div class="tablebox col">
+    <table>
+      <thead><tr><th>Part</th><th>Start gain</th></tr></thead>
+      <tbody>
+        <tr><td>kick</td><td><code>.9</code></td></tr>
+        <tr><td>snare, clap</td><td><code>.7</code></td></tr>
+        <tr><td>hats</td><td><code>.4</code>–<code>.6</code></td></tr>
+        <tr><td>bass</td><td><code>.7</code></td></tr>
+        <tr><td>pads, chords</td><td><code>.25</code>–<code>.4</code></td></tr>
+        <tr><td>leads with delay or room</td><td><code>.2</code>–<code>.35</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="col stack">
+    <p><code>all(f)</code> applies a function to the stack of all blocks. <code>postgain</code> is a gain after all effects. Together they make a master fader. Put the <code>all(…)</code> line at the top of the file.</p>
+  </div>
+  <x-play name="master" label="master fader at the top">all(x => x.postgain(.8))   // the master fader
+setcpm(124/4)
+drums: s("bd*4, ~ cp ~ cp").gain(.9)
+hats: s("hh*8").gain(.5)
+bass: n("<0 0 3 5>*8").scale("C2:minor").s("sawtooth")
+  .lpf(900).decay(.12).sustain(0).gain(.7)
+pad: n("<[0,2,4] [-2,0,3]>").scale("C4:minor").s("triangle")
+  .attack(.3).release(1).gain(.3)</x-play>
+  <div class="warn"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg><div><code>all(x =&gt; x.gain(.8))</code> is a trap. <code>gain</code> sets the value. It replaces the gain of every block, so your mix balance is gone. Use <code>postgain</code> for the master fader.</div></div>
+</section>
+
+<section id="prepare">
+  <span class="eyebrow">7 · Preparation</span>
+  <h2>A starter file with muted blocks</h2>
+  <div class="col stack">
+    <p>Do not type a set from an empty file. Prepare a starter file. Write every part before the set and mute it. During the set you unmute, change, and mute again. The typing that you do live is then small and safe.</p>
+    <ol class="steps">
+      <li>Put <code>all</code> and <code>setcpm</code> at the top.</li>
+      <li>Give each part a lowercase name. Mute all parts except the first one.</li>
+      <li>Add a comment with the next move above each block.</li>
+      <li>Test each block alone with a solo before the set. Then remove the solo.</li>
+      <li>Save the file as a link (section 9) and as a text file.</li>
+    </ol>
+  </div>
+  <x-play name="starter" label="starter file · unmute one block at a time">all(x => x.postgain(.8))
+setcpm(122/4)
+
+// 1 · start here
+kick: s("bd*4").gain(.9)
+
+// 2 · unmute after 8 cycles
+_hats: s("[~ hh]*4, hh*8?0.3").gain(.45)
+
+// 3 · unmute after 16 cycles · then change lpf by hand
+_bass: n("<0 0 3 5>*8").scale("C2:minor").s("sawtooth")
+  .lpf(sine.range(400, 2000).slow(16)).lpq(8)
+  .decay(.12).sustain(0).gain(.7)
+
+// 4 · the drop: unmute clap and pad together
+_clap: s("~ cp ~ cp").gain(.7)
+_pad: n("<[0,2,4] [-2,0,3] [-3,0,2] [-1,1,4]>").scale("C4:minor")
+  .s("triangle").attack(.4).release(1.2).room(.5).gain(.3)
+
+// 5 · the break: mute kick and bass, keep pad
+// 6 · the end: mute one block per 4 cycles, then Ctrl+.</x-play>
+</section>
+
+<section id="strudelcc">
+  <span class="eyebrow">8 · Only on strudel.cc</span>
+  <h2>Visuals, MIDI, and OSC</h2>
+  <div class="col stack">
+    <p>The players on this site do not include these features. Read the code here. Use <b>Open in Strudel</b> to run it.</p>
+  </div>
+  <div class="tablebox col">
+    <table class="cheat">
+      <thead><tr><th>Code</th><th>What it shows or does</th></tr></thead>
+      <tbody>
+        <tr><td><code>all(pianoroll)</code></td><td>A scrolling piano roll of all blocks behind the editor.</td></tr>
+        <tr><td><code>._pianoroll()</code></td><td>A small piano roll below this one block. The <code>_</code> prefix puts it inline.</td></tr>
+        <tr><td><code>.punchcard()</code></td><td>The same display as <code>pianoroll</code>.</td></tr>
+        <tr><td><code>.color("orange")</code></td><td>The color of the events of this block in the visuals.</td></tr>
+        <tr><td><code>._scope()</code></td><td>An oscilloscope of the audio, below the block.</td></tr>
+        <tr><td><code>.fscope()</code></td><td>The frequency spectrum of the audio.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="stack">
+    <div class="diagram" style="padding:14px 16px"><div class="ex-head" style="margin:-14px -16px 12px;border-radius:10px 10px 0 0"><span class="path">strudel.cc only · visuals</span><a class="btn open" href="https://strudel.cc/#c2V0Y3BtKDEyNC80KQphbGwocGlhbm9yb2xsKQpkcnVtczogcygiYmQqNCwgfiBjcCB%2BIGNwIikuY29sb3IoIm9yYW5nZSIpCmJhc3M6IG4oIjwwIDAgMyA1Pio4Iikuc2NhbGUoIkMyOm1pbm9yIikucygic2F3dG9vdGgiKQogIC5scGYoOTAwKS5kZWNheSguMTIpLnN1c3RhaW4oMCkuY29sb3IoImN5YW4iKQogIC5fc2NvcGUoKQ%3D%3D" target="_blank" rel="noopener">Open in Strudel ↗</a></div><pre class="mono" style="margin:0;white-space:pre;overflow-x:auto;font-size:.86rem">setcpm(124/4)
+all(pianoroll)
+drums: s("bd*4, ~ cp ~ cp").color("orange")
+bass: n("&lt;0 0 3 5&gt;*8").scale("C2:minor").s("sawtooth")
+  .lpf(900).decay(.12).sustain(0).color("cyan")
+  ._scope()</pre></div>
+  </div>
+  <div class="col stack">
+    <h3>MIDI out to hardware or a DAW</h3>
+    <p><code>.midi(port)</code> sends the events of a pattern as MIDI notes instead of sound. <code>.midichan(n)</code> sets the channel. The port is a device name or an index. On macOS, enable the IAC Driver in the Audio MIDI Setup app. Then a DAW such as Pro Tools or Ableton can receive notes from the browser. Web MIDI must work in your browser for this.</p>
+  </div>
+  <div class="diagram" style="padding:14px 16px"><div class="ex-head" style="margin:-14px -16px 12px;border-radius:10px 10px 0 0"><span class="path">strudel.cc only · MIDI out</span><a class="btn open" href="https://strudel.cc/#bWlkaW1hcHMoeyBteW1hcDogeyBscGY6IDc0IH0gfSkKJDogbm90ZSgiPGMzIGViMyBnMyBiYjM%2BKjQiKQogIC5scGYoc2luZS5zbG93KDQpKQogIC5taWRpbWFwKCdteW1hcCcpCiAgLm1pZGljaGFuKDEpCiAgLm1pZGkoJ0lBQyBEcml2ZXIgQnVzIDEnKQ%3D%3D" target="_blank" rel="noopener">Open in Strudel ↗</a></div><pre class="mono" style="margin:0;white-space:pre;overflow-x:auto;font-size:.86rem">midimaps({ mymap: { lpf: 74 } })
+$: note("&lt;c3 eb3 g3 bb3&gt;*4")
+  .lpf(sine.slow(4))
+  .midimap('mymap')
+  .midichan(1)
+  .midi('IAC Driver Bus 1')</pre></div>
+  <div class="col stack">
+    <p><code>midimaps</code> and <code>defaultmidimap</code> send controls such as <code>lpf</code> as MIDI CC messages. In the example, <code>lpf</code> goes to CC 74. A MIDI pattern does not need <code>s</code>, because the synth that receives it makes the sound.</p>
+    <h3>OSC to SuperDirt</h3>
+    <p>OSC sends events over the network, for example to SuperDirt in SuperCollider. The browser cannot send OSC directly. Run the bridge on your computer with <code>npx @strudel/osc</code>. Then add <code>all(osc)</code> to the file. The bridge listens on port 8080 and sends to port 57120, the SuperDirt default.</p>
+  </div>
+  <div class="diagram" style="padding:14px 16px"><div class="ex-head" style="margin:-14px -16px 12px;border-radius:10px 10px 0 0"><span class="path">strudel.cc only · OSC</span><a class="btn open" href="https://strudel.cc/#JDogcygiYmQqNCwgfiBjcCB%2BIGNwIikKJDogcygiaGgqOCIpCmFsbChvc2Mp" target="_blank" rel="noopener">Open in Strudel ↗</a></div><pre class="mono" style="margin:0;white-space:pre;overflow-x:auto;font-size:.86rem">$: s("bd*4, ~ cp ~ cp")
+$: s("hh*8")
+all(osc)</pre></div>
+</section>
+
+<section id="share">
+  <span class="eyebrow">9 · Sharing</span>
+  <h2>Your code is a link</h2>
+  <div class="col stack">
+    <p>A strudel.cc link can carry the whole file. The part after <code>#</code> is your code, encoded as Base64. Every <b>Open in Strudel</b> button on this site uses that format. Edit a player here, then click its button. The link contains your edited code.</p>
+  </div>
+  <div class="diagram scroll">
+    <div class="mono" style="min-width:600px;font-size:.84rem;display:flex;flex-wrap:nowrap;align-items:baseline"><span style="color:var(--muted)">https://strudel.cc/</span><span style="color:var(--c-sd);font-weight:700">#</span><span style="color:var(--accent)">cygiYmQqNCIp</span></div>
+    <div class="mono muted" style="font-size:.72rem;padding-top:6px">site · separator · Base64 of <code>s("bd*4")</code></div>
+  </div>
+  <div class="col stack">
+    <p>Use a link to save a starter file, to send a pattern to a friend, or to keep each version of a set. A link does not include samples that you loaded from your own computer.</p>
+  </div>
+</section>
+
+<section id="routine">
+  <span class="eyebrow">10 · Practice routine</span>
+  <h2>Twenty minutes a day</h2>
+  <div class="tablebox col">
+    <table>
+      <thead><tr><th>Minutes</th><th>Exercise</th><th>Course lessons</th></tr></thead>
+      <tbody>
+        <tr><td>0–5</td><td>Copy a drum pattern from a record. Write it in mini-notation. Check it with a pattern scope.</td><td>3–5</td></tr>
+        <tr><td>5–10</td><td>Take one transformation. Use it on three different patterns. Listen to the difference.</td><td>19–20</td></tr>
+        <tr><td>10–20</td><td>Play your starter file from start to end. Do not stop. Change one thing every 8 cycles.</td><td>21–22</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="rule col">Practice the moves, not only the sounds: unmute, change a number, mute, solo, and stop.</p>
+</section>
+
+<section id="capstone">
+  <span class="eyebrow">11 · Capstone</span>
+  <h2>A five-minute set</h2>
+  <div class="col stack">
+    <p>At <code>setcpm(124/4)</code>, one cycle lasts about 1.94 seconds. Five minutes is about 155 cycles. The plan below uses the starter file from section 7.</p>
+  </div>
+  <div class="tablebox col">
+    <table>
+      <thead><tr><th>Time</th><th>Cycles</th><th>Section</th><th>Moves</th></tr></thead>
+      <tbody>
+        <tr><td>0:00</td><td>0–16</td><td>Intro</td><td>Kick only. Unmute hats at cycle 8.</td></tr>
+        <tr><td>0:31</td><td>16–48</td><td>Build</td><td>Unmute bass. Raise the bass cutoff range by hand in steps.</td></tr>
+        <tr><td>1:33</td><td>48–80</td><td>Drop</td><td>Unmute clap and pad together on a downbeat.</td></tr>
+        <tr><td>2:35</td><td>80–96</td><td>Break</td><td>Mute kick and bass. Add <code>.room(.8)</code> to the pad.</td></tr>
+        <tr><td>3:06</td><td>96–136</td><td>Second drop</td><td>Unmute kick and bass. Add <code>.lastOf(4, x =&gt; x.ply(2))</code> to the hats.</td></tr>
+        <tr><td>4:23</td><td>136–155</td><td>Outro</td><td>Mute one block every 4 cycles. End with <kbd>Ctrl</kbd>+<kbd>.</kbd>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="practice">
+  <span class="eyebrow">12 · Practice</span>
+  <h2>Check yourself</h2>
+  <x-mcq answer="2" fb="The clock keeps the cycle count. Cycle 9 picks item 9 mod 4 = 1, so you hear eb2 first.">
+    <q>A block plays <code>note("&lt;c2 eb2 f2 g2&gt;")</code>. You edit another block and press Ctrl+Enter during cycle 9. Which note does this block play in cycle 9?</q>
+    <o why="Only a stop with Ctrl+. and a new start goes back to cycle 0.">c2, because the edit restarts the pattern</o>
+    <o why="Nothing in the file changed the order of the notes.">g2, because the edit moves the pattern back one step</o>
+    <o>eb2, because the cycle count continues</o>
+  </x-mcq>
+  <x-mcq answer="1" fb="Names that start with a capital S are solos. Studio solos itself and silences the drums.">
+    <q>A file has the blocks <code>drums:</code> and <code>Studio:</code>. What do you hear?</q>
+    <o why="There is no error. The S prefix is a feature.">An error message</o>
+    <o>Only the Studio block</o>
+    <o why="One block name starts with S, so a solo is active.">Both blocks</o>
+  </x-mcq>
+  <x-mcq answer="0" fb="postgain acts after the effects and multiplies. gain replaces each block's own gain value.">
+    <q>Which line is a master fader that keeps your mix balance?</q>
+    <o><code>all(x =&gt; x.postgain(.8))</code></o>
+    <o why="gain sets the value. Every block then has gain .8, so the balance is gone."><code>all(x =&gt; x.gain(.8))</code></o>
+    <o why="setcpm sets the tempo, not the level."><code>setcpm(.8)</code></o>
+  </x-mcq>
+  <x-quiz answer="1" cycles="4" fb="Angle brackets give one item per cycle. The second item is a group, so cycle 1 has two notes.">
+    <q>note("&lt;c2 [c2 eb2] f2 g2&gt;")</q>
+    <o>note("<c2 eb2 f2 g2>")</o>
+    <o>note("<c2 [c2 eb2] f2 g2>")</o>
+    <o>note("c2 [c2 eb2] f2 g2")</o>
+  </x-quiz>
+
+  <div class="col stack" style="margin-top:12px">
+    <h3>Write it yourself</h3>
+    <ol class="steps"><li>Mute the bass. Solo the drums with a name. Do not delete any line.</li></ol>
+  </div>
+  <x-play name="t1" label="your answer">drums: s("bd*4, ~ cp ~ cp")
+hats: s("hh*8").gain(.5)
+bass: n("0 3 5 3").scale("C2:minor").s("sawtooth").lpf(800)</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t1s" label="solution">Sdrums: s("bd*4, ~ cp ~ cp")
+hats: s("hh*8").gain(.5)
+_bass: n("0 3 5 3").scale("C2:minor").s("sawtooth").lpf(800)</x-play><p class="muted" style="font-size:.9rem">Only the drums play. The mute on the bass stays when you remove the solo later.</p></div></details>
+
+  <div class="col stack"><ol class="steps" start="2"><li>Give the pad a filter that opens over 16 cycles, from 200 Hz to 4000 Hz.</li></ol></div>
+  <x-play name="t2" label="your answer">$: n("<[0,2,4] [-2,0,3]>").scale("C4:minor")
+  .s("sawtooth").attack(.3).release(1).gain(.3)</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t2s" label="solution">$: n("<[0,2,4] [-2,0,3]>").scale("C4:minor")
+  .s("sawtooth").attack(.3).release(1).gain(.3)
+  .lpf(saw.range(200, 4000).slow(16))</x-play><p class="muted" style="font-size:.9rem">A <code>saw</code> only rises. A <code>sine</code> rises and falls. Before cycle 16, replace the signal with <code>4000</code> if you want the filter to stay open.</p></div></details>
+
+  <div class="col stack"><ol class="steps" start="3"><li>Add a master fader at .7. Then make the kick louder than the hats without a change to the master.</li></ol></div>
+  <x-play name="t3" label="your answer">kick: s("bd*4")
+hats: s("hh*16")</x-play>
+  <details class="sol"><summary>Show a solution</summary><div><x-play name="t3s" label="solution">all(x => x.postgain(.7))
+kick: s("bd*4").gain(.9)
+hats: s("hh*16").gain(.4)</x-play></div></details>
+
+  <div class="recall">
+    <h3>Explain it back</h3>
+    <p>Send your answers in the chat.</p>
+    <ol class="steps">
+      <li>You press Ctrl+Enter in the middle of cycle 12. Where does the new pattern start, and why?</li>
+      <li>Why does a fade with <code>saw.slow(8)</code> not stay at full level?</li>
+      <li>Your set has five blocks and it distorts. Name two fixes and say where each goes in the file.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="cheat">
+  <span class="eyebrow">Summary</span>
+  <h2>Cheat sheet</h2>
+  <div class="tablebox">
+    <table class="cheat">
+      <thead><tr><th>Code or key</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td>Evaluate. Replace the pattern. The clock keeps running.</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>.</kbd></td><td>Stop the clock and the sound.</td></tr>
+        <tr><td><code>name: …</code></td><td>A named block, one channel of the mix.</td></tr>
+        <tr><td><code>_name:</code> · <code>name_:</code> · <code>_$:</code></td><td>Mute a block.</td></tr>
+        <tr><td><code>Sname:</code> · <code>S$:</code></td><td>Solo a block. Only S blocks play.</td></tr>
+        <tr><td><code>hush()</code></td><td>Remove the blocks before it and play silence. The clock runs on.</td></tr>
+        <tr><td><code>setcpm(bpm/4)</code></td><td>Set the tempo. A plain number only.</td></tr>
+        <tr><td><code>.lpf(sine.range(a, b).slow(16))</code></td><td>A slow automatic change. It repeats every 16 cycles.</td></tr>
+        <tr><td><code>all(x =&gt; x.postgain(.8))</code></td><td>Master fader for all blocks.</td></tr>
+        <tr><td><code>all(pianoroll)</code> · <code>._pianoroll()</code> · <code>._scope()</code></td><td>Visuals (strudel.cc only).</td></tr>
+        <tr><td><code>.midi(port)</code> · <code>.midichan(n)</code></td><td>Send notes as MIDI (strudel.cc only).</td></tr>
+        <tr><td><code>all(osc)</code></td><td>Send events to SuperDirt through the OSC bridge (strudel.cc only).</td></tr>
+        <tr><td><code>https://strudel.cc/#…</code></td><td>A link that holds your code.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
