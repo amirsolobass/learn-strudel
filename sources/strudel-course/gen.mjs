@@ -13,7 +13,6 @@ const HERE = path.dirname(new URL(import.meta.url).pathname);
 const LIB = path.resolve(HERE, '../..');
 const DIST = path.join(HERE, 'dist');
 const COURSE_URL = process.env.STRUDEL_COURSE_URL || ''; // optional: where a hosted copy lives (used in topic notes)
-const PRIMER_URL = process.env.STRUDEL_PRIMER_URL || 'strudel-fundamentals.html'; // primer link for the 'art' target
 const args = process.argv.slice(2);
 const only = (() => { const i = args.findIndex((a) => a === '--only' || a === '--check'); const v = args[i + 1]; return i >= 0 && v && /^\d+$/.test(v) ? +v : null; })();
 
@@ -256,12 +255,11 @@ function lessonBody(target, l, meta, inner) {
   const i = lessons.findIndex((x) => x.n === l.n);
   const prev = lessons[i - 1], next = lessons[i + 1];
   const builds = (meta.builds_on || []).map((n) => lessons.find((x) => x.n === n)).filter(Boolean);
-  const primer = target === 'art' ? PRIMER_URL : 'strudel-fundamentals.html';
   return `<header class="lesson-head">
   <div class="where">${seq(l, true)}<span>Lesson ${l.n} of ${lessons.length}, module ${l.module.id}: ${esc(l.module.title)}</span></div>
   <h1>${esc(l.title)}</h1>
   <p class="hero-lede">${meta.lede}</p>
-  <div class="chips"><span>Builds on</span>${builds.length ? builds.map((b) => `<a href="${fileOf(b)}">${pad(b.n)} ${esc(b.title)}</a>`).join('') : `<a href="${primer}"${target === 'art' ? ' target="_blank" rel="noopener"' : ''}>Strudel Fundamentals, the primer</a>`}</div>
+  ${builds.length ? `<div class="chips"><span>Builds on</span>${builds.map((b) => `<a href="${fileOf(b)}">${pad(b.n)} ${esc(b.title)}</a>`).join('')}</div>` : ''}
   <div class="objectives"><h2>After this lesson you can</h2><ul>${(meta.objectives || []).map((o) => `<li>${o}</li>`).join('')}</ul></div>
 </header>
 ${inner}
@@ -272,11 +270,9 @@ ${inner}
 }
 
 function hubBody(target, parsed) {
-  const primer = target === 'art' ? PRIMER_URL : 'strudel-fundamentals.html';
-  const ext = target === 'art' ? ' target="_blank" rel="noopener"' : '';
   let h = `<header class="hub-hero">
 <h1>Strudel Course</h1>
-<p class="hero-lede">Learn Strudel, the pattern language from TidalCycles, by playing it. ${lessons.length} lessons in ${course.modules.length} modules. Each lesson takes one idea from the <a href="${primer}"${ext}>primer</a> and goes deep, with examples you can play and edit on the page.</p>
+<p class="hero-lede">Strudel is a live-coding environment for music. It runs in the browser and descends from TidalCycles. This course teaches Strudel in ${lessons.length} lessons, from its timing model and mini-notation to synthesis, arrangement, and live performance. Each example plays on the page. Each lesson ends with exercises that check your work.</p>
 <div class="rack">
   <div class="rack-row"><span>Each key is one lesson. A lit LED means you finished it.</span><a class="btn play" id="continue" href="${fileOf(lessons[0])}">Start with lesson 1</a></div>
   <div class="scroll">${seq(null, false)}</div>
@@ -383,11 +379,10 @@ artifact: ${COURSE_URL}
 tags: [strudel, strudel-course]
 ---
 
-A ${lessons.length}-lesson course on Strudel in ${course.modules.length} modules: time, mini-notation, code, sound sources, pitch, synthesis, modulation, transformations, composition, and performance. It expands the primer. Each lesson has playable examples, parser-drawn diagrams, quizzes, and tasks.
+A ${lessons.length}-lesson course on Strudel in ${course.modules.length} modules: time, mini-notation, code, sound sources, pitch, synthesis, modulation, transformations, composition, and performance. Each lesson has playable examples, parser-drawn diagrams, quizzes, and tasks.
 
 ## Connections
 
-- Expands [[strudel-fundamentals]].
 ${lessons.map((l) => `- [[${slugOf(l)}]]`).join('\n')}
 `);
   console.log('notes written');

@@ -33,7 +33,7 @@ No account and no install. It runs in the browser, and your progress stays in yo
 | 9. Composition | Song Form |
 | 10. Performance | Live Performance |
 
-New to Strudel? Start with the one-page primer, [Strudel Fundamentals](https://amirsolobass.github.io/learn-strudel/strudel-fundamentals.html), then take the lessons in order. Each lesson lists the lessons it builds on.
+Take the lessons in order. Each lesson lists the lessons it builds on.
 
 **Who it is for:** musicians who know rhythm and synthesis (filters, envelopes, LFOs) and can read a little JavaScript. You do not need to know TidalCycles.
 

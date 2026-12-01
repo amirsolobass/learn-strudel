@@ -41,8 +41,8 @@ Inside placeholders write code raw (`<`, `>`, `=>` are fine). Elsewhere escape `
 
 Reusable HTML (classes in shared/style.css): `.col` (reading width), `.stack`, `.pair` (two
 columns that stack on phones) with `.panel`, `.verdict.bad` / `.verdict.ok` (wrong/right labels;
-copy the inline SVG icons from the primer), `.tablebox > table`, `.cheat` table, `.rule`
-(one-line rule of thumb), `.warn` (gotcha box with the triangle SVG from the primer), `.ops` /
+copy the inline SVG icons from an existing lesson, e.g. lesson 07), `.tablebox > table`, `.cheat` table, `.rule`
+(one-line rule of thumb), `.warn` (gotcha box with the triangle SVG from an existing lesson), `.ops` /
 `.op` rows (sym | what | diagram), `.diagram`, `.flow`, `details.sol` (hidden solution),
 `.recall` (explain-back box), `.muted`, `ol.steps`. Mark concept links with
 `<a data-topic="slug">` (no href); use slugs from course.json `links` or lesson slugs such as
@@ -59,7 +59,7 @@ copy the inline SVG icons from the primer), `.tablebox > table`, `.cheat` table,
 5. A `.recall` box with 2–3 explain-back questions ("Send your answers in the chat.").
 6. A cheat table (`.cheat`) summarizing every function/operator the lesson taught.
 
-Depth: go clearly beyond the primer. Teach edge cases, argument forms (numbers, mini-notation
+Depth: go clearly beyond an introduction. Teach edge cases, argument forms (numbers, mini-notation
 strings, patterns), and how the feature combines with earlier lessons. 25–45 KB of source per
 lesson is a normal size.
 
